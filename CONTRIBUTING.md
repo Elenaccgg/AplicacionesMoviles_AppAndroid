@@ -4,15 +4,15 @@ Este documento recoge cómo trabajamos en el repositorio. Seguirlo evita conflic
 
 **Equipo:** [@jmalcoleas](https://github.com/jmalcoleas) · [@mtijeras](https://github.com/mtijeras) · [@Andrew7480](https://github.com/Andrew7480) · [@Elenaccgg](https://github.com/Elenaccgg)
 
-**Revisora de código:** María Elena Campuzano García ([@Elenaccgg](https://github.com/Elenaccgg))
+**Revisión de código:** María Elena Campuzano García ([@Elenaccgg](https://github.com/Elenaccgg)) y Andrés Felipe Cardozo Martínez ([@Andrew7480](https://github.com/Andrew7480))
 
 ---
 
 ## 1. Reglas de oro
 
 1. **Nadie hace push directo a `main`.** Todo cambio entra mediante Pull Request.
-2. **Los PRs de cualquier miembro los revisa y aprueba Elena** ([@Elenaccgg](https://github.com/Elenaccgg)). **Los PRs de Elena los aprueba Andrés** ([@Andrew7480](https://github.com/Andrew7480)).
-3. **Solo Elena une los PRs a `main`**, incluidos los suyos una vez aprobados por Andrés. Nadie más pulsa el botón de merge.
+2. **Revisan y unen los PRs Elena** ([@Elenaccgg](https://github.com/Elenaccgg)) **y Andrés** ([@Andrew7480](https://github.com/Andrew7480)). Los PRs de Elena los revisa Andrés, los de Andrés los revisa Elena y los del resto del equipo, cualquiera de los dos.
+3. **Quien aprueba, une.** Nadie une su propio PR. Para no revisar dos veces el mismo PR, quien empieza la revisión se asigna en **Assignees**.
 4. **`main` siempre compila y funciona.** Si algo se rompe, arreglarlo es la prioridad.
 5. **Nunca se suben claves, contraseñas ni archivos de firma** (`local.properties`, `MAPS_API_KEY`, `*.jks`...).
 6. **Una rama = una tarea.** Nada de ramas personales que duran semanas.
@@ -73,7 +73,7 @@ Buenas prácticas:
    ```
 5. **Sube tu rama y abre el Pull Request** hacia `main`, rellenando la plantilla.
 6. **Revisión:** la revisora comenta o aprueba. Si pide cambios, se hacen en la misma rama y se suben otra vez.
-7. **Merge:** una vez aprobado, Elena lo une con **Squash and merge** y la rama se borra automáticamente.
+7. **Merge:** una vez aprobado, quien lo ha revisado lo une con **Squash and merge** y la rama se borra automáticamente.
 
 ## 5. Normas para los Pull Requests
 
@@ -82,13 +82,14 @@ Buenas prácticas:
 - **Rellena la plantilla completa**, incluidas las capturas si cambias algo visual.
 - **Responde a todos los comentarios** antes de pedir una nueva revisión.
 - **Si tu cambio afecta al README** (nueva funcionalidad, librería, configuración...), actualízalo en el mismo PR.
-- **Solo Elena pulsa el botón de merge.** Si tu PR está aprobado, avísala para que lo una.
+- **Quien aprueba, une.** Nunca pulses el botón de merge en tu propio PR.
 
+  
 ## 6. Convenciones de código
 
 ### Idioma
 
-- **Código en inglés:** clases, funciones, variables, paquetes y nombres de Firestore y Room (`AnimalDetailScreen`, `shelterId`, `FavoriteProductEntity`).
+- **Código en español:** clases, funciones, variables, paquetes y nombres de Firestore y Room.
 - **Textos de la interfaz en español**, siempre en `strings.xml`.
 - **Commits, PRs, Issues y documentación en español.**
 
@@ -140,3 +141,25 @@ Buenas prácticas:
 - El tablero de **GitHub Projects** muestra qué está pendiente, en curso, en revisión y terminado.
 - Si encuentras un error que no es de tu tarea, abre un Issue en lugar de arreglarlo en tu rama.
 - **Si falta tiempo**, se recorta primero el QR de la visita y después los filtros avanzados de la tienda. Las adopciones y el mapa no se recortan.
+
+## 8. Comentarios en las revisiones
+
+Al revisar un PR usamos el formato [Conventional Comments](https://conventionalcomments.org/):
+
+**Etiquetas:**
+
+| Etiqueta | Para qué sirve | Ejemplo |
+|---|---|---|
+| `praise` | Destacar algo bien hecho | `praise: muy clara la separación del UiState.` |
+| `issue` | Un problema que hay que corregir | `issue (blocking): la app se cierra si se deniega la ubicación.` |
+| `suggestion` | Proponer una mejora | `suggestion (non-blocking): podríamos extraer esta tarjeta a un componente.` |
+| `question` | Preguntar algo que no se entiende | `question: ¿por qué se guarda aquí y no en el repositorio?` |
+| `nitpick` | Detalle menor de estilo o formato | `nitpick (non-blocking): sobra una línea en blanco.` |
+| `todo` | Algo pequeño pero necesario | `todo: falta mover este texto a strings.xml.` |
+
+**Decoraciones:**
+
+- `(blocking)`: hay que resolverlo antes de unir el PR.
+- `(non-blocking)`: es opcional; el autor decide si lo aplica ahora o lo deja para otra Issue.
+
+**Resolver conversaciones:** el repositorio exige que todas las conversaciones estén resueltas antes de unir, también las *non-blocking*. Si decides no aplicar una sugerencia, respóndela explicando por qué (por ejemplo, "Lo dejo para la Issue #15") y pulsa **Resolve conversation**.

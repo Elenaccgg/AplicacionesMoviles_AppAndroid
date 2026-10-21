@@ -1,4 +1,5 @@
-# La revisora es propietaria de todo el repositorio:
-# cualquier Pull Request necesitará su aprobación para unirse a main.
+   # "Propietarios" del código: Elena y Andrés
+   # Cada Pull Request necesita la aprobación de uno de los dos (nunca de su autor).
+   # Solo Elena une los PRs a main.
 
-* @Elenaccgg
+   * @Elenaccgg @Andrew7480

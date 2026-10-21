@@ -1,4 +1,4 @@
-# [Nombre de la app]
+# PetWorld
 
 > App Android para **adoptar animales de protectoras** y **descubrir productos para mascotas**.
 
@@ -12,7 +12,7 @@ Práctica final de la asignatura **Aplicaciones para dispositivos móviles** · 
 |---|---|---|
 | Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Por definir |
 | Manuel Tijeras Piñero | [@mtijeras](https://github.com/mtijeras) | Por definir |
-| Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Por definir |
+| Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Por definir |
 | María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Por definir |
 
 ## 🐾 Sobre la app

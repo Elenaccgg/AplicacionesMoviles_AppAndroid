@@ -11,10 +11,11 @@ Este documento recoge cómo trabajamos en el repositorio. Seguirlo evita conflic
 ## 1. Reglas de oro
 
 1. **Nadie hace push directo a `main`.** Todo cambio entra mediante Pull Request.
-2. **Todo PR necesita la aprobación de la revisora** ([@Elenaccgg](https://github.com/Elenaccgg)) antes de unirse. Los PRs de la propia revisora los aprueba otro miembro del equipo.
-3. **`main` siempre compila y funciona.** Si algo se rompe, arreglarlo es la prioridad.
-4. **Nunca se suben claves, contraseñas ni archivos de firma** (`local.properties`, `MAPS_API_KEY`, `*.jks`...).
-5. **Una rama = una tarea.** Nada de ramas personales que duran semanas.
+2. **Los PRs de cualquier miembro los revisa y aprueba Elena** ([@Elenaccgg](https://github.com/Elenaccgg)). **Los PRs de Elena los aprueba Andrés** ([@Andrew7480](https://github.com/Andrew7480)).
+3. **Solo Elena une los PRs a `main`**, incluidos los suyos una vez aprobados por Andrés. Nadie más pulsa el botón de merge.
+4. **`main` siempre compila y funciona.** Si algo se rompe, arreglarlo es la prioridad.
+5. **Nunca se suben claves, contraseñas ni archivos de firma** (`local.properties`, `MAPS_API_KEY`, `*.jks`...).
+6. **Una rama = una tarea.** Nada de ramas personales que duran semanas.
 
 ## 2. Nombres de ramas
 
@@ -72,7 +73,7 @@ Buenas prácticas:
    ```
 5. **Sube tu rama y abre el Pull Request** hacia `main`, rellenando la plantilla.
 6. **Revisión:** la revisora comenta o aprueba. Si pide cambios, se hacen en la misma rama y se suben otra vez.
-7. **Merge:** una vez aprobado, se une con **Squash and merge** y la rama se borra.
+7. **Merge:** una vez aprobado, Elena lo une con **Squash and merge** y la rama se borra automáticamente.
 
 ## 5. Normas para los Pull Requests
 
@@ -81,7 +82,7 @@ Buenas prácticas:
 - **Rellena la plantilla completa**, incluidas las capturas si cambias algo visual.
 - **Responde a todos los comentarios** antes de pedir una nueva revisión.
 - **Si tu cambio afecta al README** (nueva funcionalidad, librería, configuración...), actualízalo en el mismo PR.
-- **Nadie une su propio PR sin aprobación.**
+- **Solo Elena pulsa el botón de merge.** Si tu PR está aprobado, avísala para que lo una.
 
 ## 6. Convenciones de código
 

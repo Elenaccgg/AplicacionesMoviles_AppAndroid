@@ -1,15 +1,55 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# =========================================================
+# .gitignore - Proyecto Android (Kotlin + Jetpack Compose)
+# =========================================================
+
+# ---------- Gradle ----------
+.gradle/
+build/
+**/build/
+.kotlin/
+
+# ---------- Configuración local ----------
+# Contiene la ruta del SDK de cada ordenador y la clave de Google Maps (MAPS_API_KEY).
+# La clave de Maps está asociada a facturación: NUNCA debe subirse.
 local.properties
+secrets.properties
+
+# ---------- Android Studio / IntelliJ ----------
+.idea/
+*.iml
+.navigation/
+captures/
+.cxx/
+.externalNativeBuild/
+
+# ---------- Archivos generados al compilar ----------
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output.json
+output-metadata.json
+
+# ---------- Firmas de la app (NUNCA subir) ----------
+*.jks
+*.keystore
+
+# ---------- Firebase ----------
+# Decidid en equipo:
+#  - Si el repo es PRIVADO: podéis subirlo para que todos compilen sin configurar nada.
+#  - Si el repo es PÚBLICO: descomentad la línea de abajo y compartidlo por un canal privado.
+# app/google-services.json
+
+# ---------- Variables de entorno ----------
+.env
+*.env
+
+# ---------- Logs y temporales ----------
+*.log
+*.tmp
+
+# ---------- Sistema operativo ----------
+.DS_Store
+Thumbs.db
+desktop.ini

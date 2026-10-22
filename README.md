@@ -13,7 +13,7 @@ Práctica final de la asignatura **Aplicaciones para dispositivos móviles** · 
 | Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Por definir |
 | Manuel Tijeras Piñero | [@mtijeras](https://github.com/mtijeras) | Por definir |
 | Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Por definir |
-| María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Por definir |
+| María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Por definir |
 
 ## 🐾 Sobre la app
 
@@ -87,7 +87,7 @@ Los permisos se piden en el momento de uso, y la app sigue funcionando si el usu
 - **Jetpack Compose** + **Material 3** (tema propio claro y oscuro)
 - **Navigation Compose** con rutas tipadas (`@Serializable`)
 - **ViewModel** + **StateFlow** (arquitectura MVVM)
-- **Hilt** para inyección de dependencias
+- **Hilt** para inyección de dependencias, con **KSP** para generar su código
 - **Firebase Authentication** y **Cloud Firestore**
 - **Room** para datos locales y caché
 - **DataStore Preferences** para las preferencias del usuario
@@ -106,120 +106,47 @@ La app sigue la arquitectura **MVVM** con patrón **Repository**:
 UI (Composables) → ViewModel → Repository → Fuente de datos (Firestore / Room / DataStore)
 ```
 
-- Cada pantalla tiene su **ViewModel**, que expone un **UiState** mediante `StateFlow`.
-- Hay **un repositorio por área** (autenticación, adopciones, solicitudes, visitas, tienda), que combina Firestore y Room.
+- Cada pantalla tiene su **ViewModel**, que expone su estado (`EstadoX`, el *UiState* de la pantalla) mediante `StateFlow`.
+- Hay **un repositorio por área** (acceso, adopciones, solicitudes, visitas, tienda), que combina Firestore y Room. Cada repositorio se define como interfaz, lo que permite trabajar con una implementación falsa mientras la real no está lista.
 - Las dependencias se proporcionan con **Hilt**.
+- Las pantallas no conocen la navegación: reciben funciones (`alPulsarAnimal`, `alCerrarSesion`...) y la navegación se decide en un único sitio, `NavegacionApp`.
 
 ### Estructura de paquetes
 
 ```
-[paquete.base]
-├── data
+com.ucam.petworldapplication
+├── PetWorldApp.kt         # Application con @HiltAndroidApp
+├── MainActivity.kt
+├── datos
+│   ├── modelo             # Modelos de la app (Animal, Protectora, Producto...)
 │   ├── local
 │   │   ├── dao            # DAOs de Room
-│   │   ├── entity         # Entidades de Room
-│   │   └── database       # Base de datos de Room
-│   ├── remote             # Acceso a Firestore y Firebase Auth
-│   ├── preferences        # DataStore
-│   └── repository         # Un repositorio por área
+│   │   ├── entidades      # Entidades de Room
+│   │   └── basedatos      # Base de datos de Room
+│   ├── remoto             # Acceso a Firestore y Firebase Auth
+│   ├── preferencias       # DataStore
+│   └── repositorio        # Un repositorio por área
 ├── di                     # Módulos de Hilt
-├── domain
-│   └── model              # Modelos de la app (Animal, Shelter, Product...)
-├── worker                 # Workers de WorkManager (notificaciones)
+├── tareas                 # Workers de WorkManager (notificaciones)
 └── ui
-    ├── navigation         # NavHost, rutas tipadas y barra de navegación
-    ├── components         # Composables reutilizables
-    ├── theme              # Colores, tipografía y tema Material 3
-    └── screens
-        ├── auth           # Login y Registro
-        ├── home           # Inicio
-        ├── adoption       # Catálogo y detalle de animal
-        ├── shelters       # Mapa de protectoras
-        ├── request        # Solicitud de adopción
-        ├── visit          # Reserva de visitas
-        ├── shop           # Tienda y detalle de producto
-        ├── profile        # Perfil
-        └── settings       # Ajustes
+    ├── navegacion         # Rutas tipadas, NavHost y barra de navegación
+    ├── componentes        # Composables reutilizables
+    ├── tema               # Colores, tipografía y tema Material 3
+    ├── acceso             # Login y Registro
+    ├── inicio             # Inicio
+    ├── adopciones         # Catálogo y detalle de animal
+    ├── protectoras        # Mapa de protectoras
+    ├── solicitudes        # Solicitud de adopción
+    ├── visitas            # Reserva de visitas
+    ├── tienda             # Tienda y detalle de producto
+    └── perfil             # Perfil y Ajustes
 ```
+
+Cada área de `ui/` contiene sus pantallas, sus ViewModels y sus estados. Las convenciones de nombres están en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 🧭 Navegación
 
-La app tiene **12 destinos** en Navigation Compose, organizados en un grafo de autenticación y un grafo principal. Si hay sesión iniciada, la app arranca directamente en Inicio. Al cerrar sesión se limpia la pila de navegación.
+La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizados en dos grafos: `GrafoAcceso` (login y registro) y `GrafoPrincipal` (el resto). Si hay sesión iniciada, la app arranca directamente en Inicio. Al cerrar sesión se limpia la pila de navegación.
 
-| Pantalla | Propósito | Parámetros |
-|---|---|---|
-| Login | Acceder a la cuenta | — |
-| Registro | Crear una cuenta nueva | — |
-| Inicio | Animales destacados y accesos a adopciones, mapa y tienda | — |
-| Adopciones | Catálogo de animales con filtros | — |
-| Detalle de animal | Ficha del animal y su protectora | `animalId` |
-| Mapa de protectoras | Protectoras en el mapa, distancia y contacto | `shelterId` (opcional) |
-| Solicitud de adopción | Cuestionario y fotos del hogar; crear o editar | `animalId`, `requestId` (opcional) |
-| Reservar visita | Elegir fecha y hora; crear o modificar | `animalId`, `visitId` (opcional) |
-| Tienda | Catálogo de productos con filtros | — |
-| Detalle de producto | Ficha del producto, favorito y aviso de stock | `productId` |
-| Perfil | Datos del usuario, solicitudes, visitas y favoritos | — |
-| Ajustes | Notificaciones, tema y cerrar sesión | — |
-
-**Diseño adaptativo:** en móvil se usa una barra inferior (Inicio, Adopciones, Tienda, Perfil); en pantallas anchas, un `NavigationRail` lateral y vista lista-detalle.
-
-## 🗄️ Datos
-
-| Almacén | Qué guarda |
+| Pantalla | Ruta | Propósito | Parámetros |
 |---|---|
-| Firebase Authentication | Cuentas de usuario |
-| Cloud Firestore | Protectoras, animales, productos, solicitudes, visitas y usuarios |
-| Room | Favoritos, suscripciones de stock, borrador de solicitud y caché del catálogo |
-| DataStore Preferences | Notificaciones activadas y tema |
-| Almacenamiento interno | Fotos del hogar y foto de perfil |
-
-**Colecciones de Firestore:** `shelters`, `animals`, `products`, `adoptionRequests`, `visits`, `users`.
-
-**Entidades de Room:** `FavoriteProductEntity`, `StockAlertEntity`, `RequestDraftEntity`, `AnimalCacheEntity`, `ProductCacheEntity`. Todas las entidades del usuario llevan `userId`, para que dos cuentas en el mismo móvil no compartan datos.
-
-## ⚙️ Decisiones técnicas
-
-- **Notificaciones con WorkManager** en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes.
-- **Sin notificaciones push de servidor**, porque Firebase Cloud Messaging con Cloud Functions requiere el plan de pago de Firebase.
-- **Fotos copiadas al almacenamiento interno** antes de guardar su ruta, porque las URIs del selector pueden dejar de ser accesibles.
-- **Photo Picker** para elegir fotos de la galería, que no necesita permiso de almacenamiento.
-
-## 📋 Estado del proyecto
-
-- [ ] **Fase 1 · Base del proyecto:** Hilt, Navigation Compose con rutas vacías, tema Material 3 y estructura de paquetes.
-- [ ] **Fase 2 · Autenticación:** Firebase Auth, Login, Registro, sesión persistente y cierre de sesión.
-- [ ] **Fase 3 · Catálogo de adopción:** datos en Firestore, listado con filtros, detalle de animal y caché en Room.
-- [ ] **Fase 4 · Mapa:** protectoras en el mapa, permiso de ubicación, distancia y "Cómo llegar".
-- [ ] **Fase 5 · Solicitudes y visitas:** cuestionario con borrador, fotos del hogar, reserva de visitas y perfil.
-- [ ] **Fase 6 · Tienda y notificaciones:** catálogo, detalle, favoritos, aviso de stock, workers y ajustes.
-- [ ] **Fase 7 · Acabado:** diseño adaptativo en tablet, QR de la visita, pruebas y documentación.
-
-## ▶️ Cómo ejecutar el proyecto
-
-**Requisitos:** Android Studio [versión], JDK 17, dispositivo o emulador con Android [versión mínima] o superior y Google Play Services (necesario para el mapa).
-
-1. Clona el repositorio:
-   ```bash
-   git clone https://github.com/[usuario]/[repositorio].git
-   ```
-2. Ábrelo con Android Studio y espera a que termine la sincronización de Gradle.
-3. Configura las claves privadas (ver siguiente apartado).
-4. Ejecuta la app en un emulador o en un móvil real.
-
-### 🔑 Configuración de claves
-
-Por seguridad, este repositorio **no incluye claves privadas**. Para compilar necesitas:
-
-- **Firebase:** el archivo `google-services.json` dentro de la carpeta `app/`. Pídelo al equipo.
-- **Google Maps:** añade esta línea al archivo `local.properties` de la raíz del proyecto:
-  ```properties
-  MAPS_API_KEY=tu_clave_aqui
-  ```
-
-## 🤝 Cómo contribuir
-
-Antes de empezar a programar, lee las normas del equipo en [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## 📄 Documentación
-
-La memoria de la práctica está disponible en [docs/](docs/).

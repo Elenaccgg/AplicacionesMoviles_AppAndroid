@@ -12,7 +12,10 @@ fun PantallaSolicitudAdopcion(
     alTerminar: () -> Unit
 ) {
     val modo = if (idSolicitud == null) "Nueva solicitud" else "Editar solicitud $idSolicitud"
-    PantallaProvisional(titulo = "Solicitud de adopción", detalles = "$modo · idAnimal = $idAnimal") {
+    PantallaProvisional(
+        titulo = "Solicitud de adopción",
+        detalles = "$modo · idAnimal = $idAnimal"
+    ) {
         Button(onClick = alTerminar) { Text("Enviar (simulado)") }
     }
 }

@@ -92,9 +92,27 @@ fun NavegacionApp(
                     val ruta = entrada.toRoute<RutaDetalleAnimal>()
                     PantallaDetalleAnimal(
                         idAnimal = ruta.idAnimal,
-                        alSolicitarAdopcion = { id -> navController.navigate(RutaSolicitudAdopcion(idAnimal = id)) },
-                        alReservarVisita = { id -> navController.navigate(RutaReservarVisita(idAnimal = id)) },
-                        alVerProtectora = { id -> navController.navigate(RutaMapaProtectoras(idProtectora = id)) }
+                        alSolicitarAdopcion = { id ->
+                            navController.navigate(
+                                RutaSolicitudAdopcion(
+                                    idAnimal = id
+                                )
+                            )
+                        },
+                        alReservarVisita = { id ->
+                            navController.navigate(
+                                RutaReservarVisita(
+                                    idAnimal = id
+                                )
+                            )
+                        },
+                        alVerProtectora = { id ->
+                            navController.navigate(
+                                RutaMapaProtectoras(
+                                    idProtectora = id
+                                )
+                            )
+                        }
                     )
                 }
                 composable<RutaMapaProtectoras> { entrada ->
@@ -119,7 +137,13 @@ fun NavegacionApp(
                 }
                 composable<RutaTienda> {
                     PantallaTienda(
-                        alPulsarProducto = { id -> navController.navigate(RutaDetalleProducto(idProducto = id)) }
+                        alPulsarProducto = { id ->
+                            navController.navigate(
+                                RutaDetalleProducto(
+                                    idProducto = id
+                                )
+                            )
+                        }
                     )
                 }
                 composable<RutaDetalleProducto> { entrada ->

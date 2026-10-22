@@ -33,7 +33,8 @@ fun BarraNavegacion(
 ) {
     NavigationBar {
         DestinoPrincipal.entries.forEach { destino ->
-            val seleccionado = destinoActual?.hierarchy?.any { it.hasRoute(destino.ruta::class) } == true
+            val seleccionado =
+                destinoActual?.hierarchy?.any { it.hasRoute(destino.ruta::class) } == true
             NavigationBarItem(
                 selected = seleccionado,
                 onClick = { alPulsarDestino(destino) },

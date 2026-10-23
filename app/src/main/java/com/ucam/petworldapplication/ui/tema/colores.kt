@@ -1,4 +1,4 @@
-package com.ucam.petworldapplication.ui.theme
+package com.ucam.petworldapplication.ui.tema
 
 import androidx.compose.ui.graphics.Color
 

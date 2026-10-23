@@ -1,6 +1,5 @@
-package com.ucam.petworldapplication.ui.theme
+package com.ucam.petworldapplication.ui.tema
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

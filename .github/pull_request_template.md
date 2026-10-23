@@ -59,9 +59,9 @@ Closes #
 
 **Arquitectura y datos**
 - [ ] Respeto el flujo UI → ViewModel → Repository → Fuente de datos.
-- [ ] El ViewModel expone el estado con `StateFlow` / `UiState`.
+- [ ] El ViewModel expone su estado (EstadoX) con StateFlow.
 - [ ] Las dependencias se inyectan con Hilt.
-- [ ] Las entidades de Room nuevas llevan `userId` (si son datos del usuario).
+- [ ] Las entidades de Room nuevas llevan idUsuario (si son datos del usuario).
 
 **Permisos** (si aplica)
 - [ ] El permiso se pide en el momento de uso.

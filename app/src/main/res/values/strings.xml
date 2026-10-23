@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">PetWorldApplication</string>
+    <string name="destino_inicio">Inicio</string>
+    <string name="destino_adopciones">Adopciones</string>
+    <string name="destino_tienda">Tienda</string>
+    <string name="destino_perfil">Perfil</string>
 </resources>

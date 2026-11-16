@@ -14,6 +14,8 @@ Closes #
 - [ ] ♻️ Refactorización (`refactor`)
 - [ ] 📚 Documentación (`docs`)
 - [ ] 🔧 Configuración / dependencias (`chore`)
+- [ ] 🧪 Pruebas (`test`)
+- [ ] ♿ Accesibilidad y consistencia visual (`accessibility`)
 
 ## 🧭 Área afectada
 

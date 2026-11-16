@@ -209,7 +209,7 @@ com.ucam.petworldapplication
 
 ## 7. Organización de tareas
 
-- Cada tarea se crea como **Issue** en GitHub, con etiquetas (`feature`, `bug`, `docs`...).
+- Cada tarea se crea como **Issue** en GitHub con la plantilla **Tarea**, y lleva una etiqueta de tipo (`feature`, `chore`, `test`, `docs`, `accessibility`, `bug`, `refactor`), una de prioridad (`prioridad: alta`, `media` o `baja`, que marca el orden de trabajo dentro del Milestone) y, si se puede eliminar por falta de tiempo, `recortable`.
 - Cada una de las **7 fases del plan de desarrollo** es un **Milestone**, y sus Issues se asignan a él. Al terminar cada fase, la app debe seguir funcionando.
 - El tablero de **GitHub Projects** muestra qué está pendiente, en curso, en revisión y terminado.
 - Si encuentras un error que no es de tu tarea, abre un Issue en lugar de arreglarlo en tu rama.

@@ -149,60 +149,81 @@ Cada área de `ui/` contiene sus pantallas, sus ViewModels y sus estados. Las co
 La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizados en dos grafos: `GrafoAcceso` (login y registro) y `GrafoPrincipal` (el resto). Si hay sesión iniciada, la app arranca directamente en Inicio. Al cerrar sesión se limpia la pila de navegación.
 
 | Pantalla | Ruta | Propósito | Parámetros |
-| Login | RutaLogin | Acceder a la cuenta | — | | Registro | RutaRegistro | Crear una cuenta nueva | — | | Inicio | RutaInicio | Animales destacados y accesos a adopciones, mapa y tienda | — | | Adopciones | RutaAdopciones | Catálogo de animales con filtros | — | | Detalle de animal | RutaDetalleAnimal | Ficha del animal y su protectora | idAnimal | | Mapa de protectoras | RutaMapaProtectoras | Protectoras en el mapa, distancia y contacto | idProtectora (opcional) | | Solicitud de adopción | RutaSolicitudAdopcion | Cuestionario y fotos del hogar; crear o editar | idAnimal, idSolicitud (opcional) | | Reservar visita | RutaReservarVisita | Elegir fecha y hora; crear o modificar | idAnimal, idVisita (opcional) | | Tienda | RutaTienda | Catálogo de productos con filtros | — | | Detalle de producto | RutaDetalleProducto | Ficha del producto, favorito y aviso de stock | idProducto | | Perfil | RutaPerfil | Datos del usuario, solicitudes, visitas y favoritos | — | | Ajustes | RutaAjustes | Notificaciones, tema y cerrar sesión | — |
+|---|---|---|---|
+| Login | `RutaLogin` | Acceder a la cuenta | — |
+| Registro | `RutaRegistro` | Crear una cuenta nueva | — |
+| Inicio | `RutaInicio` | Animales destacados y accesos a adopciones, mapa y tienda | — |
+| Adopciones | `RutaAdopciones` | Catálogo de animales con filtros | — |
+| Detalle de animal | `RutaDetalleAnimal` | Ficha del animal y su protectora | `idAnimal` |
+| Mapa de protectoras | `RutaMapaProtectoras` | Protectoras en el mapa, distancia y contacto | `idProtectora` (opcional) |
+| Solicitud de adopción | `RutaSolicitudAdopcion` | Cuestionario y fotos del hogar; crear o editar | `idAnimal`, `idSolicitud` (opcional) |
+| Reservar visita | `RutaReservarVisita` | Elegir fecha y hora; crear o modificar | `idAnimal`, `idVisita` (opcional) |
+| Tienda | `RutaTienda` | Catálogo de productos con filtros | — |
+| Detalle de producto | `RutaDetalleProducto` | Ficha del producto, favorito y aviso de stock | `idProducto` |
+| Perfil | `RutaPerfil` | Datos del usuario, solicitudes, visitas y favoritos | — |
+| Ajustes | `RutaAjustes` | Notificaciones, tema y cerrar sesión | — |
 
-Diseño adaptativo: en móvil se usa una barra inferior (Inicio, Adopciones, Tienda, Perfil); en pantallas anchas, un NavigationRail lateral y vista lista-detalle.
+**Diseño adaptativo:** en móvil se usa una barra inferior (Inicio, Adopciones, Tienda, Perfil); en pantallas anchas, un `NavigationRail` lateral y vista lista-detalle.
 
-🗄️ Datos
-Almacén	Qué guarda
-Firebase Authentication	Cuentas de usuario
-Cloud Firestore	Protectoras, animales, productos, solicitudes, visitas y usuarios
-Room	Favoritos, avisos de stock, borrador de solicitud y caché del catálogo
-DataStore Preferences	Notificaciones activadas y tema
-Almacenamiento interno	Fotos del hogar y foto de perfil
+## 🗄️ Datos
 
-Colecciones de Firestore: protectoras, animales, productos, solicitudes, visitas, usuarios.
+| Almacén | Qué guarda |
+|---|---|
+| Firebase Authentication | Cuentas de usuario |
+| Cloud Firestore | Protectoras, animales, productos, solicitudes, visitas y usuarios |
+| Room | Favoritos, avisos de stock, borrador de solicitud y caché del catálogo |
+| DataStore Preferences | Notificaciones activadas y tema |
+| Almacenamiento interno | Fotos del hogar y foto de perfil |
 
-Entidades de Room: EntidadProductoFavorito, EntidadAvisoStock, EntidadBorradorSolicitud, EntidadCacheAnimal, EntidadCacheProducto. Todas las entidades del usuario llevan idUsuario, para que dos cuentas en el mismo móvil no compartan datos.
+**Colecciones de Firestore:** `protectoras`, `animales`, `productos`, `solicitudes`, `visitas`, `usuarios`.
 
-⚙️ Decisiones técnicas
-Notificaciones con WorkManager en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes.
-Sin notificaciones push de servidor, porque Firebase Cloud Messaging con Cloud Functions requiere el plan de pago de Firebase.
-Fotos copiadas al almacenamiento interno antes de guardar su ruta, porque las URIs del selector pueden dejar de ser accesibles.
-Photo Picker para elegir fotos de la galería, que no necesita permiso de almacenamiento.
-KSP en lugar de kapt para generar el código de Hilt, porque el Kotlin integrado de AGP 9 no es compatible con kapt.
-Iconos como Vector Assets, porque Material 3 ya no incluye la librería de iconos.
+**Entidades de Room:** `EntidadProductoFavorito`, `EntidadAvisoStock`, `EntidadBorradorSolicitud`, `EntidadCacheAnimal`, `EntidadCacheProducto`. Todas las entidades del usuario llevan `idUsuario`, para que dos cuentas en el mismo móvil no compartan datos.
 
-📋 Estado del proyecto
-[x] Fase 1 · Base del proyecto: Hilt, Navigation Compose con rutas vacías, tema Material 3 y estructura de paquetes.
-[ ] Fase 2 · Autenticación: Firebase Auth, Login, Registro, sesión persistente y cierre de sesión.
-[ ] Fase 3 · Catálogo de adopción: datos en Firestore, listado con filtros, detalle de animal y caché en Room.
-[ ] Fase 4 · Mapa: protectoras en el mapa, permiso de ubicación, distancia y "Cómo llegar".
-[ ] Fase 5 · Solicitudes y visitas: cuestionario con borrador, fotos del hogar, reserva de visitas y perfil.
-[ ] Fase 6 · Tienda y notificaciones: catálogo, detalle, favoritos, aviso de stock, workers y ajustes.
-[ ] Fase 7 · Acabado: diseño adaptativo en tablet, QR de la visita, pruebas y documentación.
-▶️ Cómo ejecutar el proyecto
+## ⚙️ Decisiones técnicas
 
-Requisitos: Android Studio Rabbit (2026.2.1) o superior, JDK 17 o superior (incluido en Android Studio), y un dispositivo o emulador con Android 8.0 (API 26) o superior y Google Play Services (necesario para el mapa).
+- **Notificaciones con WorkManager** en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes.
+- **Sin notificaciones push de servidor**, porque Firebase Cloud Messaging con Cloud Functions requiere el plan de pago de Firebase.
+- **Fotos copiadas al almacenamiento interno** antes de guardar su ruta, porque las URIs del selector pueden dejar de ser accesibles.
+- **Photo Picker** para elegir fotos de la galería, que no necesita permiso de almacenamiento.
+- **KSP en lugar de kapt** para generar el código de Hilt, porque el Kotlin integrado de AGP 9 no es compatible con kapt.
+- **Iconos como Vector Assets**, porque Material 3 ya no incluye la librería de iconos.
 
-Clona el repositorio:
-bash
-git clone https://github.com/Elenaccgg/AplicacionesMoviles_AppAndroid.git
-Ábrelo con Android Studio y espera a que termine la sincronización de Gradle.
-Configura las claves privadas (ver siguiente apartado).
-Ejecuta la app en un emulador o en un móvil real.
-🔑 Configuración de claves
+## 📋 Estado del proyecto
 
-Por seguridad, este repositorio no incluye claves privadas. Para compilar necesitas:
+- [x] **Fase 1 · Base del proyecto:** Hilt, Navigation Compose con rutas vacías, tema Material 3 y estructura de paquetes.
+- [ ] **Fase 2 · Autenticación:** Firebase Auth, Login, Registro, sesión persistente y cierre de sesión.
+- [ ] **Fase 3 · Catálogo de adopción:** datos en Firestore, listado con filtros, detalle de animal y caché en Room.
+- [ ] **Fase 4 · Mapa:** protectoras en el mapa, permiso de ubicación, distancia y "Cómo llegar".
+- [ ] **Fase 5 · Solicitudes y visitas:** cuestionario con borrador, fotos del hogar, reserva de visitas y perfil.
+- [ ] **Fase 6 · Tienda y notificaciones:** catálogo, detalle, favoritos, aviso de stock, workers y ajustes.
+- [ ] **Fase 7 · Acabado:** diseño adaptativo en tablet, QR de la visita, pruebas y documentación.
 
-Firebase: el archivo google-services.json dentro de la carpeta app/. Pídelo al equipo.
-Google Maps: añade esta línea al archivo local.properties de la raíz del proyecto:
-properties
-MAPS_API_KEY=tu_clave_aqui
-🤝 Cómo contribuir
+## ▶️ Cómo ejecutar el proyecto
 
-Antes de empezar a programar, lee las normas del equipo en CONTRIBUTING.md.
+**Requisitos:** Android Studio Rabbit (2026.2.1) o superior, JDK 17 o superior (incluido en Android Studio), y un dispositivo o emulador con Android 8.0 (API 26) o superior y Google Play Services (necesario para el mapa).
 
-📄 Documentación
+1. Clona el repositorio:
+   ```bash
+   git clone https://github.com/Elenaccgg/AplicacionesMoviles_AppAndroid.git
+   ```
+2. Ábrelo con Android Studio y espera a que termine la sincronización de Gradle.
+3. Configura las claves privadas (ver siguiente apartado).
+4. Ejecuta la app en un emulador o en un móvil real.
 
-La memoria de la práctica está disponible en docs/.
+### 🔑 Configuración de claves
+
+Por seguridad, este repositorio **no incluye claves privadas**. Para compilar necesitas:
+
+- **Firebase:** el archivo `google-services.json` dentro de la carpeta `app/`. Pídelo al equipo.
+- **Google Maps:** añade esta línea al archivo `local.properties` de la raíz del proyecto:
+  ```properties
+  MAPS_API_KEY=tu_clave_aqui
+  ```
+
+## 🤝 Cómo contribuir
+
+Antes de empezar a programar, lee las normas del equipo en [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 📄 Documentación
+
+La memoria de la práctica está disponible en [docs/](docs/).

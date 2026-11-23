@@ -1,0 +1,42 @@
+[
+  {
+    "id": "protectora-01",
+    "nombre": "Huellas de Murcia",
+    "direccion": "Calle de la Fuensanta 12, 30003 Murcia",
+    "latitud": 37.9922,
+    "longitud": -1.1307,
+    "telefono": "968000001",
+    "email": "contacto@huellasdemurcia.example",
+    "horario": "Lunes a sábado, de 10:00 a 14:00 y de 17:00 a 20:00"
+  },
+  {
+    "id": "protectora-02",
+    "nombre": "Patitas del Puerto",
+    "direccion": "Avenida del Puerto 45, 30201 Cartagena",
+    "latitud": 37.6257,
+    "longitud": -0.9966,
+    "telefono": "968000002",
+    "email": "info@patitasdelpuerto.example",
+    "horario": "Martes a domingo, de 11:00 a 14:00 y de 16:30 a 19:30"
+  },
+  {
+    "id": "protectora-03",
+    "nombre": "Refugio Sierra Espuña",
+    "direccion": "Camino de la Ermita 7, 30800 Lorca",
+    "latitud": 37.6712,
+    "longitud": -1.7017,
+    "telefono": "968000003",
+    "email": "hola@refugiosierraespuna.example",
+    "horario": "Viernes a domingo, de 10:00 a 13:30 y de 16:00 a 19:00"
+  },
+  {
+    "id": "protectora-04",
+    "nombre": "Segunda Oportunidad",
+    "direccion": "Calle del Río Segura 3, 30500 Molina de Segura",
+    "latitud": 38.0540,
+    "longitud": -1.2098,
+    "telefono": "968000004",
+    "email": "adopta@segundaoportunidad.example",
+    "horario": "Lunes a viernes, de 9:30 a 13:30 y de 17:00 a 19:30"
+  }
+]

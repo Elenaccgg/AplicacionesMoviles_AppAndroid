@@ -16,4 +16,13 @@
     <string name="registro_error_sin_conexion">No hay conexión. Revísala e inténtalo de nuevo</string>
     <string name="registro_error_desconocido">No se ha podido crear la cuenta. Inténtalo de nuevo</string>
 
+    <!-- Registro: pantalla -->
+    <string name="registro_titulo">Crear cuenta</string>
+    <string name="registro_subtitulo">Regístrate para adoptar y comprar en PetWorld</string>
+    <string name="registro_campo_nombre">Nombre</string>
+    <string name="registro_campo_correo">Correo electrónico</string>
+    <string name="registro_campo_contrasena">Contraseña</string>
+    <string name="registro_boton_crear">Crear cuenta</string>
+    <string name="registro_ir_a_login">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="registro_cargando">Creando cuenta</string>
 </resources>

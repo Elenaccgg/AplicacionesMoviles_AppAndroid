@@ -1,0 +1,342 @@
+[
+  {
+    "id": "animal-01",
+    "nombre": "Bruno",
+    "especie": "PERRO",
+    "raza": "Labrador retriever",
+    "edadMeses": 36,
+    "tamano": "GRANDE",
+    "sexo": "MACHO",
+    "descripcion": "Labrador sociable que fue encontrado vagando cerca de una carretera. Le encanta el agua y los paseos largos.",
+    "caracter": "Cariñoso, juguetón y muy sociable",
+    "estadoSalud": "Vacunado, desparasitado y con microchip",
+    "fotos": [
+      "https://images.unsplash.com/photo-1552053831-71594a27632d?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-01",
+    "disponible": true
+  },
+  {
+    "id": "animal-02",
+    "nombre": "Luna",
+    "especie": "PERRO",
+    "raza": "Golden retriever",
+    "edadMeses": 18,
+    "tamano": "GRANDE",
+    "sexo": "HEMBRA",
+    "descripcion": "Joven y llena de energía. Fue entregada por una familia que no podía atenderla.",
+    "caracter": "Dulce, activa y obediente",
+    "estadoSalud": "Vacunada y esterilizada",
+    "fotos": [
+      "https://images.unsplash.com/photo-1558788353-f76d92427f16?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-01",
+    "disponible": true
+  },
+  {
+    "id": "animal-03",
+    "nombre": "Kiko",
+    "especie": "PERRO",
+    "raza": "Corgi",
+    "edadMeses": 24,
+    "tamano": "MEDIANO",
+    "sexo": "MACHO",
+    "descripcion": "Perro de patas cortas y mucha personalidad. Se lleva bien con niños.",
+    "caracter": "Alegre, curioso y algo cabezota",
+    "estadoSalud": "Vacunado, desparasitado y con microchip",
+    "fotos": [
+      "https://images.unsplash.com/photo-1763718205007-fb085a276026?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-02",
+    "disponible": true
+  },
+  {
+    "id": "animal-04",
+    "nombre": "Nube",
+    "especie": "PERRO",
+    "raza": "Mestiza",
+    "edadMeses": 8,
+    "tamano": "PEQUENO",
+    "sexo": "HEMBRA",
+    "descripcion": "Cachorra blanca y esponjosa rescatada junto a sus hermanos. Busca un hogar con jardín o terraza.",
+    "caracter": "Traviesa y muy cariñosa",
+    "estadoSalud": "Primeras vacunas puestas",
+    "fotos": [
+      "https://images.unsplash.com/photo-1781336541742-497caa97663f?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-02",
+    "disponible": true
+  },
+  {
+    "id": "animal-05",
+    "nombre": "Thor",
+    "especie": "PERRO",
+    "raza": "Border collie",
+    "edadMeses": 48,
+    "tamano": "MEDIANO",
+    "sexo": "MACHO",
+    "descripcion": "Perro inteligente que necesita mucha actividad y tareas que le estimulen.",
+    "caracter": "Enérgico, leal y muy listo",
+    "estadoSalud": "Vacunado, esterilizado y con microchip",
+    "fotos": [
+      "https://images.unsplash.com/photo-1783936093098-2daf9e8ef72e?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-03",
+    "disponible": true
+  },
+  {
+    "id": "animal-06",
+    "nombre": "Coco",
+    "especie": "PERRO",
+    "raza": "Shih tzu",
+    "edadMeses": 4,
+    "tamano": "PEQUENO",
+    "sexo": "HEMBRA",
+    "descripcion": "Cachorra pequeña que busca una familia tranquila. Aún está aprendiendo a pasear con correa.",
+    "caracter": "Tímida al principio, después muy mimosa",
+    "estadoSalud": "Vacunación en curso, desparasitada",
+    "fotos": [
+      "https://images.unsplash.com/photo-1534361960057-19889db9621e?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-04",
+    "disponible": true
+  },
+  {
+    "id": "animal-07",
+    "nombre": "Toby",
+    "especie": "PERRO",
+    "raza": "Beagle",
+    "edadMeses": 60,
+    "tamano": "MEDIANO",
+    "sexo": "MACHO",
+    "descripcion": "Beagle adulto muy olfateador. Es ideal para quien disfruta del campo y los paseos.",
+    "caracter": "Amistoso, curioso y algo glotón",
+    "estadoSalud": "Vacunado y esterilizado",
+    "fotos": [
+      "https://images.unsplash.com/photo-1759721367037-232697bcd378?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-03",
+    "disponible": true
+  },
+  {
+    "id": "animal-08",
+    "nombre": "Sombra",
+    "especie": "PERRO",
+    "raza": "Mestizo",
+    "edadMeses": 96,
+    "tamano": "MEDIANO",
+    "sexo": "MACHO",
+    "descripcion": "Perro senior que lleva años en el refugio. Busca un hogar tranquilo donde pasar sus últimos años.",
+    "caracter": "Sereno, agradecido y muy tranquilo",
+    "estadoSalud": "Revisión veterinaria al día, necesita pienso para mayores",
+    "fotos": [
+      "https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-04",
+    "disponible": true
+  },
+  {
+    "id": "animal-09",
+    "nombre": "Greta",
+    "especie": "PERRO",
+    "raza": "Weimaraner",
+    "edadMeses": 72,
+    "tamano": "GRANDE",
+    "sexo": "HEMBRA",
+    "descripcion": "Perra elegante y atlética. Ya tiene una solicitud de adopción en curso.",
+    "caracter": "Equilibrada, fiel y activa",
+    "estadoSalud": "Vacunada, esterilizada y con microchip",
+    "fotos": [
+      "https://images.unsplash.com/photo-1566710582818-d673dc761201?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-01",
+    "disponible": false
+  },
+  {
+    "id": "animal-10",
+    "nombre": "Misi",
+    "especie": "GATO",
+    "raza": "Europeo atigrado",
+    "edadMeses": 12,
+    "tamano": "PEQUENO",
+    "sexo": "HEMBRA",
+    "descripcion": "Gata joven y curiosa que explora cada rincón de la casa.",
+    "caracter": "Juguetona e independiente",
+    "estadoSalud": "Vacunada y desparasitada",
+    "fotos": [
+      "https://images.unsplash.com/photo-1559624989-7b9303bd9792?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-01",
+    "disponible": true
+  },
+  {
+    "id": "animal-11",
+    "nombre": "Salem",
+    "especie": "GATO",
+    "raza": "Europeo blanco y negro",
+    "edadMeses": 30,
+    "tamano": "MEDIANO",
+    "sexo": "MACHO",
+    "descripcion": "Gato de buen tamaño al que le gusta estar siempre cerca de las personas.",
+    "caracter": "Sociable, tranquilo y mimoso",
+    "estadoSalud": "Vacunado, esterilizado y con microchip",
+    "fotos": [
+      "https://images.unsplash.com/photo-1498100152307-ce63fd6c5424?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-02",
+    "disponible": true
+  },
+  {
+    "id": "animal-12",
+    "nombre": "Canela",
+    "especie": "GATO",
+    "raza": "Europeo naranja y blanco",
+    "edadMeses": 6,
+    "tamano": "PEQUENO",
+    "sexo": "HEMBRA",
+    "descripcion": "Gatita rescatada de una colonia callejera. Está acostumbrada a convivir con otros gatos.",
+    "caracter": "Activa, sociable y muy curiosa",
+    "estadoSalud": "Vacunada, pendiente de esterilizar",
+    "fotos": [
+      "https://images.unsplash.com/photo-1596854372745-0906a0593bca?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-03",
+    "disponible": true
+  },
+  {
+    "id": "animal-13",
+    "nombre": "Mochi",
+    "especie": "GATO",
+    "raza": "Siamés",
+    "edadMeses": 20,
+    "tamano": "PEQUENO",
+    "sexo": "MACHO",
+    "descripcion": "Siamés de ojos azules que habla mucho. Prefiere hogares sin otros gatos.",
+    "caracter": "Hablador, apegado y algo celoso",
+    "estadoSalud": "Vacunado y desparasitado",
+    "fotos": [
+      "https://images.unsplash.com/photo-1783652229249-59a8350be34f?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-04",
+    "disponible": true
+  },
+  {
+    "id": "animal-14",
+    "nombre": "Perla",
+    "especie": "GATO",
+    "raza": "Mestiza gris",
+    "edadMeses": 84,
+    "tamano": "PEQUENO",
+    "sexo": "HEMBRA",
+    "descripcion": "Gata mayor y muy tranquila. Es perfecta para una casa silenciosa.",
+    "caracter": "Calmada, cariñosa y reservada",
+    "estadoSalud": "Control renal al día, dieta específica",
+    "fotos": [
+      "https://images.unsplash.com/photo-1785694822755-f2b5bfee8fc3?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-02",
+    "disponible": true
+  },
+  {
+    "id": "animal-15",
+    "nombre": "Cleo",
+    "especie": "GATO",
+    "raza": "Carey",
+    "edadMeses": 40,
+    "tamano": "PEQUENO",
+    "sexo": "HEMBRA",
+    "descripcion": "Gata de pelaje tricolor. Está reservada mientras se tramita su adopción.",
+    "caracter": "Independiente y con carácter",
+    "estadoSalud": "Vacunada, esterilizada y con microchip",
+    "fotos": [
+      "https://images.unsplash.com/photo-1782091767003-531e678d7a72?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-03",
+    "disponible": false
+  },
+  {
+    "id": "animal-16",
+    "nombre": "Tigre",
+    "especie": "GATO",
+    "raza": "Atigrado marrón",
+    "edadMeses": 3,
+    "tamano": "PEQUENO",
+    "sexo": "MACHO",
+    "descripcion": "Gatito de tres meses encontrado en un patio. Busca familia que le dé mucho cariño.",
+    "caracter": "Juguetón y lleno de energía",
+    "estadoSalud": "Primera vacuna puesta",
+    "fotos": [
+      "https://images.unsplash.com/photo-1583795128727-6ec3642408f8?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-04",
+    "disponible": true
+  },
+  {
+    "id": "animal-17",
+    "nombre": "Copito",
+    "especie": "CONEJO",
+    "raza": "Conejo enano blanco",
+    "edadMeses": 10,
+    "tamano": "PEQUENO",
+    "sexo": "MACHO",
+    "descripcion": "Conejo joven que necesita espacio para correr y un hogar donde pueda salir de la jaula.",
+    "caracter": "Dócil y curioso",
+    "estadoSalud": "Revisado y desparasitado",
+    "fotos": [
+      "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-01",
+    "disponible": true
+  },
+  {
+    "id": "animal-18",
+    "nombre": "Trufa",
+    "especie": "CONEJO",
+    "raza": "Mestiza gris",
+    "edadMeses": 18,
+    "tamano": "PEQUENO",
+    "sexo": "HEMBRA",
+    "descripcion": "Coneja tranquila acostumbrada a que la cojan en brazos.",
+    "caracter": "Tranquila y confiada",
+    "estadoSalud": "Esterilizada y revisada",
+    "fotos": [
+      "https://images.unsplash.com/photo-1609151354448-c4a53450c6e9?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-02",
+    "disponible": true
+  },
+  {
+    "id": "animal-19",
+    "nombre": "Nuez",
+    "especie": "CONEJO",
+    "raza": "Conejo marrón y blanco",
+    "edadMeses": 30,
+    "tamano": "PEQUENO",
+    "sexo": "MACHO",
+    "descripcion": "Conejo adulto, limpio y que usa bandeja. Se adapta bien a vivir en casa.",
+    "caracter": "Sereno y algo tímido",
+    "estadoSalud": "Revisado y desparasitado",
+    "fotos": [
+      "https://images.unsplash.com/photo-1535241749838-299277b6305f?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-03",
+    "disponible": true
+  },
+  {
+    "id": "animal-20",
+    "nombre": "Bigotes",
+    "especie": "CONEJO",
+    "raza": "Conejo gris",
+    "edadMeses": 5,
+    "tamano": "PEQUENO",
+    "sexo": "MACHO",
+    "descripcion": "Gazapo juguetón criado en el refugio. Aún es muy pequeño.",
+    "caracter": "Travieso y muy activo",
+    "estadoSalud": "Revisión veterinaria al día",
+    "fotos": [
+      "https://images.unsplash.com/photo-1529040181623-e04ebc611e25?w=800&q=80&auto=format&fit=crop"
+    ],
+    "idProtectora": "protectora-04",
+    "disponible": true
+  }
+]

@@ -11,6 +11,7 @@ fun PantallaMapaProtectoras(
     alPulsarProtectora: (idProtectora: String) -> Unit
 ) {
     PantallaMapa(
+        modifier = modifier,
         titulo = "Mapa de protectoras",
         detalles = "idProtectora = ${idProtectora ?: "ninguna"}"
     ) {

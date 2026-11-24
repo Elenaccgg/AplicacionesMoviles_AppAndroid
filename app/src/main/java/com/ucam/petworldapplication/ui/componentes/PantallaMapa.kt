@@ -1,10 +1,15 @@
 package com.ucam.petworldapplication.ui.componentes
 
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.ucam.petworldapplication.ui.protectoras.ConfiguracionMapa
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.style.BaseStyle
@@ -31,9 +36,20 @@ fun PantallaMapa(
         )
     )
 
-    MaplibreMap(
-        modifier = modifier.fillMaxSize(),
-        baseStyle = BaseStyle.Uri(ConfiguracionMapa.URL_ESTILO_LIBERTY),
-        cameraState = estadoCamara
-    )
+    Box(modifier = modifier.fillMaxSize()) {
+        MaplibreMap(
+            modifier = Modifier.fillMaxSize(),
+            baseStyle = BaseStyle.Uri(ConfiguracionMapa.URL_ESTILO_LIBERTY),
+            cameraState = estadoCamara
+        )
+
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            acciones()
+        }
+    }
 }

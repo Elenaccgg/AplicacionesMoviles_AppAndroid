@@ -10,10 +10,10 @@ Práctica final de la asignatura **Aplicaciones para dispositivos móviles** · 
 
 | Integrante | GitHub | Responsabilidades principales |
 |---|---|---|
-| Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Por definir |
-| Manuel Tijeras Piñero | [@mtijeras](https://github.com/mtijeras) | Por definir |
-| Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Por definir |
-| María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Por definir |
+| Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Cuenta (registro, inicio de sesión, perfil y ajustes) · Firebase y datos · Room |
+| Manuel Tijeras Piñero | [@mtijeras](https://github.com/mtijeras) | Catálogo de adopción · Tienda · Revisión de seguridad |
+| Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Mapa · Visitas · Notificaciones · CI |
+| María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Diseño · Solicitudes de adopción · Tablet |
 
 ## 🐾 Sobre la app
 
@@ -153,15 +153,16 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 | Login | `RutaLogin` | Acceder a la cuenta | — |
 | Registro | `RutaRegistro` | Crear una cuenta nueva | — |
 | Inicio | `RutaInicio` | Animales destacados y accesos a adopciones, mapa y tienda | — |
-| Adopciones | `RutaAdopciones` | Catálogo de animales con filtros | — |
+| Animales de la protectora | `RutaAnimalesProtectora` | Animales en adopción de una protectora, con filtros | `idProtectora` |
 | Detalle de animal | `RutaDetalleAnimal` | Ficha del animal y su protectora | `idAnimal` |
-| Mapa de protectoras | `RutaMapaProtectoras` | Protectoras en el mapa, distancia y contacto | `idProtectora` (opcional) |
+| Mapa de protectoras | `RutaMapaProtectoras` | Pestaña Adopciones: protectoras en el mapa, distancia y contacto | `idProtectora` (opcional) |
 | Solicitud de adopción | `RutaSolicitudAdopcion` | Cuestionario y fotos del hogar; crear o editar | `idAnimal`, `idSolicitud` (opcional) |
 | Reservar visita | `RutaReservarVisita` | Elegir fecha y hora; crear o modificar | `idAnimal`, `idVisita` (opcional) |
 | Tienda | `RutaTienda` | Catálogo de productos con filtros | — |
 | Detalle de producto | `RutaDetalleProducto` | Ficha del producto, favorito y aviso de stock | `idProducto` |
 | Perfil | `RutaPerfil` | Datos del usuario, solicitudes, visitas y favoritos | — |
 | Ajustes | `RutaAjustes` | Notificaciones, tema y cerrar sesión | — |
+**Recorrido de adopción:** la pestaña Adopciones abre el mapa de protectoras; al pulsar una protectora se abren sus animales, y desde ahí la ficha de cada animal. La pestaña sigue marcada en todas esas pantallas.
 
 **Diseño adaptativo:** en móvil se usa una barra inferior (Inicio, Adopciones, Tienda, Perfil); en pantallas anchas, un `NavigationRail` lateral y vista lista-detalle.
 

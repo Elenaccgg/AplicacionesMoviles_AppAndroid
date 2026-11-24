@@ -17,8 +17,10 @@ data object RutaRegistro
 // Inicio y adopciones
 @Serializable
 data object RutaInicio
+
 @Serializable
-data object RutaAdopciones
+data class RutaAnimalesProtectora(val idProtectora: String)
+
 @Serializable
 data class RutaDetalleAnimal(val idAnimal: String)
 @Serializable

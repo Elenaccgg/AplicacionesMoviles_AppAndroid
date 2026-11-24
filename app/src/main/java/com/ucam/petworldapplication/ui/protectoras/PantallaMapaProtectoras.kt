@@ -1,22 +1,19 @@
 package com.ucam.petworldapplication.ui.protectoras
 
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import com.ucam.petworldapplication.ui.componentes.PantallaProvisional
+import androidx.compose.ui.Modifier
+import com.ucam.petworldapplication.ui.componentes.PantallaMapa
 
 @Composable
 fun PantallaMapaProtectoras(
+    modifier: Modifier = Modifier,
     idProtectora: String?,
     alPulsarProtectora: (idProtectora: String) -> Unit
 ) {
-    PantallaProvisional(
+    PantallaMapa(
         titulo = "Mapa de protectoras",
         detalles = "idProtectora = ${idProtectora ?: "ninguna"}"
     ) {
-        // Provisional: Andrés lo sustituirá por los marcadores del mapa (#11)
-        Button(onClick = { alPulsarProtectora("protectora-01") }) {
-            Text("Ver animales de una protectora")
-        }
+
     }
 }

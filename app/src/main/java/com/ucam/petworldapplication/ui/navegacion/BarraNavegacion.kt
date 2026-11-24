@@ -13,17 +13,37 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import com.ucam.petworldapplication.R
+import kotlin.reflect.KClass
 
-/** Destinos que aparecen en la barra de navegación principal. */
+/**
+ * Destinos que aparecen en la barra de navegación principal.
+ * [rutasRelacionadas] son las pantallas a las que se llega desde esa pestaña:
+ * mientras se está en ellas, la pestaña sigue marcada.
+ */
 enum class DestinoPrincipal(
     val ruta: Any,
-    @StringRes val etiqueta: Int,
-    @DrawableRes val icono: Int
+    @param:StringRes val etiqueta: Int,
+    @param:DrawableRes val icono: Int,
+    val rutasRelacionadas: List<KClass<*>> = emptyList()
 ) {
     INICIO(RutaInicio, R.string.destino_inicio, R.drawable.ic_inicio),
-    ADOPCIONES(RutaAdopciones, R.string.destino_adopciones, R.drawable.ic_adopciones),
-    TIENDA(RutaTienda, R.string.destino_tienda, R.drawable.ic_tienda),
-    PERFIL(RutaPerfil, R.string.destino_perfil, R.drawable.ic_perfil)
+    ADOPCIONES(
+        RutaMapaProtectoras(), R.string.destino_adopciones, R.drawable.ic_adopciones,
+        rutasRelacionadas = listOf(
+            RutaAnimalesProtectora::class,
+            RutaDetalleAnimal::class,
+            RutaSolicitudAdopcion::class,
+            RutaReservarVisita::class
+        )
+    ),
+    TIENDA(
+        RutaTienda, R.string.destino_tienda, R.drawable.ic_tienda,
+        rutasRelacionadas = listOf(RutaDetalleProducto::class)
+    ),
+    PERFIL(
+        RutaPerfil, R.string.destino_perfil, R.drawable.ic_perfil,
+        rutasRelacionadas = listOf(RutaAjustes::class)
+    )
 }
 
 @Composable
@@ -33,10 +53,8 @@ fun BarraNavegacion(
 ) {
     NavigationBar {
         DestinoPrincipal.entries.forEach { destino ->
-            val seleccionado =
-                destinoActual?.hierarchy?.any { it.hasRoute(destino.ruta::class) } == true
             NavigationBarItem(
-                selected = seleccionado,
+                selected = destino.estaSeleccionado(destinoActual),
                 onClick = { alPulsarDestino(destino) },
                 icon = { Icon(painterResource(destino.icono), contentDescription = null) },
                 label = { Text(stringResource(destino.etiqueta)) }
@@ -45,3 +63,10 @@ fun BarraNavegacion(
     }
 }
 
+/** La pestaña se marca si la pantalla actual es la suya o una de sus rutas relacionadas. */
+private fun DestinoPrincipal.estaSeleccionado(destinoActual: NavDestination?): Boolean {
+    val rutas = listOf(ruta::class) + rutasRelacionadas
+    return destinoActual?.hierarchy?.any { destino ->
+        rutas.any { destino.hasRoute(it) }
+    } == true
+}

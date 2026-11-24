@@ -18,7 +18,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.ucam.petworldapplication.ui.acceso.PantallaLogin
 import com.ucam.petworldapplication.ui.acceso.PantallaRegistro
-import com.ucam.petworldapplication.ui.adopciones.PantallaAdopciones
+import com.ucam.petworldapplication.ui.adopciones.PantallaAnimalesProtectora
 import com.ucam.petworldapplication.ui.adopciones.PantallaDetalleAnimal
 import com.ucam.petworldapplication.ui.inicio.PantallaInicio
 import com.ucam.petworldapplication.ui.perfil.PantallaAjustes
@@ -83,8 +83,10 @@ fun NavegacionApp(
                         alAbrirMapa = { navController.navigate(RutaMapaProtectoras()) }
                     )
                 }
-                composable<RutaAdopciones> {
-                    PantallaAdopciones(
+                composable<RutaAnimalesProtectora> { entrada ->
+                    val ruta = entrada.toRoute<RutaAnimalesProtectora>()
+                    PantallaAnimalesProtectora(
+                        idProtectora = ruta.idProtectora,
                         alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) }
                     )
                 }
@@ -117,7 +119,12 @@ fun NavegacionApp(
                 }
                 composable<RutaMapaProtectoras> { entrada ->
                     val ruta = entrada.toRoute<RutaMapaProtectoras>()
-                    PantallaMapaProtectoras(idProtectora = ruta.idProtectora)
+                    PantallaMapaProtectoras(
+                        idProtectora = ruta.idProtectora,
+                        alPulsarProtectora = { id ->
+                            navController.navigate(RutaAnimalesProtectora(idProtectora = id))
+                        }
+                    )
                 }
                 composable<RutaSolicitudAdopcion> { entrada ->
                     val ruta = entrada.toRoute<RutaSolicitudAdopcion>()

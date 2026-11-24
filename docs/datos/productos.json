@@ -1,0 +1,152 @@
+[
+  {
+    "id": "producto-01",
+    "nombre": "Pienso adulto para perro",
+    "descripcion": "Pienso completo con pollo y arroz para perros adultos. Saco de 3 kg.",
+    "precio": 24.9,
+    "categoria": "ALIMENTACION",
+    "tipoAnimal": "PERRO",
+    "imagen": "https://images.unsplash.com/photo-1591946559594-8c6d3b7391eb?w=800&q=80&auto=format&fit=crop",
+    "stock": 40
+  },
+  {
+    "id": "producto-02",
+    "nombre": "Comida húmeda para cachorros",
+    "descripcion": "Latas de paté con pavo y verduras, pensadas para cachorros en crecimiento.",
+    "precio": 1.89,
+    "categoria": "ALIMENTACION",
+    "tipoAnimal": "PERRO",
+    "imagen": "https://images.unsplash.com/photo-1565674244283-993fb27a215f?w=800&q=80&auto=format&fit=crop",
+    "stock": 120
+  },
+  {
+    "id": "producto-03",
+    "nombre": "Snacks dentales",
+    "descripcion": "Barritas masticables que ayudan a limpiar los dientes. Bolsa de 10 unidades.",
+    "precio": 6.5,
+    "categoria": "ALIMENTACION",
+    "tipoAnimal": "PERRO",
+    "imagen": "https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?w=800&q=80&auto=format&fit=crop",
+    "stock": 0
+  },
+  {
+    "id": "producto-04",
+    "nombre": "Pienso para gatos esterilizados",
+    "descripcion": "Pienso con bajo contenido en grasa para gatos esterilizados. Saco de 2 kg.",
+    "precio": 19.9,
+    "categoria": "ALIMENTACION",
+    "tipoAnimal": "GATO",
+    "imagen": "https://images.unsplash.com/photo-1585837575652-267c041d77d4?w=800&q=80&auto=format&fit=crop",
+    "stock": 32
+  },
+  {
+    "id": "producto-05",
+    "nombre": "Heno natural para conejos",
+    "descripcion": "Heno de hierba seca, imprescindible en la dieta de conejos y roedores. Bolsa de 1 kg.",
+    "precio": 6.9,
+    "categoria": "ALIMENTACION",
+    "tipoAnimal": "CONEJO",
+    "imagen": "https://images.unsplash.com/photo-1591561582301-7ce6588cc286?w=800&q=80&auto=format&fit=crop",
+    "stock": 45
+  },
+  {
+    "id": "producto-06",
+    "nombre": "Peluche elefante",
+    "descripcion": "Peluche resistente con sonido, ideal para perros pequeños y medianos.",
+    "precio": 8.95,
+    "categoria": "JUGUETES",
+    "tipoAnimal": "PERRO",
+    "imagen": "https://images.unsplash.com/photo-1591946614720-90a587da4a36?w=800&q=80&auto=format&fit=crop",
+    "stock": 25
+  },
+  {
+    "id": "producto-07",
+    "nombre": "Juguete de goma tipo Kong",
+    "descripcion": "Juguete de goma dura que se puede rellenar de premios. Aguanta mordiscos fuertes.",
+    "precio": 13.5,
+    "categoria": "JUGUETES",
+    "tipoAnimal": "PERRO",
+    "imagen": "https://images.unsplash.com/photo-1535294435445-d7249524ef2e?w=800&q=80&auto=format&fit=crop",
+    "stock": 0
+  },
+  {
+    "id": "producto-08",
+    "nombre": "Pez de peluche con catnip",
+    "descripcion": "Pez relleno de hierba gatera para jugar y arañar.",
+    "precio": 7.9,
+    "categoria": "JUGUETES",
+    "tipoAnimal": "GATO",
+    "imagen": "https://images.unsplash.com/photo-1545249390-6bdfa286032f?w=800&q=80&auto=format&fit=crop",
+    "stock": 18
+  },
+  {
+    "id": "producto-09",
+    "nombre": "Ratón de juguete",
+    "descripcion": "Pack de tres ratones de tela con cascabel.",
+    "precio": 5.5,
+    "categoria": "JUGUETES",
+    "tipoAnimal": "GATO",
+    "imagen": "https://images.unsplash.com/photo-1638826595775-e2eae86cda8e?w=800&q=80&auto=format&fit=crop",
+    "stock": 60
+  },
+  {
+    "id": "producto-10",
+    "nombre": "Correa de nailon roja",
+    "descripcion": "Correa de 1,5 m con asa acolchada y mosquetón metálico.",
+    "precio": 11.95,
+    "categoria": "ACCESORIOS",
+    "tipoAnimal": "PERRO",
+    "imagen": "https://images.unsplash.com/photo-1708062270853-ee7c66b69f07?w=800&q=80&auto=format&fit=crop",
+    "stock": 35
+  },
+  {
+    "id": "producto-11",
+    "nombre": "Arnés ajustable",
+    "descripcion": "Arnés acolchado y transpirable con cierre rápido. Disponible en varias tallas.",
+    "precio": 18.9,
+    "categoria": "ACCESORIOS",
+    "tipoAnimal": "PERRO",
+    "imagen": "https://images.unsplash.com/photo-1787561375245-efc541f1ee87?w=800&q=80&auto=format&fit=crop",
+    "stock": 14
+  },
+  {
+    "id": "producto-12",
+    "nombre": "Arnés y correa para gatos",
+    "descripcion": "Conjunto ligero y ajustable para pasear gatos con seguridad.",
+    "precio": 15.95,
+    "categoria": "ACCESORIOS",
+    "tipoAnimal": "GATO",
+    "imagen": "https://images.unsplash.com/photo-1669891286005-8e32cc879a3f?w=800&q=80&auto=format&fit=crop",
+    "stock": 0
+  },
+  {
+    "id": "producto-13",
+    "nombre": "Toalla de secado rápido",
+    "descripcion": "Toalla de microfibra muy absorbente, válida para perros, gatos y conejos.",
+    "precio": 9.9,
+    "categoria": "HIGIENE",
+    "tipoAnimal": null,
+    "imagen": "https://images.unsplash.com/photo-1611173622933-91942d394b04?w=800&q=80&auto=format&fit=crop",
+    "stock": 22
+  },
+  {
+    "id": "producto-14",
+    "nombre": "Tijeras de peluquería",
+    "descripcion": "Tijeras de punta redondeada para recortar el pelo con seguridad.",
+    "precio": 12.9,
+    "categoria": "HIGIENE",
+    "tipoAnimal": "PERRO",
+    "imagen": "https://images.unsplash.com/photo-1719464454959-9cf304ef4774?w=800&q=80&auto=format&fit=crop",
+    "stock": 10
+  },
+  {
+    "id": "producto-15",
+    "nombre": "Pipetas antiparasitarias",
+    "descripcion": "Pack de tres pipetas contra pulgas y garrapatas para perros medianos.",
+    "precio": 16.5,
+    "categoria": "SALUD",
+    "tipoAnimal": "PERRO",
+    "imagen": "https://images.unsplash.com/photo-1770836037275-38b44e4b101f?w=800&q=80&auto=format&fit=crop",
+    "stock": 30
+  }
+]

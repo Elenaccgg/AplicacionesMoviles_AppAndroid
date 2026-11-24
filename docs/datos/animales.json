@@ -14,7 +14,8 @@
       "https://images.unsplash.com/photo-1552053831-71594a27632d?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-01",
-    "disponible": true
+    "disponible": true,
+    "destacado": true
   },
   {
     "id": "animal-02",
@@ -31,7 +32,8 @@
       "https://images.unsplash.com/photo-1558788353-f76d92427f16?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-01",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-03",
@@ -48,7 +50,8 @@
       "https://images.unsplash.com/photo-1763718205007-fb085a276026?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-02",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-04",
@@ -65,7 +68,8 @@
       "https://images.unsplash.com/photo-1781336541742-497caa97663f?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-02",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-05",
@@ -82,7 +86,8 @@
       "https://images.unsplash.com/photo-1783936093098-2daf9e8ef72e?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-03",
-    "disponible": true
+    "disponible": true,
+    "destacado": true
   },
   {
     "id": "animal-06",
@@ -99,7 +104,8 @@
       "https://images.unsplash.com/photo-1534361960057-19889db9621e?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-04",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-07",
@@ -116,7 +122,8 @@
       "https://images.unsplash.com/photo-1759721367037-232697bcd378?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-03",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-08",
@@ -133,7 +140,8 @@
       "https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-04",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-09",
@@ -150,7 +158,8 @@
       "https://images.unsplash.com/photo-1566710582818-d673dc761201?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-01",
-    "disponible": false
+    "disponible": false,
+    "destacado": false
   },
   {
     "id": "animal-10",
@@ -167,7 +176,8 @@
       "https://images.unsplash.com/photo-1559624989-7b9303bd9792?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-01",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-11",
@@ -184,7 +194,8 @@
       "https://images.unsplash.com/photo-1498100152307-ce63fd6c5424?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-02",
-    "disponible": true
+    "disponible": true,
+    "destacado": true
   },
   {
     "id": "animal-12",
@@ -201,7 +212,8 @@
       "https://images.unsplash.com/photo-1596854372745-0906a0593bca?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-03",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-13",
@@ -218,7 +230,8 @@
       "https://images.unsplash.com/photo-1783652229249-59a8350be34f?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-04",
-    "disponible": true
+    "disponible": true,
+    "destacado": true
   },
   {
     "id": "animal-14",
@@ -235,7 +248,8 @@
       "https://images.unsplash.com/photo-1785694822755-f2b5bfee8fc3?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-02",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-15",
@@ -252,7 +266,8 @@
       "https://images.unsplash.com/photo-1782091767003-531e678d7a72?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-03",
-    "disponible": false
+    "disponible": false,
+    "destacado": false
   },
   {
     "id": "animal-16",
@@ -269,7 +284,8 @@
       "https://images.unsplash.com/photo-1583795128727-6ec3642408f8?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-04",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-17",
@@ -286,7 +302,8 @@
       "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-01",
-    "disponible": true
+    "disponible": true,
+    "destacado": true
   },
   {
     "id": "animal-18",
@@ -303,7 +320,8 @@
       "https://images.unsplash.com/photo-1609151354448-c4a53450c6e9?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-02",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-19",
@@ -320,7 +338,8 @@
       "https://images.unsplash.com/photo-1535241749838-299277b6305f?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-03",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   },
   {
     "id": "animal-20",
@@ -337,6 +356,7 @@
       "https://images.unsplash.com/photo-1529040181623-e04ebc611e25?w=800&q=80&auto=format&fit=crop"
     ],
     "idProtectora": "protectora-04",
-    "disponible": true
+    "disponible": true,
+    "destacado": false
   }
 ]

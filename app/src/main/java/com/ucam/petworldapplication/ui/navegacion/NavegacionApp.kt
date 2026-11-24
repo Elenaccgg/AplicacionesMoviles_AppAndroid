@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -79,8 +80,7 @@ fun NavegacionApp(
             navigation<GrafoPrincipal>(startDestination = RutaInicio) {
                 composable<RutaInicio> {
                     PantallaInicio(
-                        alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) },
-                        alAbrirMapa = { navController.navigate(RutaMapaProtectoras()) }
+                        alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) }
                     )
                 }
                 composable<RutaAnimalesProtectora> { entrada ->
@@ -175,7 +175,7 @@ fun NavegacionApp(
 /** Cambia de pestaña sin acumular pantallas y recordando el estado de cada una. */
 private fun NavHostController.irADestinoPrincipal(destino: DestinoPrincipal) {
     navigate(destino.ruta) {
-        popUpTo(RutaInicio) { saveState = true }
+        popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
     }

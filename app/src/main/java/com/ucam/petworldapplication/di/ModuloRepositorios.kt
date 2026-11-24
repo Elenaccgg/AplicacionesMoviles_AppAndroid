@@ -1,7 +1,7 @@
 package com.ucam.petworldapplication.di
 
-import com.ucam.petworldapplication.datos.acceso.RepositorioAcceso
-import com.ucam.petworldapplication.datos.acceso.RepositorioAccesoFirebase
+import com.ucam.petworldapplication.datos.repositorio.RepositorioAcceso
+import com.ucam.petworldapplication.datos.repositorio.RepositorioAccesoFirebase
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

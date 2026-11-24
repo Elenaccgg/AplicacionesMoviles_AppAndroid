@@ -1,4 +1,4 @@
-package com.ucam.petworldapplication.datos.acceso
+package com.ucam.petworldapplication.datos.repositorio
 
 interface RepositorioAcceso {
 

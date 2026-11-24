@@ -3,9 +3,9 @@ package com.ucam.petworldapplication.ui.acceso
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ucam.petworldapplication.R
-import com.ucam.petworldapplication.datos.acceso.ErrorAcceso
-import com.ucam.petworldapplication.datos.acceso.RepositorioAcceso
-import com.ucam.petworldapplication.datos.acceso.ResultadoAcceso
+import com.ucam.petworldapplication.datos.repositorio.ErrorAcceso
+import com.ucam.petworldapplication.datos.repositorio.RepositorioAcceso
+import com.ucam.petworldapplication.datos.repositorio.ResultadoAcceso
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

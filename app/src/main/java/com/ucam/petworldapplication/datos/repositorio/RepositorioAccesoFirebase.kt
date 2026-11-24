@@ -1,4 +1,4 @@
-package com.ucam.petworldapplication.datos.acceso
+package com.ucam.petworldapplication.datos.repositorio
 
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth

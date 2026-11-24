@@ -2,8 +2,10 @@ package com.ucam.petworldapplication.datos.repositorio
 
 import android.util.Log
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.auth.FirebaseUser
@@ -14,6 +16,7 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
+import com.google.firebase.firestore.Source
 
 class RepositorioAccesoFirebase @Inject constructor(
     private val auth: FirebaseAuth,
@@ -32,7 +35,7 @@ class RepositorioAccesoFirebase @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            return ResultadoAcceso.Error(traducirError(e))
+            return ResultadoAcceso.Error(traducirErrorRegistro(e))
         }
 
         // 2. La cuenta ya existe y la sesión está iniciada. Lo que falle a partir
@@ -40,6 +43,43 @@ class RepositorioAccesoFirebase @Inject constructor(
         completarPerfil(usuario, nombre, correo)
 
         return ResultadoAcceso.Exito
+    }
+
+    override suspend fun iniciarSesion(correo: String, contrasena: String): ResultadoAcceso {
+        // 1. Iniciar sesión: si falla, es un error que el usuario debe ver
+        val usuario = try {
+            auth.signInWithEmailAndPassword(correo, contrasena).await().user
+                ?: return ResultadoAcceso.Error(ErrorAcceso.DESCONOCIDO)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return ResultadoAcceso.Error(traducirErrorLogin(e))
+        }
+
+        // 2. Si el registro no llegó a crear el documento en "usuarios", se crea ahora.
+        // Si esto falla, el usuario entra igualmente y se reintenta en el próximo inicio
+        intentar("crear el documento que faltaba en usuarios") {
+            crearDocumentoSiFalta(usuario, correo)
+        }
+
+        return ResultadoAcceso.Exito
+    }
+
+    private suspend fun crearDocumentoSiFalta(usuario: FirebaseUser, correo: String) {
+        // Source.SERVER pregunta al servidor y no a la caché del móvil: sin conexión
+        // lanza un error en vez de decir "no existe" y sobrescribir un documento bueno
+        val documento = withTimeoutOrNull(TIEMPO_MAXIMO_ESCRITURA) {
+            firestore.collection(COLECCION_USUARIOS).document(usuario.uid)
+                .get(Source.SERVER).await()
+        } ?: return // Sin respuesta a tiempo: se comprobará en el próximo inicio de sesión
+
+        if (!documento.exists()) {
+            guardarDocumentoUsuario(
+                uid = usuario.uid,
+                nombre = usuario.displayName.orEmpty(),
+                correo = usuario.email ?: correo
+            )
+        }
     }
 
     private suspend fun completarPerfil(usuario: FirebaseUser, nombre: String, correo: String) {
@@ -63,21 +103,32 @@ class RepositorioAccesoFirebase @Inject constructor(
         }
     }
 
-    // Ejecuta un paso que no debe impedir el registro: si falla, lo anota en Logcat
+    // Ejecuta un paso que no debe impedir el acceso: si falla, lo anota en Logcat
     private suspend fun intentar(descripcion: String, accion: suspend () -> Unit) {
         try {
             accion()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(ETIQUETA_LOG, "Cuenta creada, pero no se pudo $descripcion", e)
+            Log.w(ETIQUETA_LOG, "No se pudo $descripcion", e)
         }
     }
 
-    private fun traducirError(e: Exception): ErrorAcceso = when (e) {
+    private fun traducirErrorRegistro(e: Exception): ErrorAcceso = when (e) {
         is FirebaseAuthUserCollisionException -> ErrorAcceso.CORREO_YA_REGISTRADO
         is FirebaseAuthWeakPasswordException -> ErrorAcceso.CONTRASENA_DEBIL
         is FirebaseAuthInvalidCredentialsException -> ErrorAcceso.CORREO_NO_VALIDO
+        is FirebaseNetworkException -> ErrorAcceso.SIN_CONEXION
+        else -> ErrorAcceso.DESCONOCIDO
+    }
+
+    // Con la protección contra la enumeracion de correos, un correo que no existe y una
+    // contraseña incorrecta llegan como el mismo error. Si se desactivara, el correo que no
+    // existe llegaría como InvalidUser: se trata igual para no revelar qué correos hay
+    private fun traducirErrorLogin(e: Exception): ErrorAcceso = when (e) {
+        is FirebaseAuthInvalidCredentialsException,
+        is FirebaseAuthInvalidUserException -> ErrorAcceso.CREDENCIALES_INCORRECTAS
+        is FirebaseTooManyRequestsException -> ErrorAcceso.DEMASIADOS_INTENTOS
         is FirebaseNetworkException -> ErrorAcceso.SIN_CONEXION
         else -> ErrorAcceso.DESCONOCIDO
     }
@@ -88,4 +139,5 @@ class RepositorioAccesoFirebase @Inject constructor(
         val TIEMPO_MAXIMO_ESCRITURA = 10.seconds
     }
 }
+
 

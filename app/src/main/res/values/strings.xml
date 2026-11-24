@@ -24,4 +24,22 @@
     <string name="registro_boton_crear">Crear cuenta</string>
     <string name="registro_ir_a_login">¿Ya tienes cuenta? Inicia sesión</string>
     <string name="registro_cargando">Creando cuenta</string>
+
+    <!-- Login: errores -->
+    <string name="login_error_correo_vacio">Introduce tu correo electrónico</string>
+    <string name="login_error_correo_no_valido">El correo no tiene un formato válido</string>
+    <string name="login_error_contrasena_vacia">Introduce tu contraseña</string>
+    <string name="login_error_credenciales">Correo o contraseña incorrectos</string>
+    <string name="login_error_demasiados_intentos">Demasiados intentos. Espera unos minutos y vuelve a intentarlo</string>
+    <string name="login_error_sin_conexion">No hay conexión. Revísala e inténtalo de nuevo</string>
+    <string name="login_error_desconocido">No se ha podido iniciar sesión. Inténtalo de nuevo</string>
+
+    <!-- Login: pantalla -->
+    <string name="login_titulo">Iniciar sesión</string>
+    <string name="login_subtitulo">Entra con tu cuenta de PetWorld</string>
+    <string name="login_campo_correo">Correo electrónico</string>
+    <string name="login_campo_contrasena">Contraseña</string>
+    <string name="login_boton_entrar">Entrar</string>
+    <string name="login_ir_a_registro">¿No tienes cuenta? Crea una</string>
+    <string name="login_cargando">Iniciando sesión</string>
 </resources>

@@ -90,36 +90,27 @@ class RegistroViewModel @Inject constructor(
         _estado.update {
             when (tipo) {
                 ErrorAcceso.CORREO_YA_REGISTRADO ->
-                    it.copy(
-                        cargando = false,
-                        errorCorreo = R.string.registro_error_correo_ya_registrado
-                    )
+                    it.copy(cargando = false, errorCorreo = R.string.registro_error_correo_ya_registrado)
 
                 ErrorAcceso.CORREO_NO_VALIDO ->
-                    it.copy(
-                        cargando = false,
-                        errorCorreo = R.string.registro_error_correo_no_valido
-                    )
+                    it.copy(cargando = false, errorCorreo = R.string.registro_error_correo_no_valido)
 
                 ErrorAcceso.CONTRASENA_DEBIL ->
-                    it.copy(
-                        cargando = false,
-                        errorContrasena = R.string.registro_error_contrasena_corta
-                    )
+                    it.copy(cargando = false, errorContrasena = R.string.registro_error_contrasena_corta)
 
                 ErrorAcceso.SIN_CONEXION ->
                     it.copy(cargando = false, errorGeneral = R.string.registro_error_sin_conexion)
 
+                // Estos dos solo los devuelve el inicio de sesion: el registro nunca los recibe
+                ErrorAcceso.CREDENCIALES_INCORRECTAS,
+                ErrorAcceso.DEMASIADOS_INTENTOS,
                 ErrorAcceso.DESCONOCIDO ->
                     it.copy(cargando = false, errorGeneral = R.string.registro_error_desconocido)
             }
         }
     }
 
-    private fun esCorreoValido(correo: String): Boolean = REGEX_CORREO.matches(correo)
-
     private companion object {
         const val LONGITUD_MINIMA_CONTRASENA = 6
-        val REGEX_CORREO = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     }
 }

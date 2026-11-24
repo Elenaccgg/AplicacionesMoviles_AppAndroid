@@ -24,12 +24,29 @@ import com.ucam.petworldapplication.ui.solicitudes.PantallaSolicitudAdopcion
 import com.ucam.petworldapplication.ui.tienda.PantallaDetalleProducto
 import com.ucam.petworldapplication.ui.tienda.PantallaTienda
 import com.ucam.petworldapplication.ui.visitas.PantallaReservarVisita
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 
 @Composable
 fun NavegacionApp(
+    haySesion: Boolean,
+    alCerrarSesion: () -> Unit,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
+    // El grafo de inicio se decide una sola vez, al abrir la app. Si cambiara
+    // después, NavHost reconstruiría el grafo y se perdería la pila de pantallas
+    val grafoInicial: Any = remember { if (haySesion) GrafoPrincipal else GrafoAcceso }
+
+    // Si se cierra la sesión estando dentro de la app, se vuelve al login
+    // y se vacía la pila, para que Atrás no lleve a pantallas privadas
+    LaunchedEffect(haySesion) {
+        val dentroDeLaApp = navController.currentBackStackEntry?.destination
+            ?.hierarchy?.any { it.hasRoute<GrafoPrincipal>() } == true
+        if (!haySesion && dentroDeLaApp) {
+            navController.irAlGrafoDeAcceso()
+        }
+    }
     val entradaActual by navController.currentBackStackEntryAsState()
     val destinoActual = entradaActual?.destination
 
@@ -44,7 +61,7 @@ fun NavegacionApp(
     ) {
         NavHost(
             navController = navController,
-            startDestination = GrafoAcceso
+            startDestination = grafoInicial
         ) {
 
             // ---------- Grafo de acceso: login y registro ----------
@@ -152,7 +169,7 @@ fun NavegacionApp(
                 }
                 composable<RutaAjustes> {
                     PantallaAjustes(
-                        alCerrarSesion = { navController.irAlGrafoDeAcceso() }
+                        alCerrarSesion = alCerrarSesion
                     )
                 }
             }

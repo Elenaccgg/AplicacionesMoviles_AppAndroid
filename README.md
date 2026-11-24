@@ -212,13 +212,37 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 
 ### 🔑 Configuración de claves
 
-Por seguridad, este repositorio **no incluye claves privadas**. Para compilar necesitas:
+Por seguridad, este repositorio **no incluye claves privadas ni archivos de configuración** con credenciales. Antes de compilar, cada miembro del equipo tiene que añadirlos en local:
 
-- **Firebase:** el archivo `google-services.json` dentro de la carpeta `app/`. Pídelo al equipo.
+- **Firebase:** el archivo `google-services.json` **no está en el repositorio**. Sin él, la app no compila.
+    1. Pide el archivo en el canal privado del equipo.
+    2. Cópialo en la carpeta `app/`, de forma que quede en `app/google-services.json` (al lado de `app/build.gradle.kts`).
+    3. En Android Studio, pulsa **Sync Project with Gradle Files**.
+
+  Conecta la app con el proyecto PetWorld de Firebase (Authentication y Firestore). El `.gitignore` ya lo excluye; si alguna vez aparece en un commit, desmárcalo antes de confirmar.
 - **Google Maps:** añade esta línea al archivo `local.properties` de la raíz del proyecto:
   ```properties
   MAPS_API_KEY=tu_clave_aqui
   ```
+
+## 🤖 Integración Continua (CI)
+
+El proyecto cuenta con un flujo de integración continua en GitHub Actions (`.github/workflows/ci.yml`) que se ejecuta automáticamente en cada **Pull Request hacia `main`**.
+
+### ¿Qué comprueba el CI?
+- **Compilación en modo debug (`./gradlew assembleDebug`):** Verifica que todo el código compila correctamente (Hilt, KSP, rutas tipadas de Navigation Compose, etc.).
+- **Pruebas unitarias (`./gradlew testDebugUnitTest`):** Ejecuta la suite de tests unitarios del proyecto.
+
+> [!IMPORTANT]
+> Ningún PR puede unirse a `main` si la compilación falla o si alguna prueba unitaria no pasa.
+
+### ¿Qué hacer si falla el CI?
+1. **Revisa los logs en GitHub:** Entra en la pestaña **Actions** de tu PR en GitHub para ver en qué paso exacto se ha producido el error (compilación o tests).
+2. **Reproduce el error en local:** Antes de subir nuevos cambios, ejecuta en tu terminal:
+   ```bash
+   ./gradlew clean assembleDebug testDebugUnitTest
+   ```
+3. **Corrige el error:** Arregla el fallo en tu rama local, haz commit y sube los cambios de nuevo (`git push`). El CI se volverá a ejecutar automáticamente.
 
 ## 🤝 Cómo contribuir
 

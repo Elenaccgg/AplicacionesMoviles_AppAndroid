@@ -6,7 +6,7 @@ data class Producto(
     val descripcion: String = "",
     val precio: Double = 0.0,
     val categoria: CategoriaProducto = CategoriaProducto.ACCESORIOS,
-    val tipoAnimal: TipoAnimal = TipoAnimal.TODOS,
+    val tipoAnimal: Especie? = null,
     val imagen: String = "",
     val stock: Int = 0
 )

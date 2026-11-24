@@ -82,7 +82,7 @@ private fun ContenidoLogin(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .imePadding()
-                .padding(horizontal = 24.dp, vertical = 48.dp),
+                .padding(start = 24.dp, end = 24.dp, top = 140.dp, bottom = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // En pantallas anchas el formulario no pasa de 480 dp y queda centrado

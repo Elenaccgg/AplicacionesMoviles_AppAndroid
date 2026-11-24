@@ -225,6 +225,25 @@ Por seguridad, este repositorio **no incluye claves privadas ni archivos de conf
   MAPS_API_KEY=tu_clave_aqui
   ```
 
+## 🤖 Integración Continua (CI)
+
+El proyecto cuenta con un flujo de integración continua en GitHub Actions (`.github/workflows/ci.yml`) que se ejecuta automáticamente en cada **Pull Request hacia `main`**.
+
+### ¿Qué comprueba el CI?
+- **Compilación en modo debug (`./gradlew assembleDebug`):** Verifica que todo el código compila correctamente (Hilt, KSP, rutas tipadas de Navigation Compose, etc.).
+- **Pruebas unitarias (`./gradlew testDebugUnitTest`):** Ejecuta la suite de tests unitarios del proyecto.
+
+> [!IMPORTANT]
+> Ningún PR puede unirse a `main` si la compilación falla o si alguna prueba unitaria no pasa.
+
+### ¿Qué hacer si falla el CI?
+1. **Revisa los logs en GitHub:** Entra en la pestaña **Actions** de tu PR en GitHub para ver en qué paso exacto se ha producido el error (compilación o tests).
+2. **Reproduce el error en local:** Antes de subir nuevos cambios, ejecuta en tu terminal:
+   ```bash
+   ./gradlew clean assembleDebug testDebugUnitTest
+   ```
+3. **Corrige el error:** Arregla el fallo en tu rama local, haz commit y sube los cambios de nuevo (`git push`). El CI se volverá a ejecutar automáticamente.
+
 ## 🤝 Cómo contribuir
 
 Antes de empezar a programar, lee las normas del equipo en [CONTRIBUTING.md](CONTRIBUTING.md).

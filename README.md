@@ -212,9 +212,14 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 
 ### 🔑 Configuración de claves
 
-Por seguridad, este repositorio **no incluye claves privadas**. Para compilar necesitas:
+Por seguridad, este repositorio **no incluye claves privadas ni archivos de configuración** con credenciales. Antes de compilar, cada miembro del equipo tiene que añadirlos en local:
 
-- **Firebase:** el archivo `google-services.json` dentro de la carpeta `app/`. Pídelo al equipo.
+- **Firebase:** el archivo `google-services.json` **no está en el repositorio**. Sin él, la app no compila.
+    1. Pide el archivo en el canal privado del equipo.
+    2. Cópialo en la carpeta `app/`, de forma que quede en `app/google-services.json` (al lado de `app/build.gradle.kts`).
+    3. En Android Studio, pulsa **Sync Project with Gradle Files**.
+
+  Conecta la app con el proyecto PetWorld de Firebase (Authentication y Firestore). El `.gitignore` ya lo excluye; si alguna vez aparece en un commit, desmárcalo antes de confirmar.
 - **Google Maps:** añade esta línea al archivo `local.properties` de la raíz del proyecto:
   ```properties
   MAPS_API_KEY=tu_clave_aqui

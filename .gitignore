@@ -36,10 +36,9 @@ output-metadata.json
 *.keystore
 
 # ---------- Firebase ----------
-# Decidid en equipo:
-#  - Si el repo es PRIVADO: podéis subirlo para que todos compilen sin configurar nada.
-#  - Si el repo es PÚBLICO: descomentad la línea de abajo y compartidlo por un canal privado.
-# app/google-services.json
+# google-services.json NO se sube: cada miembro lo pega en app/ a mano.
+# Se comparte por el canal privado del equipo (ver README).
+app/google-services.json
 
 # ---------- Variables de entorno ----------
 .env

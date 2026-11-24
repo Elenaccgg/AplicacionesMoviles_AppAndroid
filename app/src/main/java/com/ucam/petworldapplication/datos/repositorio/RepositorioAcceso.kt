@@ -1,5 +1,7 @@
 package com.ucam.petworldapplication.datos.repositorio
 
+import kotlinx.coroutines.flow.Flow
+
 interface RepositorioAcceso {
 
     // Crea la cuenta en Authentication y guarda el usuario en la colección "usuarios"
@@ -7,4 +9,11 @@ interface RepositorioAcceso {
 
     // Inicia sesión con una cuenta ya registrada y crea su documento en "usuarios" si falta
     suspend fun iniciarSesion(correo: String, contrasena: String): ResultadoAcceso
+
+    // Identificador del usuario con sesión iniciada, o null si no hay sesión.
+    // Emite un valor nuevo cada vez que se inicia o se cierra sesión
+    val idUsuarioActual: Flow<String?>
+
+    // Cierra la sesión en este dispositivo
+    fun cerrarSesion()
 }

@@ -32,7 +32,13 @@ class RegistroViewModel @Inject constructor(
     }
 
     fun alCambiarContrasena(contrasena: String) {
-        _estado.update { it.copy(contrasena = contrasena, errorContrasena = null, errorGeneral = null) }
+        _estado.update {
+            it.copy(
+                contrasena = contrasena,
+                errorContrasena = null,
+                errorGeneral = null
+            )
+        }
     }
 
     fun registrar() {
@@ -84,13 +90,22 @@ class RegistroViewModel @Inject constructor(
         _estado.update {
             when (tipo) {
                 ErrorAcceso.CORREO_YA_REGISTRADO ->
-                    it.copy(cargando = false, errorCorreo = R.string.registro_error_correo_ya_registrado)
+                    it.copy(
+                        cargando = false,
+                        errorCorreo = R.string.registro_error_correo_ya_registrado
+                    )
 
                 ErrorAcceso.CORREO_NO_VALIDO ->
-                    it.copy(cargando = false, errorCorreo = R.string.registro_error_correo_no_valido)
+                    it.copy(
+                        cargando = false,
+                        errorCorreo = R.string.registro_error_correo_no_valido
+                    )
 
                 ErrorAcceso.CONTRASENA_DEBIL ->
-                    it.copy(cargando = false, errorContrasena = R.string.registro_error_contrasena_corta)
+                    it.copy(
+                        cargando = false,
+                        errorContrasena = R.string.registro_error_contrasena_corta
+                    )
 
                 ErrorAcceso.SIN_CONEXION ->
                     it.copy(cargando = false, errorGeneral = R.string.registro_error_sin_conexion)

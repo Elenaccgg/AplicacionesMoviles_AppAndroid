@@ -109,10 +109,8 @@ class RegistroViewModel @Inject constructor(
             }
         }
     }
-    private fun esCorreoValido(correo: String): Boolean = REGEX_CORREO.matches(correo)
 
     private companion object {
         const val LONGITUD_MINIMA_CONTRASENA = 6
-        val REGEX_CORREO = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     }
 }

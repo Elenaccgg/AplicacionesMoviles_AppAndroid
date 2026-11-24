@@ -6,10 +6,14 @@ import androidx.compose.runtime.Composable
 import com.ucam.petworldapplication.ui.componentes.PantallaProvisional
 
 @Composable
-fun PantallaAdopciones(
+fun PantallaAnimalesProtectora(
+    idProtectora: String,
     alPulsarAnimal: (idAnimal: String) -> Unit
 ) {
-    PantallaProvisional(titulo = "Adopciones") {
+    PantallaProvisional(
+        titulo = "Animales de la protectora",
+        detalles = "idProtectora = $idProtectora"
+    ) {
         Button(onClick = { alPulsarAnimal("animal-demo") }) { Text("Ver un animal") }
     }
 }

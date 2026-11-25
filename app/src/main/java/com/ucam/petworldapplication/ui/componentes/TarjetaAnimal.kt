@@ -29,7 +29,6 @@ fun TarjetaAnimal(
     modifier: Modifier = Modifier
 ) {
     Card(onClick = alPulsar, modifier = modifier) {
-        // Hueco de la foto: cuando entre Coil se sustituye por una AsyncImage
         // La foto se descarga de la URL. Mientras carga (o si no hay URL) se ve el fondo gris
         AsyncImage(
             model = animal.fotos.firstOrNull(),

@@ -1,0 +1,16 @@
+// Reglas de seguridad de Cloud Firestore de PetWorld.
+// Copia de referencia: las reglas se publican en la consola de Firebase
+// (Firestore Database > Reglas). Si cambias una, actualiza también la otra.
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cada usuario solo puede leer y escribir su propio documento (F2-02)
+    match /usuarios/{idUsuario} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == idUsuario;
+    }
+  }
+}

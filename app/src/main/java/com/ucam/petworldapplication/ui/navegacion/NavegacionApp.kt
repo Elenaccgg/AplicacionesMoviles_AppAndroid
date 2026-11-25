@@ -1,9 +1,5 @@
 package com.ucam.petworldapplication.ui.navegacion
 
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -37,28 +33,20 @@ fun NavegacionApp(
     val entradaActual by navController.currentBackStackEntryAsState()
     val destinoActual = entradaActual?.destination
 
-    // La barra solo se muestra dentro del grafo principal (no en login ni registro)
-    val mostrarBarra = destinoActual?.hierarchy?.any { it.hasRoute<GrafoPrincipal>() } == true
+    // La navegación solo se muestra dentro del grafo principal (no en login ni registro)
+    val mostrarNavegacion = destinoActual?.hierarchy?.any { it.hasRoute<GrafoPrincipal>() } == true
 
-    Scaffold(
-        modifier = modifier,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (mostrarBarra) {
-                BarraNavegacion(
-                    destinoActual = destinoActual,
-                    alPulsarDestino = { destino -> navController.irADestinoPrincipal(destino) }
-                )
-            }
-        }
-    ) { margenes ->
+    ArmazonNavegacion(
+        destinoActual = destinoActual,
+        mostrarNavegacion = mostrarNavegacion,
+        alPulsarDestino = { destino -> navController.irADestinoPrincipal(destino) },
+        modifier = modifier
+    ) {
         NavHost(
             navController = navController,
-            startDestination = GrafoAcceso,
-            modifier = Modifier
-                .padding(margenes)
-                .consumeWindowInsets(margenes)
+            startDestination = GrafoAcceso
         ) {
+
             // ---------- Grafo de acceso: login y registro ----------
             navigation<GrafoAcceso>(startDestination = RutaLogin) {
                 composable<RutaLogin> {

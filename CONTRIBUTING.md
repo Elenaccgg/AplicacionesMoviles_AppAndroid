@@ -185,7 +185,7 @@ com.ucam.petworldapplication
 
 #### Archivos compartidos
 
-`Rutas.kt`, `NavegacionApp.kt`, `BarraNavegacion.kt`, `libs.versions.toml`, los `build.gradle.kts` y `strings.xml` los tocamos todos. **Avisa en el grupo antes de modificarlos** y súbelos en un PR pequeño cuanto antes, para evitar conflictos.
+`Rutas.kt`, `NavegacionApp.kt`, `ArmazonNavegacion.kt`, `libs.versions.toml`, los `build.gradle.kts` y `strings.xml` los tocamos todos. **Avisa en el grupo antes de modificarlos** y súbelos en un PR pequeño cuanto antes, para evitar conflictos.
 
 ### Datos
 

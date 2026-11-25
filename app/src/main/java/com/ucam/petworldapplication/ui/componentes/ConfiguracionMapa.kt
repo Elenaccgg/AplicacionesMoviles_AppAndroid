@@ -1,6 +1,7 @@
-package com.ucam.petworldapplication.ui.protectoras
+package com.ucam.petworldapplication.ui.componentes
 
 import org.maplibre.spatialk.geojson.Position
+
 object ConfiguracionMapa {
     const val URL_ESTILO_LIBERTY = "https://tiles.openfreemap.org/styles/liberty"
 

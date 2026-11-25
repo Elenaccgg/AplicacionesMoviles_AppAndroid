@@ -13,9 +13,7 @@ fun PantallaMapaProtectoras(
     alPulsarProtectora: (idProtectora: String) -> Unit
 ) {
     PantallaMapa(
-        modifier = modifier,
-        titulo = "Mapa de protectoras",
-        detalles = "idProtectora = ${idProtectora ?: "ninguna"}"
+        modifier = modifier
     ) {
         Button(onClick = { alPulsarProtectora("protectora-01") }) {
             Text("Ver animales de una protectora")

@@ -31,6 +31,10 @@ import com.ucam.petworldapplication.ui.componentes.TarjetaAnimal
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
+import android.content.res.Configuration
+import androidx.compose.ui.tooling.preview.Preview
+import com.ucam.petworldapplication.datos.modelo.Especie
+import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
 @Composable
 fun PantallaAnimalesProtectora(
@@ -147,6 +151,62 @@ private fun MensajeVacio() {
             text = stringResource(R.string.animales_protectora_vacio),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center
+        )
+    }
+}
+
+private val animalesDePrueba = listOf(
+    Animal(id = "1", nombre = "Bruno", especie = Especie.PERRO, edadMeses = 36),
+    Animal(id = "2", nombre = "Salem", especie = Especie.GATO, edadMeses = 8),
+    Animal(id = "3", nombre = "Copito", especie = Especie.CONEJO, edadMeses = 14)
+)
+
+@Preview(name = "Claro", showBackground = true)
+@Preview(name = "Oscuro", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Ancha", showBackground = true, widthDp = 840, heightDp = 600)
+@Composable
+private fun VistaPreviaAnimalesProtectora() {
+    PetWorldApplicationTheme {
+        ContenidoAnimalesProtectora(
+            estado = EstadoAnimalesProtectora.Exito(animalesDePrueba),
+            alPulsarAnimal = {},
+            alPulsarReintentar = {}
+        )
+    }
+}
+
+@Preview(name = "Cargando", showBackground = true)
+@Composable
+private fun VistaPreviaAnimalesCargando() {
+    PetWorldApplicationTheme {
+        ContenidoAnimalesProtectora(
+            estado = EstadoAnimalesProtectora.Cargando,
+            alPulsarAnimal = {},
+            alPulsarReintentar = {}
+        )
+    }
+}
+
+@Preview(name = "Error", showBackground = true)
+@Composable
+private fun VistaPreviaAnimalesError() {
+    PetWorldApplicationTheme {
+        ContenidoAnimalesProtectora(
+            estado = EstadoAnimalesProtectora.Error,
+            alPulsarAnimal = {},
+            alPulsarReintentar = {}
+        )
+    }
+}
+
+@Preview(name = "Vacío", showBackground = true)
+@Composable
+private fun VistaPreviaAnimalesVacio() {
+    PetWorldApplicationTheme {
+        ContenidoAnimalesProtectora(
+            estado = EstadoAnimalesProtectora.Exito(emptyList()),
+            alPulsarAnimal = {},
+            alPulsarReintentar = {}
         )
     }
 }

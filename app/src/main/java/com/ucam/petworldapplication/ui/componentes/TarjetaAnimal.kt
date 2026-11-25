@@ -1,7 +1,6 @@
 package com.ucam.petworldapplication.ui.componentes
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +14,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ucam.petworldapplication.datos.modelo.Animal
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import com.ucam.petworldapplication.R
 
 /**
  * Tarjeta con la foto, el nombre, la especie y la edad aproximada de un animal.
@@ -28,7 +30,11 @@ fun TarjetaAnimal(
 ) {
     Card(onClick = alPulsar, modifier = modifier) {
         // Hueco de la foto: cuando entre Coil se sustituye por una AsyncImage
-        Box(
+        // La foto se descarga de la URL. Mientras carga (o si no hay URL) se ve el fondo gris
+        AsyncImage(
+            model = animal.fotos.firstOrNull(),
+            contentDescription = stringResource(R.string.animales_protectora_foto, animal.nombre),
+            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(4f / 3f)

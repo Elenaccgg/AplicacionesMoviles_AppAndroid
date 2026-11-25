@@ -17,6 +17,11 @@ import com.ucam.petworldapplication.datos.modelo.Animal
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import com.ucam.petworldapplication.R
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.tooling.preview.Preview
+import com.ucam.petworldapplication.datos.modelo.Especie
+import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
 /**
  * Tarjeta con la foto, el nombre, la especie y la edad aproximada de un animal.
@@ -56,5 +61,18 @@ fun TarjetaAnimal(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+
+@Preview(name = "Claro", showBackground = true)
+@Preview(name = "Oscuro", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun VistaPreviaTarjetaAnimal() {
+    PetWorldApplicationTheme {
+        TarjetaAnimal(
+            animal = Animal(id = "1", nombre = "Bruno", especie = Especie.PERRO, edadMeses = 36),
+            alPulsar = {},
+            modifier = Modifier.width(180.dp)
+        )
     }
 }

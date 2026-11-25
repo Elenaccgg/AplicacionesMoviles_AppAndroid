@@ -76,4 +76,8 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.kotlinx.coroutines.play.services)
+
+    // Carga de imágenes desde internet
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 }

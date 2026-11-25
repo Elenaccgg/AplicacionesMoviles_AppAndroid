@@ -71,10 +71,8 @@ fun NavegacionApp(
                         alAbrirMapa = { navController.navigate(RutaMapaProtectoras()) }
                     )
                 }
-                composable<RutaAnimalesProtectora> { entrada ->
-                    val ruta = entrada.toRoute<RutaAnimalesProtectora>()
+                composable<RutaAnimalesProtectora> {
                     PantallaAnimalesProtectora(
-                        idProtectora = ruta.idProtectora,
                         alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) }
                     )
                 }

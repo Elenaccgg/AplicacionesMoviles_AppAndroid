@@ -13,5 +13,6 @@ data class Animal(
     val estadoSalud: String = "",
     val fotos: List<String> = emptyList(),
     val idProtectora: String = "",
-    val disponible: Boolean = true
+    val disponible: Boolean = true,
+    val destacado: Boolean = false
 )

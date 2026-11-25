@@ -129,7 +129,7 @@ com.ucam.petworldapplication
 ├── di                     # Módulos de Hilt
 ├── tareas                 # Workers de WorkManager (notificaciones)
 └── ui
-    ├── navegacion         # Rutas tipadas, NavHost y barra de navegación
+    ├── navegacion         # Rutas tipadas, NavHost y armazón de navegación adaptativo
     ├── componentes        # Composables reutilizables
     ├── tema               # Colores, tipografía y tema Material 3
     ├── acceso             # Login y Registro

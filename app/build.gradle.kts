@@ -44,6 +44,8 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
+    // Navegación adaptativa: barra inferior o rail lateral según el ancho de la ventana
+    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -77,4 +79,5 @@ dependencies {
     // MapLibre Compose y SDK nativo de Android
     implementation(libs.maplibre.compose)
     implementation(libs.maplibre.compose.android)
+    implementation(libs.kotlinx.coroutines.play.services)
 }

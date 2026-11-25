@@ -75,5 +75,9 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+
+    // MapLibre Compose y SDK nativo de Android
+    implementation(libs.maplibre.compose)
+    implementation(libs.maplibre.compose.android)
     implementation(libs.kotlinx.coroutines.play.services)
 }

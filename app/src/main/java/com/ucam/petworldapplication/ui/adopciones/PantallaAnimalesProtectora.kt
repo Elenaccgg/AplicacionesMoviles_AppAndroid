@@ -7,14 +7,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +28,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.Animal
 import com.ucam.petworldapplication.ui.componentes.TarjetaAnimal
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
 
 @Composable
 fun PantallaAnimalesProtectora(
@@ -45,20 +46,21 @@ fun PantallaAnimalesProtectora(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ContenidoAnimalesProtectora(
     estado: EstadoAnimalesProtectora,
     alPulsarAnimal: (String) -> Unit,
     alPulsarReintentar: () -> Unit
 ) {
-    Surface(modifier = Modifier.fillMaxSize()) {
-        // statusBarsPadding: la app dibuja de borde a borde y esto evita pisar la barra de estado
-        Column(modifier = Modifier.statusBarsPadding()) {
-            Text(
-                text = stringResource(R.string.animales_protectora_titulo),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
-            )
+    // Scaffold + TopAppBar: la barra superior se encarga del margen de la barra de estado
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text(stringResource(R.string.animales_protectora_titulo)) })
+        }
+    ) { margenes ->
+        // "margenes" es el espacio que ocupa la barra superior: el contenido lo respeta
+        Column(modifier = Modifier.padding(margenes)) {
             // Kotlin obliga a tratar los tres estados: no hay "else"
             when (estado) {
                 EstadoAnimalesProtectora.Cargando -> MensajeCargando()

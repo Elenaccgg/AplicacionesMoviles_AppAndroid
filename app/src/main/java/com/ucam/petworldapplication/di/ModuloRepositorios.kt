@@ -29,7 +29,7 @@ abstract class ModuloRepositorios {
     // a RepositorioAnimalesFirestore. Ninguna pantalla ni ViewModel cambia.
     @Binds
     @Singleton
-    abstract fun vincularRepositorioAcceso(
-        implementacion: RepositorioAccesoFirebase
-    ): RepositorioAcceso
+    abstract fun vincularRepositorioAnimales(
+        implementacion: RepositorioAnimalesFalso
+    ): RepositorioAnimales
 }

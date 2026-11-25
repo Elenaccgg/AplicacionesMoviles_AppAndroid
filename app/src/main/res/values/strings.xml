@@ -42,4 +42,26 @@
     <string name="login_boton_entrar">Entrar</string>
     <string name="login_ir_a_registro">¿No tienes cuenta? Crea una</string>
     <string name="login_cargando">Iniciando sesión</string>
+
+    <!-- Animales de una protectora -->
+    <string name="animales_protectora_titulo">Animales de la protectora</string>
+    <string name="animales_protectora_cargando">Cargando animales</string>
+    <string name="animales_protectora_error">No se han podido cargar los animales. Inténtalo de nuevo</string>
+    <string name="animales_protectora_reintentar">Reintentar</string>
+    <string name="animales_protectora_vacio">Esta protectora no tiene animales disponibles ahora mismo</string>
+    <string name="animales_protectora_foto">Foto de %1$s</string>
+    <plurals name="animales_protectora_edad_meses">
+        <item quantity="one">%d mes</item>
+        <item quantity="other">%d meses</item>
+    </plurals>
+    <plurals name="animales_protectora_edad_anios">
+        <item quantity="one">%d año</item>
+        <item quantity="other">%d años</item>
+    </plurals>
+
+    <!-- Especies (se reutilizarán en los filtros y en la ficha) -->
+    <string name="especie_perro">Perro</string>
+    <string name="especie_gato">Gato</string>
+    <string name="especie_conejo">Conejo</string>
+    <string name="especie_otro">Otro</string>
 </resources>

@@ -12,6 +12,7 @@ import com.ucam.petworldapplication.ui.navegacion.NavegacionApp
 import com.ucam.petworldapplication.ui.navegacion.SesionViewModel
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import dagger.hilt.android.AndroidEntryPoint
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -21,7 +22,15 @@ class MainActivity : ComponentActivity() {
     private val sesionViewModel: SesionViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        // La Splash se mantiene mientras no se sepa si hay sesión,
+        // así nunca se ve el login un instante antes de ir a Inicio
+        splash.setKeepOnScreenCondition {
+            sesionViewModel.estadoSesion.value == EstadoSesion.Comprobando
+        }
+
         enableEdgeToEdge()
         setContent {
             PetWorldApplicationTheme {

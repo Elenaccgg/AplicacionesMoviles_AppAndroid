@@ -89,6 +89,7 @@ Los permisos se piden en el momento de uso, y la app sigue funcionando si el usu
 - **ViewModel** + **StateFlow** (arquitectura MVVM)
 - **Hilt** para inyección de dependencias, con **KSP** para generar su código
 - **Firebase Authentication** y **Cloud Firestore**
+- **Splash Screen API** para la pantalla de carga mientras se comprueba la sesión
 - **Room** para datos locales y caché
 - **DataStore Preferences** para las preferencias del usuario
 - **WorkManager** para las notificaciones
@@ -189,6 +190,7 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 - **KSP en lugar de kapt** para generar el código de Hilt, porque el Kotlin integrado de AGP 9 no es compatible con kapt.
 - **Iconos como Vector Assets**, porque Material 3 ya no incluye la librería de iconos.
 - **MapLibre Compose + OpenFreeMap** en lugar de Google Maps Compose, para renderizar mapas vectoriales sin depender de una cuenta de facturación en Google Cloud ni claves de API.
+- **Sesión persistente con Firebase Authentication**, que guarda la sesión por sí sola, así que no hace falta guardarla en DataStore. Mientras se comprueba al abrir la app, la **Splash Screen** se mantiene en pantalla para que no se vea el login un instante.
 
 ## 📋 Estado del proyecto
 

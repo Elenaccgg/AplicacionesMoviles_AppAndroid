@@ -17,6 +17,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 import com.google.firebase.firestore.Source
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 class RepositorioAccesoFirebase @Inject constructor(
     private val auth: FirebaseAuth,
@@ -63,6 +67,21 @@ class RepositorioAccesoFirebase @Inject constructor(
         }
 
         return ResultadoAcceso.Exito
+    }
+
+    // Firebase avisa con un AuthStateListener cada vez que cambia la sesión,
+    // y también nada más registrarlo. callbackFlow convierte esos avisos en un Flow
+    override val idUsuarioActual: Flow<String?> = callbackFlow {
+        val oyente = FirebaseAuth.AuthStateListener { firebaseAuth ->
+            trySend(firebaseAuth.currentUser?.uid)
+        }
+        auth.addAuthStateListener(oyente)
+        // Cuando nadie escuche el Flow, se quita el oyente para no dejar fugas
+        awaitClose { auth.removeAuthStateListener(oyente) }
+    }.distinctUntilChanged()
+
+    override fun cerrarSesion() {
+        auth.signOut()
     }
 
     private suspend fun crearDocumentoSiFalta(usuario: FirebaseUser, correo: String) {

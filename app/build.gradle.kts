@@ -71,6 +71,7 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
     // Firebase: cuentas de usuario (Authentication) y base de datos en la nube (Firestore)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
@@ -80,4 +81,7 @@ dependencies {
     implementation(libs.maplibre.compose)
     implementation(libs.maplibre.compose.android)
     implementation(libs.kotlinx.coroutines.play.services)
+
+    // Pantalla de carga al abrir la app mientras se comprueba la sesión
+    implementation(libs.androidx.core.splashscreen)
 }

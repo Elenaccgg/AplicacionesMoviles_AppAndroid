@@ -89,7 +89,7 @@ Los permisos se piden en el momento de uso, y la app sigue funcionando si el usu
 - **ViewModel** + **StateFlow** (arquitectura MVVM)
 - **Hilt** para inyección de dependencias, con **KSP** para generar su código
 - **Firebase Authentication** y **Cloud Firestore**
-- - **Splash Screen API** para la pantalla de carga mientras se comprueba la sesión
+- **Splash Screen API** para la pantalla de carga mientras se comprueba la sesión
 - **Room** para datos locales y caché
 - **DataStore Preferences** para las preferencias del usuario
 - **WorkManager** para las notificaciones

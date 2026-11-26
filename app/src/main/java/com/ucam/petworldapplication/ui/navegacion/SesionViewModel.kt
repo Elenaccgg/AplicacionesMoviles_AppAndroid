@@ -36,4 +36,3 @@ class SesionViewModel @Inject constructor(
         repositorioAcceso.cerrarSesion()
     }
 }
-

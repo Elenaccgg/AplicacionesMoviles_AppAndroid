@@ -1,7 +1,9 @@
 package com.ucam.petworldapplication.ui.navegacion
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -24,8 +26,6 @@ import com.ucam.petworldapplication.ui.solicitudes.PantallaSolicitudAdopcion
 import com.ucam.petworldapplication.ui.tienda.PantallaDetalleProducto
 import com.ucam.petworldapplication.ui.tienda.PantallaTienda
 import com.ucam.petworldapplication.ui.visitas.PantallaReservarVisita
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 
 @Composable
 fun NavegacionApp(
@@ -35,8 +35,10 @@ fun NavegacionApp(
     navController: NavHostController = rememberNavController()
 ) {
     // El grafo de inicio se decide una sola vez, al abrir la app. Si cambiara
-    // después, NavHost reconstruiría el grafo y se perdería la pila de pantallas
-    val grafoInicial: Any = remember { if (haySesion) GrafoPrincipal else GrafoAcceso }
+    // después, NavHost reconstruiría el grafo y se perdería la pila de pantallas.
+    // Se guarda el Boolean (y no el grafo) porque así sobrevive al girar la pantalla
+    val empezarConSesion = rememberSaveable { haySesion }
+    val grafoInicial: Any = if (empezarConSesion) GrafoPrincipal else GrafoAcceso
 
     // Si se cierra la sesión estando dentro de la app, se vuelve al login
     // y se vacía la pila, para que Atrás no lleve a pantallas privadas

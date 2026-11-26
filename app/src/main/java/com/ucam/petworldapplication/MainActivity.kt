@@ -6,19 +6,18 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ucam.petworldapplication.ui.navegacion.EstadoSesion
 import com.ucam.petworldapplication.ui.navegacion.NavegacionApp
 import com.ucam.petworldapplication.ui.navegacion.SesionViewModel
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import dagger.hilt.android.AndroidEntryPoint
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    // Se crea en la Activity (y no dentro de NavegacionApp) porque la
-    // pantalla de carga del paso 5 también necesitará consultarlo
+    // Se crea en la Activity (y no dentro de NavegacionApp) porque también lo usa la Splash Screen
     private val sesionViewModel: SesionViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {

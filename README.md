@@ -45,7 +45,7 @@ Las adopciones las gestionan siempre las protectoras. Los usuarios no publican a
 - Detalle del animal: fotos, descripción, carácter, estado de salud y datos de la protectora.
 - Mapa con las protectoras, sus datos de contacto y los animales de cada una.
 - Distancia a cada protectora (solo si el usuario concede el permiso de ubicación).
-- Botones para abrir la ruta en Google Maps y para llamar a la protectora.
+- Botones para abrir la ruta en Maps y para llamar a la protectora.
 
 ### Solicitud de adopción
 - Cuestionario de idoneidad: tipo de vivienda, jardín o terraza, alquiler, experiencia previa, otros animales en casa, horario disponible y motivo de la adopción.
@@ -74,7 +74,7 @@ Login con redes sociales, publicación de animales por usuarios, gestión de sol
 
 | Funcionalidad | Uso en la app | Tecnología | Permiso |
 |---|---|---|---|
-| Mapa y ubicación | Protectoras en el mapa, distancia y "Cómo llegar" | Google Maps Compose, Fused Location Provider | Ubicación aproximada |
+| Mapa y ubicación | Protectoras en el mapa, distancia y "Cómo llegar" | MapLibre Compose (OpenFreeMap), Fused Location Provider | Ubicación aproximada |
 | Notificaciones locales | Recordatorio de visita, cambio de estado de la solicitud, reposición de stock | WorkManager, NotificationManager | Notificaciones (Android 13+) |
 | Cámara | Fotos del hogar en la solicitud y foto de perfil | CameraX o contrato `TakePicture`, Photo Picker | Cámara |
 | Código QR | QR de la reserva de visita | ZXing | Ninguno |
@@ -93,7 +93,7 @@ Los permisos se piden en el momento de uso, y la app sigue funcionando si el usu
 - **Room** para datos locales y caché
 - **DataStore Preferences** para las preferencias del usuario
 - **WorkManager** para las notificaciones
-- **Google Maps Compose** y **Fused Location Provider**
+- **MapLibre Compose (OpenFreeMap)** y **Fused Location Provider**
 - **CameraX** / **Photo Picker**
 - **Coil** para cargar imágenes
 - **ZXing** para el código QR
@@ -188,8 +188,10 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 - **Fotos copiadas al almacenamiento interno** antes de guardar su ruta, porque las URIs del selector pueden dejar de ser accesibles.
 - **Photo Picker** para elegir fotos de la galería, que no necesita permiso de almacenamiento.
 - **KSP en lugar de kapt** para generar el código de Hilt, porque el Kotlin integrado de AGP 9 no es compatible con kapt.
-- **Iconos como Vector Assets**, porque Material 3 ya no incluye la librería de iconos. 
+- **Iconos como Vector Assets**, porque Material 3 ya no incluye la librería de iconos.
+- **MapLibre Compose + OpenFreeMap** en lugar de Google Maps Compose, para renderizar mapas vectoriales sin depender de una cuenta de facturación en Google Cloud ni claves de API.
 - **Sesión persistente con Firebase Authentication**, que guarda la sesión por sí sola, así que no hace falta guardarla en DataStore. Mientras se comprueba al abrir la app, la **Splash Screen** se mantiene en pantalla para que no se vea el login un instante.
+
 ## 📋 Estado del proyecto
 
 - [x] **Fase 1 · Base del proyecto:** Hilt, Navigation Compose con rutas vacías, tema Material 3 y estructura de paquetes.
@@ -202,7 +204,7 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 
 ## ▶️ Cómo ejecutar el proyecto
 
-**Requisitos:** Android Studio Rabbit (2026.2.1) o superior, JDK 17 o superior (incluido en Android Studio), y un dispositivo o emulador con Android 8.0 (API 26) o superior y Google Play Services (necesario para el mapa).
+**Requisitos:** Android Studio Rabbit (2026.2.1) o superior, JDK 17 o superior (incluido en Android Studio), y un dispositivo o emulador con Android 8.0 (API 26) o superior (con Google Play Services recomendado para la ubicación).
 
 1. Clona el repositorio:
    ```bash
@@ -222,10 +224,7 @@ Por seguridad, este repositorio **no incluye claves privadas ni archivos de conf
     3. En Android Studio, pulsa **Sync Project with Gradle Files**.
 
   Conecta la app con el proyecto PetWorld de Firebase (Authentication y Firestore). El `.gitignore` ya lo excluye; si alguna vez aparece en un commit, desmárcalo antes de confirmar.
-- **Google Maps:** añade esta línea al archivo `local.properties` de la raíz del proyecto:
-  ```properties
-  MAPS_API_KEY=tu_clave_aqui
-  ```
+
 
 ## 🤖 Integración Continua (CI)
 

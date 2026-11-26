@@ -84,8 +84,7 @@ fun NavegacionApp(
             navigation<GrafoPrincipal>(startDestination = RutaInicio) {
                 composable<RutaInicio> {
                     PantallaInicio(
-                        alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) },
-                        alAbrirMapa = { navController.navigate(RutaMapaProtectoras()) }
+                        alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) }
                     )
                 }
                 composable<RutaAnimalesProtectora> { entrada ->

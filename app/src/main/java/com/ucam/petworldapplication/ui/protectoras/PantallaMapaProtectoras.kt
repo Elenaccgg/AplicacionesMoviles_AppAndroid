@@ -1,5 +1,9 @@
 package com.ucam.petworldapplication.ui.protectoras
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,11 +15,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
@@ -29,6 +36,28 @@ fun PantallaMapaProtectoras(
     viewModel: MapaProtectorasViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val contexto = LocalContext.current
+
+    // Lanzador para solicitar el permiso de ubicación aproximada en tiempo de ejecución
+    val lanzadorPermiso = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        viewModel.alCambiarEstadoPermisoUbicacion(concedido)
+    }
+
+    // Solicitar el permiso una sola vez al acceder a la pantalla del mapa (nunca al iniciar la app)
+    LaunchedEffect(Unit) {
+        val tienePermiso = ContextCompat.checkSelfPermission(
+            contexto,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (tienePermiso) {
+            viewModel.alCambiarEstadoPermisoUbicacion(true)
+        } else {
+            lanzadorPermiso.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
 
     val claseVentana = currentWindowAdaptiveInfo().windowSizeClass
     val esPantallaAncha = claseVentana.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)

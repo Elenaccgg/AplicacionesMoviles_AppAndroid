@@ -56,4 +56,8 @@ class MapaProtectorasViewModel @Inject constructor(
     fun alSeleccionarProtectora(protectora: Protectora?) {
         _estado.update { it.copy(protectoraSeleccionada = protectora) }
     }
+
+    fun alCambiarEstadoPermisoUbicacion(concedido: Boolean) {
+        _estado.update { it.copy(permisoUbicacionConcedido = concedido) }
+    }
 }

@@ -4,15 +4,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.ucam.petworldapplication.ui.componentes.PantallaMapa
+import com.ucam.petworldapplication.ui.componentes.MapaBase
 
 @Composable
 fun PantallaMapaProtectoras(
-    modifier: Modifier = Modifier,
     idProtectora: String?,
-    alPulsarProtectora: (idProtectora: String) -> Unit
+    alPulsarProtectora: (idProtectora: String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    PantallaMapa(
+    MapaBase(
         modifier = modifier
     ) {
         Button(onClick = { alPulsarProtectora("protectora-01") }) {

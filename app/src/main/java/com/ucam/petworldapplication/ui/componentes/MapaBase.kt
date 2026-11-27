@@ -20,10 +20,11 @@ import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.Position
 
 /**
- * Pantalla mapa
+ * Componente de mapa base con estilo Liberty de OpenFreeMap
+ * y una capa superior flotante para botones y acciones de la pantalla.
  */
 @Composable
-fun PantallaMapa(
+fun MapaBase(
     modifier: Modifier = Modifier,
     posicionInicial: Position = ConfiguracionMapa.POSICION_POR_DEFECTO,
     zoomInicial: Double = ConfiguracionMapa.ZOOM_POR_DEFECTO,

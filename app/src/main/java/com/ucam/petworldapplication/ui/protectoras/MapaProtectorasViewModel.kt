@@ -2,6 +2,7 @@ package com.ucam.petworldapplication.ui.protectoras
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ucam.petworldapplication.datos.modelo.Protectora
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,16 +24,31 @@ class MapaProtectorasViewModel @Inject constructor(
         cargarProtectoras()
     }
 
-    fun cargarProtectoras() {
+    fun cargarProtectoras(idProtectoraInicial: String? = null) {
         viewModelScope.launch {
             _estado.update { it.copy(cargando = true, error = null) }
             repositorioAnimales.obtenerProtectoras()
                 .onSuccess { lista ->
-                    _estado.update { it.copy(protectoras = lista, cargando = false) }
+                    val inicial = if (idProtectoraInicial != null) {
+                        lista.firstOrNull { it.id == idProtectoraInicial }
+                    } else {
+                        _estado.value.protectoraSeleccionada
+                    }
+                    _estado.update {
+                        it.copy(
+                            protectoras = lista,
+                            protectoraSeleccionada = inicial,
+                            cargando = false
+                        )
+                    }
                 }
                 .onFailure { error ->
                     _estado.update { it.copy(error = error.message, cargando = false) }
                 }
         }
+    }
+
+    fun alSeleccionarProtectora(protectora: Protectora?) {
+        _estado.update { it.copy(protectoraSeleccionada = protectora) }
     }
 }

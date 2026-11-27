@@ -13,7 +13,7 @@ object ConfiguracionMapa {
         latitude = LATITUD_MURCIA_CENTRO
     )
 
-    // Niveles de zoom recomendados para la Región de Murcia
-    const val ZOOM_POR_DEFECTO = 11.0
+    // Niveles de zoom recomendados para la Región de Murcia (9.0 permite ver Murcia, Cartagena, Lorca y Molina a la vez)
+    const val ZOOM_POR_DEFECTO = 9.0
     const val ZOOM_DETALLE_PROTECTORA = 15.0
 }

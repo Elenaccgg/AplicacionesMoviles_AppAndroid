@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ucam.petworldapplication.datos.modelo.Protectora
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.compose.map.MapOptions
@@ -26,6 +27,7 @@ import org.maplibre.spatialk.geojson.Position
 @Composable
 fun MapaBase(
     modifier: Modifier = Modifier,
+    protectoras: List<Protectora> = emptyList(),
     posicionInicial: Position = ConfiguracionMapa.POSICION_POR_DEFECTO,
     zoomInicial: Double = ConfiguracionMapa.ZOOM_POR_DEFECTO,
     acciones: @Composable ColumnScope.() -> Unit = {}

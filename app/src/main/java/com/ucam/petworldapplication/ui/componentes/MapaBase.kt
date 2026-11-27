@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,16 @@ fun MapaBase(
             zoom = zoomInicial
         )
     )
+
+    // Animar la cámara fluidamente cuando cambie la posición o zoom solicitados
+    LaunchedEffect(posicionInicial, zoomInicial) {
+        estadoCamara.animateTo(
+            finalPosition = CameraPosition(
+                target = posicionInicial,
+                zoom = zoomInicial
+            )
+        )
+    }
 
     // Usar TextureView en lugar de SurfaceView para integrarse correctamente en la jerarquía de Compose al cambiar de pestaña
     val opcionesMapa = remember {

@@ -42,4 +42,14 @@
     <string name="login_boton_entrar">Entrar</string>
     <string name="login_ir_a_registro">¿No tienes cuenta? Crea una</string>
     <string name="login_cargando">Iniciando sesión</string>
+
+    <!-- Mapa y protectoras -->
+    <string name="mapa_titulo_protectoras">Protectoras</string>
+    <string name="mapa_boton_cerrar">Cerrar</string>
+    <string name="mapa_contacto_formato">Contacto: %1$s · %2$s</string>
+    <string name="mapa_contacto_un_dato_formato">Contacto: %1$s</string>
+    <string name="mapa_horario_formato">Horario: %1$s</string>
+    <string name="mapa_boton_ver_animales">Ver animales en adopción</string>
+    <string name="mapa_error_titulo">Error al cargar protectoras</string>
+    <string name="mapa_boton_reintentar">Reintentar</string>
 </resources>

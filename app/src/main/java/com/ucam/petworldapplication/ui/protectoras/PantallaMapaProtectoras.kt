@@ -14,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
+import com.ucam.petworldapplication.R
 
 @Composable
 fun PantallaMapaProtectoras(
@@ -45,7 +47,7 @@ fun PantallaMapaProtectoras(
                     modifier = Modifier.padding(16.dp)
                 ) {
                     Text(
-                        text = "Error al cargar protectoras",
+                        text = stringResource(R.string.mapa_error_titulo),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -54,7 +56,7 @@ fun PantallaMapaProtectoras(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Button(onClick = { viewModel.cargarProtectoras(idProtectora) }) {
-                        Text("Reintentar")
+                        Text(stringResource(R.string.mapa_boton_reintentar))
                     }
                 }
             }

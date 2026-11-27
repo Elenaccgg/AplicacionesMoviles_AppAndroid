@@ -1,9 +1,12 @@
 package com.ucam.petworldapplication.ui.protectoras
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.ucam.petworldapplication.datos.modelo.Protectora
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
+import com.ucam.petworldapplication.ui.navegacion.RutaMapaProtectoras
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,14 +17,16 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MapaProtectorasViewModel @Inject constructor(
-    private val repositorioAnimales: RepositorioAnimales
+    private val repositorioAnimales: RepositorioAnimales,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(EstadoMapaProtectoras())
     val estado: StateFlow<EstadoMapaProtectoras> = _estado.asStateFlow()
 
     init {
-        cargarProtectoras()
+        val ruta = savedStateHandle.toRoute<RutaMapaProtectoras>()
+        cargarProtectoras(ruta.idProtectora)
     }
 
     fun cargarProtectoras(idProtectoraInicial: String? = null) {

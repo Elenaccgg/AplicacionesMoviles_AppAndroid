@@ -14,7 +14,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.Protectora
 
 /**
@@ -52,7 +54,7 @@ fun TarjetaDetalleProtectora(
                 )
                 if (alCerrar != null) {
                     TextButton(onClick = alCerrar) {
-                        Text("Cerrar")
+                        Text(stringResource(R.string.mapa_boton_cerrar))
                     }
                 }
             }
@@ -65,9 +67,19 @@ fun TarjetaDetalleProtectora(
                 )
             }
 
-            if (protectora.telefono.isNotBlank() || protectora.email.isNotBlank()) {
+            val textoContacto = when {
+                protectora.telefono.isNotBlank() && protectora.email.isNotBlank() ->
+                    stringResource(R.string.mapa_contacto_formato, protectora.telefono, protectora.email)
+                protectora.telefono.isNotBlank() ->
+                    stringResource(R.string.mapa_contacto_un_dato_formato, protectora.telefono)
+                protectora.email.isNotBlank() ->
+                    stringResource(R.string.mapa_contacto_un_dato_formato, protectora.email)
+                else -> ""
+            }
+
+            if (textoContacto.isNotBlank()) {
                 Text(
-                    text = "Contacto: ${protectora.telefono} · ${protectora.email}",
+                    text = textoContacto,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -75,7 +87,7 @@ fun TarjetaDetalleProtectora(
 
             if (protectora.horario.isNotBlank()) {
                 Text(
-                    text = "Horario: ${protectora.horario}",
+                    text = stringResource(R.string.mapa_horario_formato, protectora.horario),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -85,7 +97,7 @@ fun TarjetaDetalleProtectora(
                 onClick = { alVerAnimales(protectora.id) },
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
             ) {
-                Text("Ver animales en adopción")
+                Text(stringResource(R.string.mapa_boton_ver_animales))
             }
         }
     }

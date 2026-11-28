@@ -95,14 +95,17 @@ fun PantallaMapaProtectoras(
                 VistaMapaAncha(
                     protectoras = estado.protectoras,
                     seleccionada = estado.protectoraSeleccionada,
+                    distancias = estado.distancias,
                     alSeleccionar = { viewModel.alSeleccionarProtectora(it) },
                     alVerAnimales = alPulsarProtectora,
                     modifier = modifier
                 )
             } else {
+                val seleccionadaId = estado.protectoraSeleccionada?.id
                 VistaMapaEstrecha(
                     protectoras = estado.protectoras,
                     seleccionada = estado.protectoraSeleccionada,
+                    distanciaSeleccionada = if (seleccionadaId != null) estado.distancias[seleccionadaId] else null,
                     alSeleccionar = { viewModel.alSeleccionarProtectora(it) },
                     alVerAnimales = alPulsarProtectora,
                     modifier = modifier

@@ -4,10 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.ucam.petworldapplication.datos.local.ProveedorUbicacion
-import com.ucam.petworldapplication.datos.local.calcularDistanciaEnKm
 import com.ucam.petworldapplication.datos.modelo.Protectora
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
+import com.ucam.petworldapplication.datos.ubicacion.ProveedorUbicacion
+import com.ucam.petworldapplication.datos.ubicacion.calcularDistanciaEnKm
 import com.ucam.petworldapplication.ui.navegacion.RutaMapaProtectoras
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,24 +77,17 @@ class MapaProtectorasViewModel @Inject constructor(
         viewModelScope.launch {
             val ubicacion = proveedorUbicacion.obtenerUbicacionActual()
             if (ubicacion != null) {
-                _estado.update { actual ->
-                    val listaConDistancias = actual.protectoras.map { protectora ->
-                        val distancia = calcularDistanciaEnKm(
-                            latitudOrigen = ubicacion.latitude,
-                            longitudOrigen = ubicacion.longitude,
-                            latitudDestino = protectora.latitud,
-                            longitudDestino = protectora.longitud
-                        )
-                        protectora.copy(distanciaKm = distancia)
-                    }
-                    val seleccionadaActualizada = actual.protectoraSeleccionada?.let { sel ->
-                        listaConDistancias.firstOrNull { it.id == sel.id } ?: sel
-                    }
-                    actual.copy(
-                        ubicacionUsuario = ubicacion,
-                        protectoras = listaConDistancias,
-                        protectoraSeleccionada = seleccionadaActualizada
+                val mapaDistancias = _estado.value.protectoras.associate { protectora ->
+                    val distancia = calcularDistanciaEnKm(
+                        latitudOrigen = ubicacion.latitude,
+                        longitudOrigen = ubicacion.longitude,
+                        latitudDestino = protectora.latitud,
+                        longitudDestino = protectora.longitud
                     )
+                    protectora.id to distancia
+                }
+                _estado.update { actual ->
+                    actual.copy(distancias = mapaDistancias)
                 }
             }
         }

@@ -8,6 +8,5 @@ data class Protectora(
     val longitud: Double = 0.0,
     val telefono: String = "",
     val email: String = "",
-    val horario: String = "",
-    val distanciaKm: Float? = null
+    val horario: String = ""
 )

@@ -1,7 +1,7 @@
 package com.ucam.petworldapplication.di
 
-import com.ucam.petworldapplication.datos.local.ProveedorUbicacion
-import com.ucam.petworldapplication.datos.local.ProveedorUbicacionFused
+import com.ucam.petworldapplication.datos.ubicacion.ProveedorUbicacion
+import com.ucam.petworldapplication.datos.ubicacion.ProveedorUbicacionFused
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

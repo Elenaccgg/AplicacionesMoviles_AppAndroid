@@ -27,6 +27,7 @@ fun TarjetaDetalleProtectora(
     protectora: Protectora,
     alVerAnimales: (idProtectora: String) -> Unit,
     modifier: Modifier = Modifier,
+    distanciaKm: Float? = null,
     alCerrar: (() -> Unit)? = null
 ) {
     Card(
@@ -59,9 +60,9 @@ fun TarjetaDetalleProtectora(
                 }
             }
 
-            if (protectora.distanciaKm != null) {
+            if (distanciaKm != null) {
                 Text(
-                    text = stringResource(R.string.mapa_distancia_formato, protectora.distanciaKm),
+                    text = stringResource(R.string.mapa_distancia_formato, distanciaKm),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.secondary
                 )

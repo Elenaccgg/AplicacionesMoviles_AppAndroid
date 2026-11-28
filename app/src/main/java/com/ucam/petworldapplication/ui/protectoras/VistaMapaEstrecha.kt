@@ -19,6 +19,7 @@ import org.maplibre.spatialk.geojson.Position
 fun VistaMapaEstrecha(
     protectoras: List<Protectora>,
     seleccionada: Protectora?,
+    distanciaSeleccionada: Float?,
     alSeleccionar: (Protectora?) -> Unit,
     alVerAnimales: (idProtectora: String) -> Unit,
     modifier: Modifier = Modifier
@@ -49,6 +50,7 @@ fun VistaMapaEstrecha(
             TarjetaDetalleProtectora(
                 protectora = seleccionada,
                 alVerAnimales = alVerAnimales,
+                distanciaKm = distanciaSeleccionada,
                 alCerrar = { alSeleccionar(null) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

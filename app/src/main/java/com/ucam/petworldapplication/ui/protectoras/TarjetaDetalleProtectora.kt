@@ -59,6 +59,14 @@ fun TarjetaDetalleProtectora(
                 }
             }
 
+            if (protectora.distanciaKm != null) {
+                Text(
+                    text = stringResource(R.string.mapa_distancia_formato, protectora.distanciaKm),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+
             if (protectora.direccion.isNotBlank()) {
                 Text(
                     text = protectora.direccion,

@@ -52,4 +52,13 @@
     <string name="mapa_boton_ver_animales">Ver animales en adopción</string>
     <string name="mapa_error_titulo">Error al cargar protectoras</string>
     <string name="mapa_boton_reintentar">Reintentar</string>
+
+    <!-- Perfil -->
+    <string name="perfil_boton_ajustes">Ajustes</string>
+    <string name="perfil_boton_reintentar">Reintentar</string>
+    <string name="perfil_error_sin_conexion">No hay conexión. Revísala e inténtalo de nuevo</string>
+    <string name="perfil_error_desconocido">No se ha podido cargar tu perfil. Inténtalo de nuevo</string>
+
+    <!-- Ajustes -->
+    <string name="ajustes_boton_cerrar_sesion">Cerrar sesión</string>
 </resources>

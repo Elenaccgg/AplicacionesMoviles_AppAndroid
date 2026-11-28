@@ -9,5 +9,5 @@ data class PerfilUsuario(
 // Resultado de cargar el perfil: los datos o el motivo del error
 sealed interface ResultadoPerfil {
     data class Exito(val perfil: PerfilUsuario) : ResultadoPerfil
-    data class Error(val error: ErrorAcceso) : ResultadoPerfil
+    data class Error(val tipo: ErrorAcceso) : ResultadoPerfil
 }

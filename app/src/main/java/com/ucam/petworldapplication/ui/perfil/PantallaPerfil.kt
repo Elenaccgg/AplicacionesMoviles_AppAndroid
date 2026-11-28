@@ -58,9 +58,9 @@ private fun ContenidoPerfil(
         Column(
             // En ventanas anchas el contenido no pasa de 600 dp y queda centrado
             modifier = Modifier
-                .widthIn(max = 600.dp)
+                .widthIn(max = 480.dp)
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(start = 24.dp, end = 24.dp, top = 140.dp, bottom = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {

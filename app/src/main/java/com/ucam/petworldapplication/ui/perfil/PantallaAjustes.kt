@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ucam.petworldapplication.R
-import com.ucam.petworldapplication.datos.preferencias.PreferenciaTema
 import com.ucam.petworldapplication.datos.preferencias.esOscuro
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
@@ -68,9 +67,9 @@ private fun ContenidoAjustes(
         Column(
             // En ventanas anchas el contenido no pasa de 600 dp y queda centrado
             modifier = Modifier
-                .widthIn(max = 600.dp)
+                .widthIn(max = 480.dp)
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(start = 24.dp, end = 24.dp, top = 140.dp, bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(

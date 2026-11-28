@@ -31,6 +31,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.preferencias.PreferenciaTema
+import com.ucam.petworldapplication.datos.preferencias.esOscuro
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
 @Composable
@@ -56,11 +57,7 @@ private fun ContenidoAjustes(
     alCerrarSesion: () -> Unit
 ) {
     // Si el usuario nunca ha tocado el interruptor, se muestra el modo del dispositivo
-    val modoOscuroActivado = when (estado.tema) {
-        PreferenciaTema.OSCURO -> true
-        PreferenciaTema.CLARO -> false
-        PreferenciaTema.SISTEMA -> sistemaEnModoOscuro
-    }
+    val modoOscuroActivado = estado.tema.esOscuro(sistemaEnModoOscuro)
 
     Box(
         modifier = Modifier

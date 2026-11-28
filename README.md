@@ -33,11 +33,10 @@ Las adopciones las gestionan siempre las protectoras. Los usuarios no publican a
 | ![Login](docs/screenshots/login.png) | ![Inicio](docs/screenshots/inicio.png) | ![Detalle](docs/screenshots/detalle-animal.png) | ![Mapa](docs/screenshots/mapa.png) | ![Perfil](docs/screenshots/perfil.png) |
 
 ## ✨ Funcionalidades
-
 ### Cuenta y perfil
 - Registro e inicio de sesión con correo y contraseña.
 - Perfil con nombre, foto opcional y acceso a mis solicitudes, mis visitas y mis favoritos.
-- Ajustes: activar o desactivar notificaciones, tema claro u oscuro y cerrar sesión.
+- Ajustes: activar o desactivar notificaciones, modo oscuro (por defecto sigue al del dispositivo) y cerrar sesión.
 
 ### Adopciones y protectoras
 - Listado de animales disponibles con foto, nombre, especie, edad aproximada y protectora.
@@ -108,7 +107,7 @@ UI (Composables) → ViewModel → Repository → Fuente de datos (Firestore / R
 ```
 
 - Cada pantalla tiene su **ViewModel**, que expone su estado (`EstadoX`, el *UiState* de la pantalla) mediante `StateFlow`.
-- Hay **un repositorio por área** (acceso, adopciones, solicitudes, visitas, tienda), que combina Firestore y Room. Cada repositorio se define como interfaz, lo que permite trabajar con una implementación falsa mientras la real no está lista.
+- Hay **un repositorio por área** (acceso, adopciones, solicitudes, visitas, tienda y preferencias), que combina Firestore, Room o DataStore según el caso.
 - Las dependencias se proporcionan con **Hilt**.
 - Las pantallas no conocen la navegación: reciben funciones (`alPulsarAnimal`, `alCerrarSesion`...) y la navegación se decide en un único sitio, `NavegacionApp`.
 
@@ -191,11 +190,12 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 - **Iconos como Vector Assets**, porque Material 3 ya no incluye la librería de iconos.
 - **MapLibre Compose + OpenFreeMap** en lugar de Google Maps Compose, para renderizar mapas vectoriales sin depender de una cuenta de facturación en Google Cloud ni claves de API.
 - **Sesión persistente con Firebase Authentication**, que guarda la sesión por sí sola, así que no hace falta guardarla en DataStore. Mientras se comprueba al abrir la app, la **Splash Screen** se mantiene en pantalla para que no se vea el login un instante.
+- **Tema que sigue al dispositivo por defecto.** Mientras el usuario no toque el interruptor de «Modo oscuro» en Ajustes, la app usa el modo del dispositivo. Al usarlo, la elección se guarda en **DataStore** y prevalece sobre el sistema. Es una preferencia del dispositivo, no de cada cuenta, así que no lleva `idUsuario`. La Splash Screen espera también a leer el tema, para que la app no aparezca un instante con el tema equivocado.
 
 ## 📋 Estado del proyecto
 
 - [x] **Fase 1 · Base del proyecto:** Hilt, Navigation Compose con rutas vacías, tema Material 3 y estructura de paquetes.
-- [ ] **Fase 2 · Autenticación:** Firebase Auth, Login, Registro, sesión persistente y cierre de sesión.
+- [x] **Fase 2 · Autenticación:** Firebase Auth, Login, Registro, sesión persistente, cierre de sesión, perfil básico y ajustes con modo oscuro.
 - [ ] **Fase 3 · Catálogo de adopción:** datos en Firestore, listado con filtros, detalle de animal y caché en Room.
 - [ ] **Fase 4 · Mapa:** protectoras en el mapa, permiso de ubicación, distancia y "Cómo llegar".
 - [ ] **Fase 5 · Solicitudes y visitas:** cuestionario con borrador, fotos del hogar, reserva de visitas y perfil.

@@ -165,8 +165,7 @@ fun NavegacionApp(
                 }
                 composable<RutaPerfil> {
                     PantallaPerfil(
-                        alAbrirAjustes = { navController.navigate(RutaAjustes) },
-                        alCerrarSesion = alCerrarSesion
+                        alAbrirAjustes = { navController.navigate(RutaAjustes) }
                     )
                 }
                 composable<RutaAjustes> {

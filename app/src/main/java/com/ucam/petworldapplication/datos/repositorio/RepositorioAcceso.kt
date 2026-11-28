@@ -16,4 +16,7 @@ interface RepositorioAcceso {
 
     // Cierra la sesión en este dispositivo
     fun cerrarSesion()
+
+    // Lee el nombre y el correo del usuario con sesión iniciada desde "usuarios"
+    suspend fun obtenerPerfil(): ResultadoPerfil
 }

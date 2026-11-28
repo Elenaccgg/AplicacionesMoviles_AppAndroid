@@ -85,4 +85,7 @@ dependencies {
 
     // Pantalla de carga al abrir la app mientras se comprueba la sesión
     implementation(libs.androidx.core.splashscreen)
+
+    // Preferencias del dispositivo (tema) guardadas en el móvil
+    implementation(libs.androidx.datastore.preferences)
 }

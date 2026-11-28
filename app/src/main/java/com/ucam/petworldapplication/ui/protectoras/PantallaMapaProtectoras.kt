@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -24,6 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import com.ucam.petworldapplication.R
@@ -37,6 +41,7 @@ fun PantallaMapaProtectoras(
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
+    val cicloVidaOwner = LocalLifecycleOwner.current
 
     // Lanzador para solicitar el permiso de ubicación aproximada en tiempo de ejecución
     val lanzadorPermiso = rememberLauncherForActivityResult(
@@ -56,6 +61,25 @@ fun PantallaMapaProtectoras(
             viewModel.alCambiarEstadoPermisoUbicacion(true)
         } else {
             lanzadorPermiso.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
+
+    // Observar el ciclo de vida para recomprobar el permiso si el usuario vuelve desde los Ajustes del sistema (ON_RESUME)
+    DisposableEffect(cicloVidaOwner) {
+        val observador = LifecycleEventObserver { _, evento ->
+            if (evento == Lifecycle.Event.ON_RESUME) {
+                val tienePermiso = ContextCompat.checkSelfPermission(
+                    contexto,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+                if (tienePermiso != estado.permisoUbicacionConcedido) {
+                    viewModel.alCambiarEstadoPermisoUbicacion(tienePermiso)
+                }
+            }
+        }
+        cicloVidaOwner.lifecycle.addObserver(observador)
+        onDispose {
+            cicloVidaOwner.lifecycle.removeObserver(observador)
         }
     }
 

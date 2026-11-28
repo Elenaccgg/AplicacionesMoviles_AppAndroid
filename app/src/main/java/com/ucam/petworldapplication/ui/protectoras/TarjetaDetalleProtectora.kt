@@ -66,6 +66,12 @@ fun TarjetaDetalleProtectora(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.secondary
                 )
+            } else {
+                Text(
+                    text = stringResource(R.string.mapa_aviso_permiso_ubicacion),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             if (protectora.direccion.isNotBlank()) {

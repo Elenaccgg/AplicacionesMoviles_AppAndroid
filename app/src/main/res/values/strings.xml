@@ -53,4 +53,5 @@
     <string name="mapa_error_titulo">Error al cargar protectoras</string>
     <string name="mapa_boton_reintentar">Reintentar</string>
     <string name="mapa_distancia_formato">A %1$.1f km de ti</string>
+    <string name="mapa_aviso_permiso_ubicacion">Concede el permiso de ubicación para ver la distancia a las protectoras</string>
 </resources>

@@ -52,8 +52,14 @@ class MainActivity : ComponentActivity() {
             // y no al del movil, para que no queden oscuros sobre fondo oscuro
             LaunchedEffect(modoOscuro) {
                 enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { modoOscuro },
-                    navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { modoOscuro }
+                    statusBarStyle = SystemBarStyle.auto(
+                        Color.TRANSPARENT,
+                        Color.TRANSPARENT
+                    ) { modoOscuro },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        Color.TRANSPARENT,
+                        Color.TRANSPARENT
+                    ) { modoOscuro }
                 )
             }
 

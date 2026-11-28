@@ -1,5 +1,7 @@
 package com.ucam.petworldapplication.di
 
+import com.ucam.petworldapplication.datos.preferencias.RepositorioPreferencias
+import com.ucam.petworldapplication.datos.preferencias.RepositorioPreferenciasDataStore
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAcceso
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAccesoFirebase
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
@@ -32,4 +34,11 @@ abstract class ModuloRepositorios {
     abstract fun vincularRepositorioAnimales(
         implementacion: RepositorioAnimalesFalso
     ): RepositorioAnimales
+
+    // Cuando se pida un RepositorioPreferencias, Hilt entrega el que usa DataStore
+    @Binds
+    @Singleton
+    abstract fun vincularRepositorioPreferencias(
+        implementacion: RepositorioPreferenciasDataStore
+    ): RepositorioPreferencias
 }

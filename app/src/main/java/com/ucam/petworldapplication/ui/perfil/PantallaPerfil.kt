@@ -30,7 +30,6 @@ import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 @Composable
 fun PantallaPerfil(
     alAbrirAjustes: () -> Unit,
-    alCerrarSesion: () -> Unit,
     viewModel: PerfilViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -38,8 +37,7 @@ fun PantallaPerfil(
     ContenidoPerfil(
         estado = estado,
         alReintentar = viewModel::cargarPerfil,
-        alAbrirAjustes = alAbrirAjustes,
-        alCerrarSesion = alCerrarSesion
+        alAbrirAjustes = alAbrirAjustes
     )
 }
 
@@ -50,7 +48,6 @@ private fun ContenidoPerfil(
     estado: EstadoPerfil,
     alReintentar: () -> Unit,
     alAbrirAjustes: () -> Unit,
-    alCerrarSesion: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -100,20 +97,12 @@ private fun ContenidoPerfil(
             }
 
             // Ajustes se muestra siempre: aunque falle el perfil, se puede
-            // cambiar el tema o cerrar sesión
+            // cambiar el tema o cerrar sesión desde allí
             OutlinedButton(
                 onClick = alAbrirAjustes,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.perfil_boton_ajustes))
-            }
-
-            // Provisional (F2-04): pasa a Ajustes en el paso 4 de F2-05
-            OutlinedButton(
-                onClick = alCerrarSesion,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.ajustes_boton_cerrar_sesion))
             }
 
             // Aquí irán «Mis solicitudes» (F5-09), «Mis visitas» (F5-12)
@@ -133,8 +122,7 @@ private fun VistaPreviaPerfil() {
                 correo = "alfonso@ejemplo.com"
             ),
             alReintentar = {},
-            alAbrirAjustes = {},
-            alCerrarSesion = {}
+            alAbrirAjustes = {}
         )
     }
 }

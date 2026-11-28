@@ -16,6 +16,7 @@ firebaseBom = "34.19.0"
 googleServices = "4.6.0"
 maplibreCompose = "0.14.0"
 coroutines = "1.10.2"
+playServicesLocation = "21.3.0"
 # Pantalla de carga al abrir la app mientras se comprueba la sesión
 splashscreen = "1.0.1"
 
@@ -46,6 +47,7 @@ firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 maplibre-compose = { group = "org.maplibre.compose", name = "maplibre-compose", version.ref = "maplibreCompose" }
 maplibre-compose-android = { group = "org.maplibre.compose", name = "maplibre-compose-android", version.ref = "maplibreCompose" }
+google-play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "coroutines" }
 # Splash Screen API (F2-04)
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }

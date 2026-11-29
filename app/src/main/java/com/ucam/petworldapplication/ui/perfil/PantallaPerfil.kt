@@ -1,15 +1,128 @@
 package com.ucam.petworldapplication.ui.perfil
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import com.ucam.petworldapplication.ui.componentes.PantallaProvisional
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
 @Composable
 fun PantallaPerfil(
-    alAbrirAjustes: () -> Unit
+    alAbrirAjustes: () -> Unit,
+    viewModel: PerfilViewModel = hiltViewModel()
 ) {
-    PantallaProvisional(titulo = "Perfil") {
-        OutlinedButton(onClick = alAbrirAjustes) { Text("Ajustes") }
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+
+    ContenidoPerfil(
+        estado = estado,
+        alReintentar = viewModel::cargarPerfil,
+        alAbrirAjustes = alAbrirAjustes
+    )
+}
+
+// Solo dibuja lo que le dice el estado. Al no depender del ViewModel,
+// se puede ver en la vista previa sin Firebase
+@Composable
+private fun ContenidoPerfil(
+    estado: EstadoPerfil,
+    alReintentar: () -> Unit,
+    alAbrirAjustes: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            // En ventanas anchas el contenido no pasa de 600 dp y queda centrado
+            modifier = Modifier
+                .widthIn(max = 480.dp)
+                .fillMaxWidth()
+                .padding(start = 24.dp, end = 24.dp, top = 140.dp, bottom = 48.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.destino_perfil),
+                style = MaterialTheme.typography.headlineMedium
+            )
+
+            when {
+                estado.cargando -> CircularProgressIndicator()
+
+                estado.error != null -> {
+                    Text(
+                        text = stringResource(estado.error),
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center
+                    )
+                    Button(onClick = alReintentar) {
+                        Text(stringResource(R.string.perfil_boton_reintentar))
+                    }
+                }
+
+                else -> {
+                    Text(
+                        text = estado.nombre,
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Text(
+                        text = estado.correo,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Ajustes se muestra siempre: aunque falle el perfil, se puede
+            // cambiar el tema o cerrar sesión desde allí
+            OutlinedButton(
+                onClick = alAbrirAjustes,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.perfil_boton_ajustes))
+            }
+
+            // Aquí irán «Mis solicitudes» (F5-09), «Mis visitas» (F5-12)
+            // y «Mis favoritos» (F6-06)
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun VistaPreviaPerfil() {
+    PetWorldApplicationTheme {
+        ContenidoPerfil(
+            estado = EstadoPerfil(
+                cargando = false,
+                nombre = "Alfonso",
+                correo = "alfonso@ejemplo.com"
+            ),
+            alReintentar = {},
+            alAbrirAjustes = {}
+        )
     }
 }

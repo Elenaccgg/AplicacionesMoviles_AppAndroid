@@ -11,12 +11,17 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.userProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.Source
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
-import com.google.firebase.firestore.Source
 
 class RepositorioAccesoFirebase @Inject constructor(
     private val auth: FirebaseAuth,
@@ -63,6 +68,42 @@ class RepositorioAccesoFirebase @Inject constructor(
         }
 
         return ResultadoAcceso.Exito
+    }
+
+    // Firebase avisa con un AuthStateListener cada vez que cambia la sesión,
+    // y también nada más registrarlo. callbackFlow convierte esos avisos en un Flow
+    override val idUsuarioActual: Flow<String?> = callbackFlow {
+        val oyente = FirebaseAuth.AuthStateListener { firebaseAuth ->
+            trySend(firebaseAuth.currentUser?.uid)
+        }
+        auth.addAuthStateListener(oyente)
+        // Cuando nadie escuche el Flow, se quita el oyente para no dejar fugas
+        awaitClose { auth.removeAuthStateListener(oyente) }
+    }.distinctUntilChanged()
+
+    override fun cerrarSesion() {
+        auth.signOut()
+    }
+
+    override suspend fun obtenerPerfil(): ResultadoPerfil {
+        val usuario = auth.currentUser
+            ?: return ResultadoPerfil.Error(ErrorAcceso.DESCONOCIDO)
+        return try {
+            val documento = firestore.collection(COLECCION_USUARIOS)
+                .document(usuario.uid)
+                .get()
+                .await()
+            // Si falta el documento o algún campo, se usan los datos de Authentication
+            val perfil = PerfilUsuario(
+                nombre = documento.getString("nombre") ?: usuario.displayName.orEmpty(),
+                correo = documento.getString("correo") ?: usuario.email.orEmpty()
+            )
+            ResultadoPerfil.Exito(perfil)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ResultadoPerfil.Error(traducirErrorPerfil(e))
+        }
     }
 
     private suspend fun crearDocumentoSiFalta(usuario: FirebaseUser, correo: String) {
@@ -128,8 +169,19 @@ class RepositorioAccesoFirebase @Inject constructor(
     private fun traducirErrorLogin(e: Exception): ErrorAcceso = when (e) {
         is FirebaseAuthInvalidCredentialsException,
         is FirebaseAuthInvalidUserException -> ErrorAcceso.CREDENCIALES_INCORRECTAS
+
         is FirebaseTooManyRequestsException -> ErrorAcceso.DEMASIADOS_INTENTOS
         is FirebaseNetworkException -> ErrorAcceso.SIN_CONEXION
+        else -> ErrorAcceso.DESCONOCIDO
+    }
+
+
+    // Al leer de Firestore sin conexión y sin copia en el móvil, llega UNAVAILABLE
+    private fun traducirErrorPerfil(e: Exception): ErrorAcceso = when {
+        e is FirebaseFirestoreException &&
+                e.code == FirebaseFirestoreException.Code.UNAVAILABLE -> ErrorAcceso.SIN_CONEXION
+
+        e is FirebaseNetworkException -> ErrorAcceso.SIN_CONEXION
         else -> ErrorAcceso.DESCONOCIDO
     }
 

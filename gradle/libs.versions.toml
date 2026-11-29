@@ -14,7 +14,12 @@ hiltAndroidx = "1.4.0"
 navigation = "2.10.1"
 firebaseBom = "34.19.0"
 googleServices = "4.6.0"
+maplibreCompose = "0.14.0"
 coroutines = "1.10.2"
+# Pantalla de carga al abrir la app mientras se comprueba la sesión
+splashscreen = "1.0.1"
+# Guardar preferencias en el móvil, como el tema (F2-05)
+datastore = "1.1.7"
 coil = "3.3.0"
 
 [libraries]
@@ -44,7 +49,13 @@ firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
+maplibre-compose = { group = "org.maplibre.compose", name = "maplibre-compose", version.ref = "maplibreCompose" }
+maplibre-compose-android = { group = "org.maplibre.compose", name = "maplibre-compose-android", version.ref = "maplibreCompose" }
 kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "coroutines" }
+# Splash Screen API (F2-04)
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
+# DataStore Preferences: preferencias del dispositivo (F2-05)
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

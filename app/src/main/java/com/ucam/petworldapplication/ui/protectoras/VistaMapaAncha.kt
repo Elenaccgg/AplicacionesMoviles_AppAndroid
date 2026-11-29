@@ -32,6 +32,7 @@ fun VistaMapaAncha(
     protectoras: List<Protectora>,
     seleccionada: Protectora?,
     distancias: Map<String, Float>,
+    permisoUbicacionConcedido: Boolean,
     alSeleccionar: (Protectora?) -> Unit,
     alVerAnimales: (idProtectora: String) -> Unit,
     modifier: Modifier = Modifier
@@ -101,6 +102,7 @@ fun VistaMapaAncha(
                                 protectora = protectora,
                                 alVerAnimales = alVerAnimales,
                                 distanciaKm = distancia,
+                                permisoUbicacionConcedido = permisoUbicacionConcedido,
                                 alCerrar = { alSeleccionar(null) },
                                 modifier = Modifier.padding(top = 12.dp)
                             )

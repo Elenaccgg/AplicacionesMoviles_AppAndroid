@@ -20,6 +20,7 @@ fun VistaMapaEstrecha(
     protectoras: List<Protectora>,
     seleccionada: Protectora?,
     distanciaSeleccionada: Float?,
+    permisoUbicacionConcedido: Boolean,
     alSeleccionar: (Protectora?) -> Unit,
     alVerAnimales: (idProtectora: String) -> Unit,
     modifier: Modifier = Modifier
@@ -51,6 +52,7 @@ fun VistaMapaEstrecha(
                 protectora = seleccionada,
                 alVerAnimales = alVerAnimales,
                 distanciaKm = distanciaSeleccionada,
+                permisoUbicacionConcedido = permisoUbicacionConcedido,
                 alCerrar = { alSeleccionar(null) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

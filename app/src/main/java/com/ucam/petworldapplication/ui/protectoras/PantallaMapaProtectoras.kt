@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +41,7 @@ fun PantallaMapaProtectoras(
     viewModel: MapaProtectorasViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val estadoActual by rememberUpdatedState(estado)
     val contexto = LocalContext.current
     val cicloVidaOwner = LocalLifecycleOwner.current
 
@@ -64,7 +66,7 @@ fun PantallaMapaProtectoras(
         }
     }
 
-    // Observar el ciclo de vida para recomprobar el permiso si el usuario vuelve desde los Ajustes del sistema (ON_RESUME)
+    // Observar el ciclo de vida para recomprobar el permiso con estado actualizado (ON_RESUME)
     DisposableEffect(cicloVidaOwner) {
         val observador = LifecycleEventObserver { _, evento ->
             if (evento == Lifecycle.Event.ON_RESUME) {
@@ -72,7 +74,7 @@ fun PantallaMapaProtectoras(
                     contexto,
                     Manifest.permission.ACCESS_COARSE_LOCATION
                 ) == PackageManager.PERMISSION_GRANTED
-                if (tienePermiso != estado.permisoUbicacionConcedido) {
+                if (tienePermiso != estadoActual.permisoUbicacionConcedido) {
                     viewModel.alCambiarEstadoPermisoUbicacion(tienePermiso)
                 }
             }
@@ -120,6 +122,7 @@ fun PantallaMapaProtectoras(
                     protectoras = estado.protectoras,
                     seleccionada = estado.protectoraSeleccionada,
                     distancias = estado.distancias,
+                    permisoUbicacionConcedido = estado.permisoUbicacionConcedido,
                     alSeleccionar = { viewModel.alSeleccionarProtectora(it) },
                     alVerAnimales = alPulsarProtectora,
                     modifier = modifier
@@ -130,6 +133,7 @@ fun PantallaMapaProtectoras(
                     protectoras = estado.protectoras,
                     seleccionada = estado.protectoraSeleccionada,
                     distanciaSeleccionada = if (seleccionadaId != null) estado.distancias[seleccionadaId] else null,
+                    permisoUbicacionConcedido = estado.permisoUbicacionConcedido,
                     alSeleccionar = { viewModel.alSeleccionarProtectora(it) },
                     alVerAnimales = alPulsarProtectora,
                     modifier = modifier

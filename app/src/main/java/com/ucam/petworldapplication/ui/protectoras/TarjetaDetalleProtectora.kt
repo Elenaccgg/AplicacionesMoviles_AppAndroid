@@ -28,6 +28,7 @@ fun TarjetaDetalleProtectora(
     alVerAnimales: (idProtectora: String) -> Unit,
     modifier: Modifier = Modifier,
     distanciaKm: Float? = null,
+    permisoUbicacionConcedido: Boolean = false,
     alCerrar: (() -> Unit)? = null
 ) {
     Card(
@@ -66,7 +67,7 @@ fun TarjetaDetalleProtectora(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.secondary
                 )
-            } else {
+            } else if (!permisoUbicacionConcedido) {
                 Text(
                     text = stringResource(R.string.mapa_aviso_permiso_ubicacion),
                     style = MaterialTheme.typography.labelSmall,

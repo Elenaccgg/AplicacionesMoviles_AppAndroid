@@ -17,7 +17,7 @@ object ConfiguracionMapa {
     const val ZOOM_POR_DEFECTO = 9.0
     const val ZOOM_DETALLE_PROTECTORA = 15.0
 
-    // Distribución de paneles en modo ancho (Tablet / Horizontal)
-    const val PESO_PANEL_LISTA = 0.35f
-    const val PESO_PANEL_MAPA = 0.65f
+    // Distribución de paneles en modo ancho (Tablet / Horizontal): 45% Lista, 55% Mapa
+    const val PESO_PANEL_LISTA = 0.45f
+    const val PESO_PANEL_MAPA = 0.55f
 }

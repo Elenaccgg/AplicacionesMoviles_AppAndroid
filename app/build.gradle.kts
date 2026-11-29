@@ -88,4 +88,8 @@ dependencies {
 
     // Preferencias del dispositivo (tema) guardadas en el móvil
     implementation(libs.androidx.datastore.preferences)
+
+    // Carga de imágenes desde internet
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 }

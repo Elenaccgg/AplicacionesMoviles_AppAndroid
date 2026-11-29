@@ -31,6 +31,8 @@ import org.maplibre.spatialk.geojson.Position
 fun VistaMapaAncha(
     protectoras: List<Protectora>,
     seleccionada: Protectora?,
+    distancias: Map<String, Float>,
+    permisoUbicacionConcedido: Boolean,
     alSeleccionar: (Protectora?) -> Unit,
     alVerAnimales: (idProtectora: String) -> Unit,
     modifier: Modifier = Modifier
@@ -56,6 +58,7 @@ fun VistaMapaAncha(
 
             items(protectoras, key = { it.id }) { protectora ->
                 val esSeleccionada = seleccionada?.id == protectora.id
+                val distancia = distancias[protectora.id]
                 Card(
                     onClick = {
                         alSeleccionar(if (esSeleccionada) null else protectora)
@@ -80,6 +83,13 @@ fun VistaMapaAncha(
                                 MaterialTheme.colorScheme.onSurface
                             }
                         )
+                        if (distancia != null) {
+                            Text(
+                                text = stringResource(R.string.mapa_distancia_formato, distancia),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
                         if (protectora.direccion.isNotBlank()) {
                             Text(
                                 text = protectora.direccion,
@@ -91,6 +101,8 @@ fun VistaMapaAncha(
                             TarjetaDetalleProtectora(
                                 protectora = protectora,
                                 alVerAnimales = alVerAnimales,
+                                distanciaKm = distancia,
+                                permisoUbicacionConcedido = permisoUbicacionConcedido,
                                 alCerrar = { alSeleccionar(null) },
                                 modifier = Modifier.padding(top = 12.dp)
                             )

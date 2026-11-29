@@ -27,6 +27,8 @@ fun TarjetaDetalleProtectora(
     protectora: Protectora,
     alVerAnimales: (idProtectora: String) -> Unit,
     modifier: Modifier = Modifier,
+    distanciaKm: Float? = null,
+    permisoUbicacionConcedido: Boolean = false,
     alCerrar: (() -> Unit)? = null
 ) {
     Card(
@@ -57,6 +59,20 @@ fun TarjetaDetalleProtectora(
                         Text(stringResource(R.string.mapa_boton_cerrar))
                     }
                 }
+            }
+
+            if (distanciaKm != null) {
+                Text(
+                    text = stringResource(R.string.mapa_distancia_formato, distanciaKm),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            } else if (!permisoUbicacionConcedido) {
+                Text(
+                    text = stringResource(R.string.mapa_aviso_permiso_ubicacion),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             if (protectora.direccion.isNotBlank()) {

@@ -80,6 +80,7 @@ dependencies {
     // MapLibre Compose y SDK nativo de Android
     implementation(libs.maplibre.compose)
     implementation(libs.maplibre.compose.android)
+    implementation(libs.google.play.services.location)
     implementation(libs.kotlinx.coroutines.play.services)
 
     // Pantalla de carga al abrir la app mientras se comprueba la sesión

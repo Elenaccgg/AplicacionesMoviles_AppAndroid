@@ -1,19 +1,30 @@
 package com.ucam.petworldapplication.ui.protectoras
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ucam.petworldapplication.R
@@ -31,8 +42,12 @@ fun TarjetaDetalleProtectora(
     permisoUbicacionConcedido: Boolean = false,
     alCerrar: (() -> Unit)? = null
 ) {
+    val contexto = LocalContext.current
+
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(max = 320.dp), // Limitar altura máxima para no tapar todo el mapa en pantallas de poca altura
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
@@ -40,8 +55,10 @@ fun TarjetaDetalleProtectora(
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier
+                .verticalScroll(rememberScrollState()) // Permitir scroll interno si el espacio vertical es reducido
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -109,12 +126,63 @@ fun TarjetaDetalleProtectora(
                 )
             }
 
+            // Acciones rápidas externas: Cómo llegar y Llamar
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { abrirComoLlegar(contexto, protectora) },
+                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
+                ) {
+                    Text(stringResource(R.string.mapa_boton_como_llegar))
+                }
+
+                if (protectora.telefono.isNotBlank()) {
+                    OutlinedButton(
+                        onClick = { abrirLlamada(contexto, protectora.telefono) },
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
+                    ) {
+                        Text(stringResource(R.string.mapa_boton_llamar))
+                    }
+                }
+            }
+
             Button(
                 onClick = { alVerAnimales(protectora.id) },
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
             ) {
                 Text(stringResource(R.string.mapa_boton_ver_animales))
             }
         }
+    }
+}
+
+/** Lanza un Intent implícito (ACTION_VIEW) para abrir Google Maps o la app de navegación instalada. */
+private fun abrirComoLlegar(contexto: Context, protectora: Protectora) {
+    val uriTexto = "geo:${protectora.latitud},${protectora.longitud}?q=${protectora.latitud},${protectora.longitud}(${Uri.encode(protectora.nombre)})"
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uriTexto))
+    try {
+        contexto.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(
+            contexto,
+            contexto.getString(R.string.mapa_error_sin_app),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+}
+
+/** Lanza un Intent implícito (ACTION_DIAL) para abrir el marcador telefónico sin pedir permisos de llamada. */
+private fun abrirLlamada(contexto: Context, telefono: String) {
+    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$telefono"))
+    try {
+        contexto.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(
+            contexto,
+            contexto.getString(R.string.mapa_error_sin_app),
+            Toast.LENGTH_SHORT
+        ).show()
     }
 }

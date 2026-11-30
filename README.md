@@ -178,6 +178,16 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 
 **Colecciones de Firestore:** `protectoras`, `animales`, `productos`, `solicitudes`, `visitas`, `usuarios`.
 
+**Colección `solicitudes`:** una por solicitud de adopción.
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `idUsuario` | String | Usuario que la envía |
+| `idAnimal` | String | Animal solicitado |
+| `idProtectora` | String | Protectora del animal |
+| `respuestas` | Mapa | Tipo de vivienda, jardín o terraza, alquiler, experiencia previa, otros animales, horario y motivo |
+| `estado` | String | `PENDIENTE`, `ACEPTADA`, `RECHAZADA` o `CANCELADA`. La protectora lo cambia desde la consola; cancelar no borra el documento |
+| `fechaCreacion` | Timestamp | La pone el servidor al crearla |
 **Entidades de Room:** `EntidadProductoFavorito`, `EntidadAvisoStock`, `EntidadBorradorSolicitud`, `EntidadCacheAnimal`, `EntidadCacheProducto`. Todas las entidades del usuario llevan `idUsuario`, para que dos cuentas en el mismo móvil no compartan datos.
 
 ## ⚙️ Decisiones técnicas

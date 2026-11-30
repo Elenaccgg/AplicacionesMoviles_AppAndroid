@@ -178,16 +178,29 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 
 **Colecciones de Firestore:** `protectoras`, `animales`, `productos`, `solicitudes`, `visitas`, `usuarios`.
 
-| Colección | Campo | Tipo | Descripción |
-|---|---|---|---|
-| `visitas` | `id` | `String` | ID del documento en Firestore (`@DocumentId`) |
-| `visitas` | `idUsuario` | `String` | ID del usuario que reservó la visita |
-| `visitas` | `idAnimal` | `String` | ID del animal objeto de la visita |
-| `visitas` | `idProtectora` | `String` | ID de la protectora asignada |
-| `visitas` | `fechaHora` | `Timestamp` | Fecha y hora de la cita programada |
-| `visitas` | `estado` | `EstadoVisita` | Estado de la reserva (`PROGRAMADA` o `CANCELADA`) |
-| `visitas` | `fechaCreacion` | `Timestamp` | Marca de tiempo del servidor (`@ServerTimestamp`) |
+**Colección `solicitudes`:** una por solicitud de adopción.
 
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `idUsuario` | String | Usuario que la envía |
+| `idAnimal` | String | Animal solicitado |
+| `idProtectora` | String | Protectora del animal |
+| `respuestas` | Mapa | Tipo de vivienda, jardín o terraza, alquiler, experiencia previa, otros animales, horario y motivo |
+| `estado` | String | `PENDIENTE`, `ACEPTADA`, `RECHAZADA` o `CANCELADA`. La protectora lo cambia desde la consola; cancelar no borra el documento |
+| `fechaCreacion` | Timestamp | La pone el servidor al crearla |
+
+**Colección `visitas`:** una por visita reservada.
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `idUsuario` | String | Usuario que reserva la visita |
+| `idAnimal` | String | Animal que se quiere conocer |
+| `idProtectora` | String | Protectora donde es la visita |
+| `fechaHora` | Timestamp | Fecha y hora de la visita |
+| `estado` | String | `PROGRAMADA` o `CANCELADA`. Anular no borra el documento |
+| `fechaCreacion` | Timestamp | La pone el servidor al crearla |
+
+En los dos modelos, el id del documento se lee con `@DocumentId` y no se guarda como campo.
 **Entidades de Room:** `EntidadProductoFavorito`, `EntidadAvisoStock`, `EntidadBorradorSolicitud`, `EntidadCacheAnimal`, `EntidadCacheProducto`. Todas las entidades del usuario llevan `idUsuario`, para que dos cuentas en el mismo móvil no compartan datos.
 
 ### Datos de ejemplo en Firestore

@@ -52,3 +52,11 @@ app/google-services.json
 .DS_Store
 Thumbs.db
 desktop.ini
+
+
+# ---------- Script de carga de datos (F3-03) ----------
+# Clave de la cuenta de servicio de Firebase: da acceso TOTAL al proyecto. NUNCA subir.
+scripts/cargar-datos/clave-servicio.json
+*-firebase-adminsdk-*.json
+# Dependencias de Node (se reinstalan con npm install)
+node_modules/

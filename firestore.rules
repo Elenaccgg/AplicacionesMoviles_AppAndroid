@@ -12,5 +12,21 @@ service cloud.firestore {
       allow read, write: if request.auth != null
                          && request.auth.uid == idUsuario;
     }
+
+    // Catálogo: cualquier usuario con sesión puede leer las protectoras.
+    // Nadie puede escribirlas desde la app; los datos los carga el equipo (F3-03).
+    match /protectoras/{idProtectora} {
+      allow read: if request.auth != null;
+    }
+
+    // Catálogo: cualquier usuario con sesión puede leer los animales.
+    match /animales/{idAnimal} {
+      allow read: if request.auth != null;
+    }
+
+    // Catálogo: cualquier usuario con sesión puede leer los productos.
+    match /productos/{idProducto} {
+      allow read: if request.auth != null;
+    }
   }
 }

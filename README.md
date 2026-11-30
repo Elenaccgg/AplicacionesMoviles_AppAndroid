@@ -188,7 +188,43 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 | `respuestas` | Mapa | Tipo de vivienda, jardín o terraza, alquiler, experiencia previa, otros animales, horario y motivo |
 | `estado` | String | `PENDIENTE`, `ACEPTADA`, `RECHAZADA` o `CANCELADA`. La protectora lo cambia desde la consola; cancelar no borra el documento |
 | `fechaCreacion` | Timestamp | La pone el servidor al crearla |
+
+**Colección `visitas`:** una por visita reservada.
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `idUsuario` | String | Usuario que reserva la visita |
+| `idAnimal` | String | Animal que se quiere conocer |
+| `idProtectora` | String | Protectora donde es la visita |
+| `fechaHora` | Timestamp | Fecha y hora de la visita |
+| `estado` | String | `PROGRAMADA` o `CANCELADA`. Anular no borra el documento |
+| `fechaCreacion` | Timestamp | La pone el servidor al crearla |
+
+En los dos modelos, el id del documento se lee con `@DocumentId` y no se guarda como campo.
 **Entidades de Room:** `EntidadProductoFavorito`, `EntidadAvisoStock`, `EntidadBorradorSolicitud`, `EntidadCacheAnimal`, `EntidadCacheProducto`. Todas las entidades del usuario llevan `idUsuario`, para que dos cuentas en el mismo móvil no compartan datos.
+
+### Datos de ejemplo en Firestore
+
+Las colecciones `protectoras`, `animales` y `productos` se rellenan con los datos de ejemplo de [`docs/datos/`](docs/datos/) (4 protectoras, 20 animales y 15 productos). El script [`scripts/cargar-datos`](scripts/cargar-datos/) los sube usando como id de cada documento el `id` del JSON (`protectora-01`, `animal-01`, `producto-01`...), que también se guarda como campo para que `toObject` lo rellene.
+
+**Cómo cargarlos (o volver a cargarlos):**
+
+1. Instala [Node.js](https://nodejs.org) (versión LTS).
+2. Descarga la clave de la cuenta de servicio en la consola de Firebase: **Configuración > General > Cuentas de servicio > Generar nueva clave privada**.
+3. Renómbrala a `clave-servicio.json` y cópiala en `scripts/cargar-datos/`. El `.gitignore` la excluye: **nunca la subas**, porque da acceso total al proyecto.
+4. Desde la raíz del repositorio:
+   ```bash
+   cd scripts/cargar-datos
+   npm install
+   npm run cargar
+   ```
+5. Deberías ver `✔ protectoras: 4 documentos`, `✔ animales: 20 documentos` y `✔ productos: 15 documentos`.
+
+**A tener en cuenta:**
+- La carga se puede repetir: cada documento se sobrescribe con los datos del JSON, sin duplicarse.
+- Si se elimina un elemento de un JSON, su documento **no** se borra de Firestore: hay que borrarlo a mano desde la consola.
+- La clave de administrador se salta las reglas de seguridad; por eso el script puede escribir aunque las reglas solo permitan leer el catálogo.
+- El aviso ``The `credentials` option is deprecated`` que aparece al ejecutarlo viene de una librería interna de Firebase y no afecta a la carga.
 
 ## ⚙️ Decisiones técnicas
 

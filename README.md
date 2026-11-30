@@ -180,6 +180,29 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 
 **Entidades de Room:** `EntidadProductoFavorito`, `EntidadAvisoStock`, `EntidadBorradorSolicitud`, `EntidadCacheAnimal`, `EntidadCacheProducto`. Todas las entidades del usuario llevan `idUsuario`, para que dos cuentas en el mismo móvil no compartan datos.
 
+### Datos de ejemplo en Firestore
+
+Las colecciones `protectoras`, `animales` y `productos` se rellenan con los datos de ejemplo de [`docs/datos/`](docs/datos/) (4 protectoras, 20 animales y 15 productos). El script [`scripts/cargar-datos`](scripts/cargar-datos/) los sube usando como id de cada documento el `id` del JSON (`protectora-01`, `animal-01`, `producto-01`...), que también se guarda como campo para que `toObject` lo rellene.
+
+**Cómo cargarlos (o volver a cargarlos):**
+
+1. Instala [Node.js](https://nodejs.org) (versión LTS).
+2. Descarga la clave de la cuenta de servicio en la consola de Firebase: **Configuración > General > Cuentas de servicio > Generar nueva clave privada**.
+3. Renómbrala a `clave-servicio.json` y cópiala en `scripts/cargar-datos/`. El `.gitignore` la excluye: **nunca la subas**, porque da acceso total al proyecto.
+4. Desde la raíz del repositorio:
+   ```bash
+   cd scripts/cargar-datos
+   npm install
+   npm run cargar
+   ```
+5. Deberías ver `✔ protectoras: 4 documentos`, `✔ animales: 20 documentos` y `✔ productos: 15 documentos`.
+
+**A tener en cuenta:**
+- La carga se puede repetir: cada documento se sobrescribe con los datos del JSON, sin duplicarse.
+- Si se elimina un elemento de un JSON, su documento **no** se borra de Firestore: hay que borrarlo a mano desde la consola.
+- La clave de administrador se salta las reglas de seguridad; por eso el script puede escribir aunque las reglas solo permitan leer el catálogo.
+- El aviso ``The `credentials` option is deprecated`` que aparece al ejecutarlo viene de una librería interna de Firebase y no afecta a la carga.
+
 ## ⚙️ Decisiones técnicas
 
 - **Notificaciones con WorkManager** en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes.

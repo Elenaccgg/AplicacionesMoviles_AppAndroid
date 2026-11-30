@@ -1,0 +1,15 @@
+{
+  "name": "cargar-datos",
+  "version": "1.0.0",
+  "description": "Carga en Firestore los datos de ejemplo de docs/datos (F3-03)",
+  "private": true,
+  "main": "cargar-datos.js",
+  "scripts": {
+    "cargar": "node cargar-datos.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

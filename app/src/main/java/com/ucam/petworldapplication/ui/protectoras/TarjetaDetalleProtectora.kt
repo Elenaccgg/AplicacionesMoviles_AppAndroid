@@ -40,6 +40,7 @@ fun TarjetaDetalleProtectora(
     modifier: Modifier = Modifier,
     distanciaKm: Float? = null,
     permisoUbicacionConcedido: Boolean = false,
+    limitarAltura: Boolean = false,
     alCerrar: (() -> Unit)? = null
 ) {
     val contexto = LocalContext.current
@@ -47,7 +48,7 @@ fun TarjetaDetalleProtectora(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(max = 320.dp), // Limitar altura máxima para no tapar todo el mapa en pantallas de poca altura
+            .then(if (limitarAltura) Modifier.heightIn(max = 320.dp) else Modifier),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
@@ -56,7 +57,7 @@ fun TarjetaDetalleProtectora(
     ) {
         Column(
             modifier = Modifier
-                .verticalScroll(rememberScrollState()) // Permitir scroll interno si el espacio vertical es reducido
+                .then(if (limitarAltura) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -158,24 +159,21 @@ fun TarjetaDetalleProtectora(
     }
 }
 
-/** Lanza un Intent implícito (ACTION_VIEW) para abrir Google Maps o la app de navegación instalada. */
+/** Lanza un Intent implícito de navegación (HTTPS) para abrir Google Maps en modo ruta directamente. */
 private fun abrirComoLlegar(contexto: Context, protectora: Protectora) {
-    val uriTexto = "geo:${protectora.latitud},${protectora.longitud}?q=${protectora.latitud},${protectora.longitud}(${Uri.encode(protectora.nombre)})"
+    val uriTexto = "https://www.google.com/maps/dir/?api=1&destination=${protectora.latitud},${protectora.longitud}"
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uriTexto))
-    try {
-        contexto.startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(
-            contexto,
-            contexto.getString(R.string.mapa_error_sin_app),
-            Toast.LENGTH_SHORT
-        ).show()
-    }
+    lanzarIntentSeguro(contexto, intent)
 }
 
-/** Lanza un Intent implícito (ACTION_DIAL) para abrir el marcador telefónico sin pedir permisos de llamada. */
+/** Lanza un Intent implícito de llamada (ACTION_DIAL) seguro con Uri.fromParts. */
 private fun abrirLlamada(contexto: Context, telefono: String) {
-    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$telefono"))
+    val intent = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", telefono, null))
+    lanzarIntentSeguro(contexto, intent)
+}
+
+/** Ejecuta un Intent de forma segura, mostrando un aviso si no existe ninguna aplicación de destino. */
+private fun lanzarIntentSeguro(contexto: Context, intent: Intent) {
     try {
         contexto.startActivity(intent)
     } catch (_: ActivityNotFoundException) {

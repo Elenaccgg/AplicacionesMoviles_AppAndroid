@@ -178,6 +178,16 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 
 **Colecciones de Firestore:** `protectoras`, `animales`, `productos`, `solicitudes`, `visitas`, `usuarios`.
 
+| Colección | Campo | Tipo | Descripción |
+|---|---|---|---|
+| `visitas` | `id` | `String` | ID del documento en Firestore (`@DocumentId`) |
+| `visitas` | `idUsuario` | `String` | ID del usuario que reservó la visita |
+| `visitas` | `idAnimal` | `String` | ID del animal objeto de la visita |
+| `visitas` | `idProtectora` | `String` | ID de la protectora asignada |
+| `visitas` | `fechaHora` | `Timestamp` | Fecha y hora de la cita programada |
+| `visitas` | `estado` | `EstadoVisita` | Estado de la reserva (`PROGRAMADA` o `CANCELADA`) |
+| `visitas` | `fechaCreacion` | `Timestamp` | Marca de tiempo del servidor (`@ServerTimestamp`) |
+
 **Entidades de Room:** `EntidadProductoFavorito`, `EntidadAvisoStock`, `EntidadBorradorSolicitud`, `EntidadCacheAnimal`, `EntidadCacheProducto`. Todas las entidades del usuario llevan `idUsuario`, para que dos cuentas en el mismo móvil no compartan datos.
 
 ### Datos de ejemplo en Firestore

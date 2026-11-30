@@ -53,6 +53,7 @@ fun VistaMapaEstrecha(
                 alVerAnimales = alVerAnimales,
                 distanciaKm = distanciaSeleccionada,
                 permisoUbicacionConcedido = permisoUbicacionConcedido,
+                limitarAltura = true,
                 alCerrar = { alSeleccionar(null) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

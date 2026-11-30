@@ -5,7 +5,7 @@ import com.ucam.petworldapplication.datos.preferencias.RepositorioPreferenciasDa
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAcceso
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAccesoFirebase
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
-import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimalesFalso
+import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimalesFirestore
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -26,13 +26,12 @@ abstract class ModuloRepositorios {
         implementacion: RepositorioAccesoFirebase
     ): RepositorioAcceso
 
-    // Cuando se pida un RepositorioAnimales, Hilt entrega el falso.
-    // Para pasar a datos reales (F3-03), solo hay que cambiar el tipo del parámetro
-    // a RepositorioAnimalesFirestore. Ninguna pantalla ni ViewModel cambia.
+    // Cuando se pida un RepositorioAnimales, Hilt entrega el que lee de Firestore.
+    // El falso (RepositorioAnimalesFalso) se conserva para pruebas y previews.
     @Binds
     @Singleton
     abstract fun vincularRepositorioAnimales(
-        implementacion: RepositorioAnimalesFalso
+        implementacion: RepositorioAnimalesFirestore
     ): RepositorioAnimales
 
     // Cuando se pida un RepositorioPreferencias, Hilt entrega el que usa DataStore

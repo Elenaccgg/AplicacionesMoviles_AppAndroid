@@ -178,6 +178,8 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 
 **Colecciones de Firestore:** `protectoras`, `animales`, `productos`, `solicitudes`, `visitas`, `usuarios`.
 
+- **Campos de `visitas`:** `id`, `idUsuario`, `idAnimal`, `idProtectora`, `fechaHora` (Timestamp), `estado` (`PROGRAMADA` / `CANCELADA`) y `fechaCreacion` (@ServerTimestamp). Todas las propiedades incluyen valores por defecto para deserialización automática con `toObject<Visita>()`.
+
 **Entidades de Room:** `EntidadProductoFavorito`, `EntidadAvisoStock`, `EntidadBorradorSolicitud`, `EntidadCacheAnimal`, `EntidadCacheProducto`. Todas las entidades del usuario llevan `idUsuario`, para que dos cuentas en el mismo móvil no compartan datos.
 
 ## ⚙️ Decisiones técnicas

@@ -95,4 +95,19 @@
     <!-- Comunes -->
     <string name="comun_volver">Volver</string>
     <string name="comun_reintentar">Reintentar</string>
+
+    <!-- Tamaños de animal -->
+    <string name="tamano_pequeno">Pequeño</string>
+    <string name="tamano_mediano">Mediano</string>
+    <string name="tamano_grande">Grande</string>
+
+    <!-- Filtros de adopción -->
+    <string name="filtros_especie">Especie</string>
+    <string name="filtros_tamano">Tamaño</string>
+    <string name="filtros_edad">Edad</string>
+    <string name="filtros_edad_cachorro">Cachorro</string>
+    <string name="filtros_edad_adulto">Adulto</string>
+    <string name="filtros_edad_senior">Sénior</string>
+    <string name="filtros_limpiar">Limpiar filtros</string>
+    <string name="filtros_sin_resultados">Ningún animal de esta protectora cumple los filtros</string>
 </resources>

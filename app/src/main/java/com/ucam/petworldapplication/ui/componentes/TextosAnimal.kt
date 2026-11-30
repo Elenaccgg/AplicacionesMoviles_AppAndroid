@@ -1,5 +1,6 @@
 package com.ucam.petworldapplication.ui.componentes
 
+import com.ucam.petworldapplication.datos.modelo.Tamano
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
@@ -27,4 +28,11 @@ fun Especie.etiqueta(): Int = when (this) {
     Especie.GATO -> R.string.especie_gato
     Especie.CONEJO -> R.string.especie_conejo
     Especie.OTRO -> R.string.especie_otro
+}
+/** Texto (en strings.xml) con el nombre del tamaño, para usar con stringResource(). */
+@StringRes
+fun Tamano.etiqueta(): Int = when (this) {
+    Tamano.PEQUENO -> R.string.tamano_pequeno
+    Tamano.MEDIANO -> R.string.tamano_mediano
+    Tamano.GRANDE -> R.string.tamano_grande
 }

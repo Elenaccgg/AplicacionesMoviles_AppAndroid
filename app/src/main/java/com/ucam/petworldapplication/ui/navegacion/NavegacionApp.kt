@@ -91,7 +91,8 @@ fun NavegacionApp(
                 }
                 composable<RutaAnimalesProtectora> {
                     PantallaAnimalesProtectora(
-                        alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) }
+                        alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) },
+                        alVolver = { navController.popBackStack() }
                     )
                 }
                 composable<RutaDetalleAnimal> { entrada ->

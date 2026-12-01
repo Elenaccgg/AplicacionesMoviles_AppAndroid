@@ -10,7 +10,7 @@ import javax.inject.Inject
 /**
  * Implementación con datos escritos en el código, para trabajar sin esperar a Firebase.
  * Son datos reales de docs/datos (mismos ids). Cubre los casos que hay que probar:
- * un animal destacado en cada protectora y uno no disponible.
+ * varios animales destacados disponibles de distintas protectoras, uno no disponible y una protectora vacía.
  *
  * @Inject constructor() permite que Hilt sepa crear esta clase.
  */
@@ -93,6 +93,38 @@ class RepositorioAnimalesFalso @Inject constructor() : RepositorioAnimales
             destacado = true
         ),
         Animal(
+            id = "animal-16",
+            nombre = "Copito",
+            especie = Especie.CONEJO,
+            raza = "Enano holandés",
+            edadMeses = 14,
+            tamano = Tamano.PEQUENO,
+            sexo = Sexo.MACHO,
+            descripcion = "Conejo muy manso y dócil. Le encanta comer verduras frescas y que le acaricien las orejas.",
+            caracter = "Tranquilo y cariñoso",
+            estadoSalud = "Vacunado y desparasitado",
+            fotos = listOf("https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=800&q=80&auto=format&fit=crop"),
+            idProtectora = "protectora-03",
+            disponible = true,
+            destacado = true
+        ),
+        Animal(
+            id = "animal-05",
+            nombre = "Mia",
+            especie = Especie.GATO,
+            raza = "Común europeo",
+            edadMeses = 12,
+            tamano = Tamano.PEQUENO,
+            sexo = Sexo.HEMBRA,
+            descripcion = "Gatita joven muy curiosa y juguetona.",
+            caracter = "Activa y exploradora",
+            estadoSalud = "Vacunada y esterilizada",
+            fotos = listOf("https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800&q=80&auto=format&fit=crop"),
+            idProtectora = "protectora-01",
+            disponible = true,
+            destacado = false
+        ),
+        Animal(
             id = "animal-09",
             nombre = "Greta",
             especie = Especie.PERRO,
@@ -112,6 +144,15 @@ class RepositorioAnimalesFalso @Inject constructor() : RepositorioAnimales
 
     override suspend fun obtenerProtectoras(): Result<List<Protectora>> =
         Result.success(protectoras)
+
+    override suspend fun obtenerProtectora(idProtectora: String): Result<Protectora> {
+        val protectora = protectoras.firstOrNull { it.id == idProtectora }
+        return if (protectora != null) {
+            Result.success(protectora)
+        } else {
+            Result.failure(NoSuchElementException("No existe la protectora $idProtectora"))
+        }
+    }
 
     override suspend fun obtenerAnimalesDeProtectora(idProtectora: String): Result<List<Animal>> =
         Result.success(animales.filter { it.idProtectora == idProtectora && it.disponible })

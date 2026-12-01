@@ -152,7 +152,7 @@
     <string name="detalle_animal_cargando">Cargando ficha del animal</string>
     <string name="detalle_animal_error">No se ha podido cargar la ficha del animal. Inténtalo de nuevo</string>
     <string name="detalle_animal_no_encontrado">No se ha encontrado el animal</string>
-    <string name="detalle_animal_no_disponible">Este animal ya no está disponible para adopción</string>
+    <string name="detalle_animal_no_disponible">No está disponible para adopción</string>
     <string name="detalle_animal_seccion_descripcion">Sobre mí</string>
     <string name="detalle_animal_seccion_caracter">Carácter</string>
     <string name="detalle_animal_seccion_salud">Estado de salud</string>

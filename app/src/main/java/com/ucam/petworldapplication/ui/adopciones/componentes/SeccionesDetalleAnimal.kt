@@ -14,11 +14,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.Animal
@@ -27,15 +28,36 @@ import com.ucam.petworldapplication.ui.componentes.BotonPrincipal
 import com.ucam.petworldapplication.ui.componentes.etiqueta
 import com.ucam.petworldapplication.ui.componentes.textoEdad
 
-/** Información principal: Nombre, raza y chips con datos clave (especie, edad, tamaño, sexo). */
+/** Información principal: Nombre, raza, estado de disponibilidad y chips con datos clave (especie, edad, tamaño, sexo). */
 @Composable
 fun InfoPrincipalAnimal(animal: Animal, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = animal.nombre,
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = animal.nombre,
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+
+            if (!animal.disponible) {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.detalle_animal_no_disponible),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+            }
+        }
 
         if (animal.raza.isNotBlank()) {
             Text(
@@ -161,7 +183,7 @@ fun TarjetaProtectoraDetalle(
     }
 }
 
-/** Botones de acción principal (Solicitar Adopción y Reservar Visita) o aviso si no está disponible. */
+/** Botones de acción principal (Solicitar Adopción y Reservar Visita) si el animal está disponible. */
 @Composable
 fun AccionesAdopcion(
     animal: Animal,
@@ -183,24 +205,6 @@ fun AccionesAdopcion(
             ) {
                 Text(stringResource(R.string.detalle_animal_boton_visita))
             }
-        }
-    } else {
-        Card(
-            modifier = modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer
-            ),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.detalle_animal_no_disponible),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            )
         }
     }
 }

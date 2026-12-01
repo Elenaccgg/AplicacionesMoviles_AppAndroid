@@ -1,0 +1,136 @@
+package com.ucam.petworldapplication.ui.solicitudes.componentes
+
+import android.content.res.Configuration
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
+
+/*
+ * Piezas del cuestionario de solicitud. Se reutilizarán al editar una solicitud (F5-06)
+ * y al añadir las fotos del hogar (F5-04).
+ */
+
+/** Una pregunta de opción: el enunciado, las opciones y, si hace falta, el error debajo. */
+@Composable
+fun Pregunta(
+    @StringRes titulo: Int,
+    @StringRes error: Int?,
+    opciones: @Composable () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = stringResource(titulo), style = MaterialTheme.typography.titleSmall)
+        opciones()
+        if (error != null) {
+            Text(
+                text = stringResource(error),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}
+
+/** Fila de botones segmentados en la que solo se puede elegir una opción. */
+@Composable
+fun <T> SelectorOpciones(
+    opciones: List<T>,
+    seleccionada: T?,
+    etiqueta: (T) -> Int,
+    alElegir: (T) -> Unit
+) {
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        opciones.forEachIndexed { indice, opcion ->
+            SegmentedButton(
+                selected = opcion == seleccionada,
+                onClick = { alElegir(opcion) },
+                shape = SegmentedButtonDefaults.itemShape(index = indice, count = opciones.size)
+            ) {
+                Text(stringResource(etiqueta(opcion)))
+            }
+        }
+    }
+}
+
+@Composable
+fun SelectorSiNo(seleccionada: Boolean?, alElegir: (Boolean) -> Unit) {
+    SelectorOpciones(
+        opciones = listOf(true, false),
+        seleccionada = seleccionada,
+        etiqueta = { if (it) R.string.solicitud_opcion_si else R.string.solicitud_opcion_no },
+        alElegir = alElegir
+    )
+}
+
+@Composable
+fun CampoTexto(
+    valor: String,
+    alCambiar: (String) -> Unit,
+    @StringRes etiqueta: Int,
+    @StringRes error: Int?,
+    lineasMinimas: Int = 2,
+    ultimo: Boolean = false
+) {
+    OutlinedTextField(
+        value = valor,
+        onValueChange = alCambiar,
+        label = { Text(stringResource(etiqueta)) },
+        isError = error != null,
+        supportingText = error?.let { { Text(stringResource(it)) } },
+        minLines = lineasMinimas,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            // En el último campo el teclado muestra "Listo" en vez de "Siguiente"
+            imeAction = if (ultimo) ImeAction.Done else ImeAction.Next
+        ),
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Preview(name = "Claro", showBackground = true)
+@Preview(name = "Oscuro", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun VistaPreviaPreguntas() {
+    PetWorldApplicationTheme {
+        Surface {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                Pregunta(titulo = R.string.solicitud_pregunta_alquiler, error = null) {
+                    SelectorSiNo(seleccionada = true, alElegir = {})
+                }
+                Pregunta(
+                    titulo = R.string.solicitud_pregunta_jardin,
+                    error = R.string.solicitud_error_elige_opcion
+                ) {
+                    SelectorSiNo(seleccionada = null, alElegir = {})
+                }
+                CampoTexto(
+                    valor = "",
+                    alCambiar = {},
+                    etiqueta = R.string.solicitud_campo_motivo,
+                    error = R.string.solicitud_error_campo_obligatorio
+                )
+            }
+        }
+    }
+}

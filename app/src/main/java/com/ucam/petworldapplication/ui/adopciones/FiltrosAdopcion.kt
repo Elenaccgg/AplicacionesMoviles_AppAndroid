@@ -43,5 +43,4 @@ data class FiltrosAdopcion(
 }
 
 /** Añade la opción si no estaba y la quita si ya estaba (como pulsar un chip). */
-fun <T> Set<T>.alternar(opcion: T): Set<T> =
-    if (opcion in this) this - opcion else this + opcion
+fun <T> Set<T>.alternar(opcion: T): Set<T> = if (opcion in this) this - opcion else this + opcion

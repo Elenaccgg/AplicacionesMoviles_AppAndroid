@@ -113,6 +113,15 @@ class RepositorioAnimalesFalso @Inject constructor() : RepositorioAnimales
     override suspend fun obtenerProtectoras(): Result<List<Protectora>> =
         Result.success(protectoras)
 
+    override suspend fun obtenerProtectora(idProtectora: String): Result<Protectora> {
+        val protectora = protectoras.firstOrNull { it.id == idProtectora }
+        return if (protectora != null) {
+            Result.success(protectora)
+        } else {
+            Result.failure(NoSuchElementException("No existe la protectora $idProtectora"))
+        }
+    }
+
     override suspend fun obtenerAnimalesDeProtectora(idProtectora: String): Result<List<Animal>> =
         Result.success(animales.filter { it.idProtectora == idProtectora && it.disponible })
 

@@ -16,6 +16,12 @@ interface RepositorioAnimales
     suspend fun obtenerProtectoras(): Result<List<Protectora>>
 
     /**
+     * Devuelve una protectora por su id para poder mostrar sus datos en la ficha del animal.
+     * Falla si la protectora no existe o si no se pueden leer los datos.
+     */
+    suspend fun obtenerProtectora(idProtectora: String): Result<Protectora>
+
+    /**
      * Devuelve los animales disponibles de una protectora.
      * Si la protectora no existe o no tiene animales disponibles, devuelve una lista
      * vacía (no es un error). Falla solo si no se pueden leer los datos.

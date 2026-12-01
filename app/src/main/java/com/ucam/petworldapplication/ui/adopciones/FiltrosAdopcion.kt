@@ -30,8 +30,11 @@ data class FiltrosAdopcion(
     val tamanos: Set<Tamano> = emptySet(),
     val edades: Set<RangoEdad> = emptySet()
 ) {
+    val numeroActivos: Int
+        get() = especies.size + tamanos.size + edades.size
+
     val hayAlguno: Boolean
-        get() = especies.isNotEmpty() || tamanos.isNotEmpty() || edades.isNotEmpty()
+        get() = numeroActivos > 0
 
     fun cumple(animal: Animal): Boolean =
         (especies.isEmpty() || animal.especie in especies) &&
@@ -40,4 +43,5 @@ data class FiltrosAdopcion(
 }
 
 /** Añade la opción si no estaba y la quita si ya estaba (como pulsar un chip). */
-fun <T> Set<T>.alternar(opcion: T): Set<T> = if (opcion in this) this - opcion else this + opcion
+fun <T> Set<T>.alternar(opcion: T): Set<T> =
+    if (opcion in this) this - opcion else this + opcion

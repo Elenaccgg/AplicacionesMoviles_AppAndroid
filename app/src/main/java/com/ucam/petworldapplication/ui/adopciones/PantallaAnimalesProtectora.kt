@@ -1,12 +1,14 @@
 package com.ucam.petworldapplication.ui.adopciones
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,9 +24,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -41,7 +48,6 @@ import com.ucam.petworldapplication.ui.componentes.MensajeVacio
 import com.ucam.petworldapplication.ui.componentes.TarjetaAnimal
 import com.ucam.petworldapplication.ui.componentes.etiqueta
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
-
 
 @Composable
 fun PantallaAnimalesProtectora(
@@ -147,34 +153,67 @@ private fun CuadriculaAnimales(
     }
 }
 
+/**
+ * Panel de filtros. Empieza plegado para que los animales se vean nada más entrar;
+ * el chip "Filtros" lo despliega y muestra cuántos filtros hay activos.
+ */
 @Composable
 private fun PanelFiltros(filtros: FiltrosAdopcion, acciones: AccionesFiltros) {
+    // Es estado solo de la pantalla (no afecta a los datos), así que vive aquí y no en el
+    // ViewModel. rememberSaveable lo conserva al girar la pantalla.
+    var desplegado by rememberSaveable { mutableStateOf(false) }
+    val textoEstado = stringResource(
+        if (desplegado) R.string.filtros_desplegados else R.string.filtros_plegados
+    )
+
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        GrupoFiltro(
-            titulo = R.string.filtros_especie,
-            opciones = Especie.entries,
-            seleccionadas = filtros.especies,
-            etiqueta = { it.etiqueta() },
-            alPulsar = acciones.alPulsarEspecie
-        )
-        GrupoFiltro(
-            titulo = R.string.filtros_tamano,
-            opciones = Tamano.entries,
-            seleccionadas = filtros.tamanos,
-            etiqueta = { it.etiqueta() },
-            alPulsar = acciones.alPulsarTamano
-        )
-        GrupoFiltro(
-            titulo = R.string.filtros_edad,
-            opciones = RangoEdad.entries,
-            seleccionadas = filtros.edades,
-            etiqueta = { it.etiqueta() },
-            alPulsar = acciones.alPulsarEdad
-        )
-        // Solo aparece si hay algún filtro activo
-        if (filtros.hayAlguno) {
-            TextButton(onClick = acciones.alLimpiar, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.filtros_limpiar))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FilterChip(
+                selected = desplegado,
+                onClick = { desplegado = !desplegado },
+                label = {
+                    Text(
+                        if (filtros.hayAlguno) {
+                            stringResource(R.string.filtros_boton_activos, filtros.numeroActivos)
+                        } else {
+                            stringResource(R.string.filtros_boton)
+                        }
+                    )
+                },
+                modifier = Modifier.semantics { stateDescription = textoEstado }
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            // "Limpiar filtros" se ve aunque el panel esté plegado, si hay alguno activo
+            if (filtros.hayAlguno) {
+                TextButton(onClick = acciones.alLimpiar) {
+                    Text(stringResource(R.string.filtros_limpiar))
+                }
+            }
+        }
+
+        AnimatedVisibility(visible = desplegado) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                GrupoFiltro(
+                    titulo = R.string.filtros_especie,
+                    opciones = Especie.entries,
+                    seleccionadas = filtros.especies,
+                    etiqueta = { it.etiqueta() },
+                    alPulsar = acciones.alPulsarEspecie
+                )
+                GrupoFiltro(
+                    titulo = R.string.filtros_tamano,
+                    opciones = Tamano.entries,
+                    seleccionadas = filtros.tamanos,
+                    etiqueta = { it.etiqueta() },
+                    alPulsar = acciones.alPulsarTamano
+                )
+                GrupoFiltro(
+                    titulo = R.string.filtros_edad,
+                    opciones = RangoEdad.entries,
+                    seleccionadas = filtros.edades,
+                    etiqueta = { it.etiqueta() },
+                    alPulsar = acciones.alPulsarEdad
+                )
             }
         }
     }

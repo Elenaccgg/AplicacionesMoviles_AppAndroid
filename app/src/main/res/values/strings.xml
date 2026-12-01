@@ -110,4 +110,9 @@
     <string name="filtros_edad_senior">Sénior</string>
     <string name="filtros_limpiar">Limpiar filtros</string>
     <string name="filtros_sin_resultados">Ningún animal de esta protectora cumple los filtros</string>
+    <string name="filtros_boton">Filtros</string>
+    <string name="filtros_boton_activos">Filtros (%1$d)</string>
+    <string name="filtros_desplegados">Desplegados</string>
+    <string name="filtros_plegados">Plegados</string>
+
 </resources>

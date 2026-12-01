@@ -1,10 +1,11 @@
-package com.ucam.petworldapplication.datos.local.animales
+package com.ucam.petworldapplication.datos.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import com.ucam.petworldapplication.datos.local.entidades.EntidadCacheAnimal
 
 /**
  * Consultas sobre la tabla cache_animales.

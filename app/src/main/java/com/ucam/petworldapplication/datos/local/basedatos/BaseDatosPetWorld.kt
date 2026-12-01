@@ -1,10 +1,10 @@
-package com.ucam.petworldapplication.datos.local
+package com.ucam.petworldapplication.datos.local.basedatos
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.ucam.petworldapplication.datos.local.animales.DaoCacheAnimal
-import com.ucam.petworldapplication.datos.local.animales.EntidadCacheAnimal
+import com.ucam.petworldapplication.datos.local.dao.DaoCacheAnimal
+import com.ucam.petworldapplication.datos.local.entidades.EntidadCacheAnimal
 
 /**
  * Base de datos local del móvil (Room). Hay una sola para toda la app.

@@ -1,4 +1,4 @@
-package com.ucam.petworldapplication.datos.local
+package com.ucam.petworldapplication.datos.local.basedatos
 
 import androidx.room.TypeConverter
 import com.ucam.petworldapplication.datos.modelo.Especie

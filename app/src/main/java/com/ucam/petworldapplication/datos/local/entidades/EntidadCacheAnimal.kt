@@ -1,4 +1,4 @@
-package com.ucam.petworldapplication.datos.local.animales
+package com.ucam.petworldapplication.datos.local.entidades
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

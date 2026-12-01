@@ -5,9 +5,9 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
-import com.ucam.petworldapplication.datos.local.animales.DaoCacheAnimal
-import com.ucam.petworldapplication.datos.local.animales.aAnimal
-import com.ucam.petworldapplication.datos.local.animales.aEntidadCache
+import com.ucam.petworldapplication.datos.local.dao.DaoCacheAnimal
+import com.ucam.petworldapplication.datos.local.entidades.aAnimal
+import com.ucam.petworldapplication.datos.local.entidades.aEntidadCache
 import com.ucam.petworldapplication.datos.modelo.Animal
 import com.ucam.petworldapplication.datos.modelo.Protectora
 import kotlinx.coroutines.CancellationException

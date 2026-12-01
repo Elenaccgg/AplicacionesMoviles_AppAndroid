@@ -2,8 +2,8 @@ package com.ucam.petworldapplication.di
 
 import android.content.Context
 import androidx.room.Room
-import com.ucam.petworldapplication.datos.local.BaseDatosPetWorld
-import com.ucam.petworldapplication.datos.local.animales.DaoCacheAnimal
+import com.ucam.petworldapplication.datos.local.basedatos.BaseDatosPetWorld
+import com.ucam.petworldapplication.datos.local.dao.DaoCacheAnimal
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

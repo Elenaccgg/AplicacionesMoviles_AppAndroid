@@ -95,4 +95,52 @@
     <!-- Comunes -->
     <string name="comun_volver">Volver</string>
     <string name="comun_reintentar">Reintentar</string>
+
+    <!-- Tamaños de animal -->
+    <string name="tamano_pequeno">Pequeño</string>
+    <string name="tamano_mediano">Mediano</string>
+    <string name="tamano_grande">Grande</string>
+
+    <!-- Filtros de adopción -->
+    <string name="filtros_especie">Especie</string>
+    <string name="filtros_tamano">Tamaño</string>
+    <string name="filtros_edad">Edad</string>
+    <string name="filtros_edad_cachorro">Cachorro</string>
+    <string name="filtros_edad_adulto">Adulto</string>
+    <string name="filtros_edad_senior">Sénior</string>
+    <string name="filtros_limpiar">Limpiar filtros</string>
+    <string name="filtros_sin_resultados">Ningún animal de esta protectora cumple los filtros</string>
+    <string name="filtros_boton">Filtros</string>
+    <string name="filtros_boton_activos">Filtros (%1$d)</string>
+    <string name="filtros_desplegados">Desplegados</string>
+    <string name="filtros_plegados">Plegados</string>
+    <!-- Solicitud de adopción -->
+    <string name="solicitud_error_elige_opcion">Elige una opción</string>
+    <string name="solicitud_error_campo_obligatorio">Este campo es obligatorio</string>
+
+    <string name="solicitud_titulo">Solicitud de adopción</string>
+    <string name="solicitud_para">Adoptar a %1$s</string>
+    <string name="solicitud_foto_animal">Foto de %1$s</string>
+    <string name="solicitud_cargando_animal">Cargando los datos del animal</string>
+    <string name="solicitud_error_animal">No se han podido cargar los datos del animal</string>
+
+    <string name="solicitud_pregunta_vivienda">¿En qué tipo de vivienda vives?</string>
+    <string name="solicitud_vivienda_piso">Piso</string>
+    <string name="solicitud_vivienda_casa">Casa</string>
+    <string name="solicitud_vivienda_otra">Otra</string>
+    <string name="solicitud_pregunta_jardin">¿Tiene jardín o terraza?</string>
+    <string name="solicitud_pregunta_alquiler">¿Vives de alquiler?</string>
+    <string name="solicitud_opcion_si">Sí</string>
+    <string name="solicitud_opcion_no">No</string>
+
+    <string name="solicitud_campo_experiencia">Experiencia previa con animales</string>
+    <string name="solicitud_campo_otros_animales">Otros animales en casa</string>
+    <string name="solicitud_campo_horario">Horario habitual y horas que estaría solo</string>
+    <string name="solicitud_campo_motivo">¿Por qué quieres adoptarlo?</string>
+
+    <string name="solicitud_boton_enviar">Enviar solicitud</string>
+    <string name="solicitud_confirmacion_titulo">Solicitud enviada</string>
+    <string name="solicitud_confirmacion_texto">La protectora revisará tu solicitud y podrás ver su estado en tu perfil.</string>
+    <string name="solicitud_confirmacion_aceptar">Aceptar</string>
+
 </resources>

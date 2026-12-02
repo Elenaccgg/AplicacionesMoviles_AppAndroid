@@ -143,4 +143,17 @@
     <string name="solicitud_confirmacion_texto">La protectora revisará tu solicitud y podrás ver su estado en tu perfil.</string>
     <string name="solicitud_confirmacion_aceptar">Aceptar</string>
 
+    <!-- Pantalla de Inicio -->
+    <string name="inicio_titulo">PetWorld</string>
+    <string name="inicio_subtitulo">Encuentra a tu nuevo compañero o descubre productos para tu mascota</string>
+    <string name="inicio_seccion_destacados">Animales recomendados</string>
+    <string name="inicio_seccion_accesos">Accesos rápidos</string>
+    <string name="inicio_boton_adopciones">Mapa de protectoras</string>
+    <string name="inicio_boton_adopciones_descripcion">Encuentra protectoras cerca de ti y sus animales en adopción</string>
+    <string name="inicio_boton_tienda">Tienda de productos</string>
+    <string name="inicio_boton_tienda_descripcion">Descubre alimentación, juguetes y accesorios para tu mascota</string>
+    <string name="inicio_cargando">Cargando animales recomendados</string>
+    <string name="inicio_error">No se han podido cargar las recomendaciones. Inténtalo de nuevo</string>
+    <string name="inicio_sin_destacados">No hay animales recomendados disponibles en este momento</string>
+
 </resources>

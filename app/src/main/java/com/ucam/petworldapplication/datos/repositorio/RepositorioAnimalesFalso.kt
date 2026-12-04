@@ -10,7 +10,7 @@ import javax.inject.Inject
 /**
  * Implementación con datos escritos en el código, para trabajar sin esperar a Firebase.
  * Son datos reales de docs/datos (mismos ids). Cubre los casos que hay que probar:
- * un animal destacado en cada protectora y uno no disponible.
+ * varios animales destacados disponibles de distintas protectoras, uno no disponible y una protectora vacía.
  *
  * @Inject constructor() permite que Hilt sepa crear esta clase.
  */
@@ -91,6 +91,38 @@ class RepositorioAnimalesFalso @Inject constructor() : RepositorioAnimales
             idProtectora = "protectora-02",
             disponible = true,
             destacado = true
+        ),
+        Animal(
+            id = "animal-16",
+            nombre = "Tigre",
+            especie = Especie.GATO,
+            raza = "Atigrado marrón",
+            edadMeses = 3,
+            tamano = Tamano.PEQUENO,
+            sexo = Sexo.MACHO,
+            descripcion = "Gatito de tres meses encontrado en un patio. Busca familia que le dé mucho cariño.",
+            caracter = "Juguetón y lleno de energía",
+            estadoSalud = "Primera vacuna puesta",
+            fotos = listOf("https://images.unsplash.com/photo-1583795128727-6ec3642408f8?w=800&q=80&auto=format&fit=crop"),
+            idProtectora = "protectora-03",
+            disponible = true,
+            destacado = true
+        ),
+        Animal(
+            id = "animal-05",
+            nombre = "Thor",
+            especie = Especie.PERRO,
+            raza = "Border collie",
+            edadMeses = 48,
+            tamano = Tamano.MEDIANO,
+            sexo = Sexo.MACHO,
+            descripcion = "Perro inteligente que necesita mucha actividad y tareas que le estimulen.",
+            caracter = "Enérgico, leal y muy listo",
+            estadoSalud = "Vacunado, esterilizado y con microchip",
+            fotos = listOf("https://images.unsplash.com/photo-1517849845537-4d257902454a?w=800&q=80&auto=format&fit=crop"),
+            idProtectora = "protectora-01",
+            disponible = true,
+            destacado = false
         ),
         Animal(
             id = "animal-09",

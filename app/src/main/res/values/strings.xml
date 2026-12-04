@@ -161,6 +161,7 @@
 
     <!-- Ficha / Detalle del animal -->
     <string name="detalle_animal_titulo">Ficha del animal</string>
+    <string name="detalle_animal_foto">Foto de %1$s</string>
     <string name="detalle_animal_cargando">Cargando ficha del animal</string>
     <string name="detalle_animal_error">No se ha podido cargar la ficha del animal. Inténtalo de nuevo</string>
     <string name="detalle_animal_no_encontrado">No se ha encontrado el animal</string>

@@ -36,6 +36,12 @@ class RepositorioAnimalesFirestore @Inject constructor(
         consulta.toObjects(Protectora::class.java)
     }
 
+    override suspend fun obtenerProtectora(idProtectora: String): Result<Protectora> = leer {
+        val documento = coleccionProtectoras.document(idProtectora).get().await()
+        documento.toObject(Protectora::class.java)
+            ?: throw NoSuchElementException("No existe la protectora $idProtectora")
+    }
+
     // Caché en Room
     override suspend fun obtenerAnimalesDeProtectora(idProtectora: String): Result<List<Animal>> =
         leerConCache(

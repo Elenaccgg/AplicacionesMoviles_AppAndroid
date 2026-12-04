@@ -1,11 +1,12 @@
 package com.ucam.petworldapplication.ui.componentes
 
-import com.ucam.petworldapplication.datos.modelo.Tamano
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.Especie
+import com.ucam.petworldapplication.datos.modelo.Sexo
+import com.ucam.petworldapplication.datos.modelo.Tamano
 
 /**
  * Edad aproximada en texto: en meses por debajo de 2 años y en años desde ahí.
@@ -29,10 +30,18 @@ fun Especie.etiqueta(): Int = when (this) {
     Especie.CONEJO -> R.string.especie_conejo
     Especie.OTRO -> R.string.especie_otro
 }
+
 /** Texto (en strings.xml) con el nombre del tamaño, para usar con stringResource(). */
 @StringRes
 fun Tamano.etiqueta(): Int = when (this) {
     Tamano.PEQUENO -> R.string.tamano_pequeno
     Tamano.MEDIANO -> R.string.tamano_mediano
     Tamano.GRANDE -> R.string.tamano_grande
+}
+
+/** Texto (en strings.xml) con el nombre del sexo del animal, para usar con stringResource(). */
+@StringRes
+fun Sexo.etiqueta(): Int = when (this) {
+    Sexo.MACHO -> R.string.sexo_macho
+    Sexo.HEMBRA -> R.string.sexo_hembra
 }

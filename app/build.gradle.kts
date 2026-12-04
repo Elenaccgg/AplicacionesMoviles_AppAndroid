@@ -92,4 +92,9 @@ dependencies {
     // Carga de imágenes desde internet
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+
+    // Base de datos local del móvil (Room): caché del catálogo, borradores y favoritos
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 }

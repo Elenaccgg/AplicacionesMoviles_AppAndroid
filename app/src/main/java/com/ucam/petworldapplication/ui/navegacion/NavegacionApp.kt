@@ -95,10 +95,9 @@ fun NavegacionApp(
                         alVolver = { navController.popBackStack() }
                     )
                 }
-                composable<RutaDetalleAnimal> { entrada ->
-                    val ruta = entrada.toRoute<RutaDetalleAnimal>()
+                composable<RutaDetalleAnimal> {
                     PantallaDetalleAnimal(
-                        idAnimal = ruta.idAnimal,
+                        alVolver = { navController.popBackStack() },
                         alSolicitarAdopcion = { id ->
                             navController.navigate(
                                 RutaSolicitudAdopcion(

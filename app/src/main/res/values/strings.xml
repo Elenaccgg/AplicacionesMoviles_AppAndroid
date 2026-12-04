@@ -155,5 +155,23 @@
     <string name="inicio_cargando">Cargando animales recomendados</string>
     <string name="inicio_error">No se han podido cargar las recomendaciones. Inténtalo de nuevo</string>
     <string name="inicio_sin_destacados">No hay animales recomendados disponibles en este momento</string>
+    <!-- Sexo del animal -->
+    <string name="sexo_macho">Macho</string>
+    <string name="sexo_hembra">Hembra</string>
+
+    <!-- Ficha / Detalle del animal -->
+    <string name="detalle_animal_titulo">Ficha del animal</string>
+    <string name="detalle_animal_cargando">Cargando ficha del animal</string>
+    <string name="detalle_animal_error">No se ha podido cargar la ficha del animal. Inténtalo de nuevo</string>
+    <string name="detalle_animal_no_encontrado">No se ha encontrado el animal</string>
+    <string name="detalle_animal_no_disponible">No está disponible para adopción</string>
+    <string name="detalle_animal_seccion_descripcion">Sobre mí</string>
+    <string name="detalle_animal_seccion_caracter">Carácter</string>
+    <string name="detalle_animal_seccion_salud">Estado de salud</string>
+    <string name="detalle_animal_seccion_protectora">Protectora responsable</string>
+    <string name="detalle_animal_boton_solicitar">Solicitar adopción</string>
+    <string name="detalle_animal_boton_visita">Reservar visita</string>
+    <string name="detalle_animal_boton_mapa">Ver en el mapa</string>
+    <string name="detalle_animal_foto_indicador">Foto %1$d de %2$d</string>
 
 </resources>

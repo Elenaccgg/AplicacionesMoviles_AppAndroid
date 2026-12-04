@@ -2,7 +2,7 @@ package com.ucam.petworldapplication.ui.inicio
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ucam.petworldapplication.datos.repositorio.RecomendadorAnimales
+import com.ucam.petworldapplication.datos.recomendaciones.RecomendadorAnimales
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -176,4 +176,20 @@
     <string name="solicitud_error_sin_conexion">No hay conexión. Comprueba tu conexión e inténtalo de nuevo</string>
     <string name="solicitud_error_envio">No se ha podido enviar la solicitud. Inténtalo de nuevo</string>
 
+    <!-- Tienda -->
+    <string name="tienda_titulo">Tienda</string>
+    <string name="tienda_cargando">Cargando productos…</string>
+    <string name="tienda_error">No se han podido cargar los productos. Comprueba tu conexión.</string>
+    <string name="tienda_vacio">Todavía no hay productos en la tienda.</string>
+    <string name="tienda_foto">Foto de %1$s</string>
+    <string name="tienda_disponible">Disponible</string>
+    <string name="tienda_agotado">Agotado</string>
+
+    <!-- Categorías de producto -->
+    <string name="categoria_alimentacion">Alimentación</string>
+    <string name="categoria_juguetes">Juguetes</string>
+    <string name="categoria_higiene">Higiene</string>
+    <string name="categoria_accesorios">Accesorios</string>
+    <string name="categoria_salud">Salud</string>
+
 </resources>

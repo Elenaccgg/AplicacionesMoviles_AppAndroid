@@ -10,7 +10,7 @@ Práctica final de la asignatura **Aplicaciones para dispositivos móviles** · 
 
 | Integrante | GitHub | Responsabilidades principales |
 |---|---|---|
-| Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Cuenta (registro, inicio de sesión, perfil y ajustes) · Firebase y datos · Room |
+| Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Cuenta (registro, inicio de sesión, perfil y ajustes) · Firebase y datos · Room · Tienda |
 | Manuel Tijeras Piñero | [@mtijeras](https://github.com/mtijeras) | Catálogo de adopción · Tienda · Revisión de seguridad |
 | Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Mapa · Visitas · Notificaciones · CI |
 | María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Diseño · Solicitudes de adopción · Tablet |

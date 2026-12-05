@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.ucam.petworldapplication.datos.local.basedatos.BaseDatosPetWorld
 import com.ucam.petworldapplication.datos.local.dao.DaoCacheAnimal
+import com.ucam.petworldapplication.datos.local.dao.DaoCacheProducto
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,4 +33,8 @@ object ModuloBaseDatos {
     @Provides
     fun proporcionarDaoCacheAnimal(baseDatos: BaseDatosPetWorld): DaoCacheAnimal =
         baseDatos.daoCacheAnimal()
+
+    @Provides
+    fun proporcionarDaoCacheProducto(baseDatos: BaseDatosPetWorld): DaoCacheProducto =
+        baseDatos.daoCacheProducto()
 }

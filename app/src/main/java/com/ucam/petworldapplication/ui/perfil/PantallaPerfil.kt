@@ -30,6 +30,7 @@ import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 @Composable
 fun PantallaPerfil(
     alAbrirAjustes: () -> Unit,
+    alAbrirMisSolicitudes: () -> Unit,
     viewModel: PerfilViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -37,7 +38,8 @@ fun PantallaPerfil(
     ContenidoPerfil(
         estado = estado,
         alReintentar = viewModel::cargarPerfil,
-        alAbrirAjustes = alAbrirAjustes
+        alAbrirAjustes = alAbrirAjustes,
+        alAbrirMisSolicitudes = alAbrirMisSolicitudes
     )
 }
 
@@ -48,6 +50,7 @@ private fun ContenidoPerfil(
     estado: EstadoPerfil,
     alReintentar: () -> Unit,
     alAbrirAjustes: () -> Unit,
+    alAbrirMisSolicitudes: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -105,8 +108,14 @@ private fun ContenidoPerfil(
                 Text(stringResource(R.string.perfil_boton_ajustes))
             }
 
-            // Aquí irán «Mis solicitudes» (F5-09), «Mis visitas» (F5-12)
-            // y «Mis favoritos» (F6-06)
+            OutlinedButton(
+                onClick = alAbrirMisSolicitudes,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.perfil_boton_mis_solicitudes))
+            }
+
+            // Aquí irán «Mis visitas» (F5-12) y «Mis favoritos» (F6-06)
         }
     }
 }
@@ -122,7 +131,8 @@ private fun VistaPreviaPerfil() {
                 correo = "alfonso@ejemplo.com"
             ),
             alReintentar = {},
-            alAbrirAjustes = {}
+            alAbrirAjustes = {},
+            alAbrirMisSolicitudes = {}
         )
     }
 }

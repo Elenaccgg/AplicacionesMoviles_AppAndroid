@@ -41,3 +41,5 @@ data class RutaDetalleProducto(val idProducto: String)
 data object RutaPerfil
 @Serializable
 data object RutaAjustes
+@Serializable
+data object RutaMisSolicitudes

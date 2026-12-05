@@ -192,4 +192,19 @@
     <string name="categoria_accesorios">Accesorios</string>
     <string name="categoria_salud">Salud</string>
 
+    <!-- Mis solicitudes -->
+    <string name="perfil_boton_mis_solicitudes">Mis solicitudes</string>
+    <string name="mis_solicitudes_titulo">Mis solicitudes</string>
+    <string name="mis_solicitudes_cargando">Cargando tus solicitudes</string>
+    <string name="mis_solicitudes_error">No se han podido cargar tus solicitudes</string>
+    <string name="mis_solicitudes_vacio">Todavía no has enviado ninguna solicitud de adopción</string>
+    <string name="mis_solicitudes_explorar">Explorar animales</string>
+    <string name="mis_solicitudes_fecha">Enviada el %1$s</string>
+    <string name="mis_solicitudes_animal_desconocido">Animal no disponible</string>
+    <string name="estado_solicitud_pendiente">Pendiente</string>
+    <string name="estado_solicitud_aceptada">Aceptada</string>
+    <string name="estado_solicitud_rechazada">Rechazada</string>
+    <string name="estado_solicitud_cancelada">Cancelada</string>
+
+
 </resources>

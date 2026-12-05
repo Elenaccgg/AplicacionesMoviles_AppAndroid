@@ -1,6 +1,7 @@
 package com.ucam.petworldapplication.datos.repositorio
 
 import com.ucam.petworldapplication.datos.modelo.RespuestasSolicitud
+import com.ucam.petworldapplication.datos.modelo.Solicitud
 
 /**
  * Acceso a las solicitudes de adopción del usuario con sesión iniciada.
@@ -17,4 +18,10 @@ interface RepositorioSolicitudes {
         idProtectora: String,
         respuestas: RespuestasSolicitud
     ): ResultadoEnvioSolicitud
+
+    /**
+     * Devuelve las solicitudes del usuario, de la más reciente a la más antigua.
+     * Falla si no hay sesión o no se pueden leer los datos.
+     */
+    suspend fun obtenerMisSolicitudes(): Result<List<Solicitud>>
 }

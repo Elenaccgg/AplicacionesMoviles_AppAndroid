@@ -74,6 +74,48 @@ class RepositorioSolicitudesFirestore @Inject constructor(
         }
     }
 
+    override suspend fun obtenerMisSolicitudes(): Result<List<Solicitud>> {
+        val idUsuario = auth.currentUser?.uid
+            ?: return Result.failure(IllegalStateException("No hay sesión iniciada"))
+
+        return try {
+            val consulta = coleccion
+                .whereEqualTo(CAMPO_ID_USUARIO, idUsuario)
+                .get()
+                .await()
+
+            // Sin conexión y sin nada guardado, Firestore devuelve una lista vacía desde su caché.
+            // Así no parecería que el usuario no tiene solicitudes: se trata como error
+            if (consulta.isEmpty && consulta.metadata.isFromCache) {
+                throw FirebaseFirestoreException(
+                    "Sin conexión y sin datos guardados",
+                    FirebaseFirestoreException.Code.UNAVAILABLE
+                )
+            }
+
+            // Se ordena aquí y no con orderBy en la consulta: filtrar por un campo y ordenar
+            // por otro obliga a crear un índice compuesto en Firestore, y son pocas solicitudes
+            // Cada documento se lee por separado: si uno está mal escrito en la consola
+            // (por ejemplo, un estado que no existe), se salta y se muestran los demás
+            val solicitudes = consulta.documents
+                .mapNotNull { documento ->
+                    try {
+                        documento.toObject(Solicitud::class.java)
+                    } catch (e: RuntimeException) {
+                        Log.w(ETIQUETA_LOG, "Solicitud ${documento.id} con datos no válidos", e)
+                        null
+                    }
+                }
+                .sortedByDescending { it.fechaCreacion }
+            Result.success(solicitudes)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(ETIQUETA_LOG, "No se pudieron leer las solicitudes", e)
+            Result.failure(e)
+        }
+    }
+
     private companion object {
         const val ETIQUETA_LOG = "RepositorioSolicitudes"
         const val COLECCION_SOLICITUDES = "solicitudes"

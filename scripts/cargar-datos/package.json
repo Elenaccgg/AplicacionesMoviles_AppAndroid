@@ -1,11 +1,13 @@
 {
   "name": "cargar-datos",
   "version": "1.0.0",
-  "description": "Carga en Firestore los datos de ejemplo de docs/datos (F3-03)",
+  "description": "Carga y borra en Firestore los datos de ejemplo de docs/datos",
   "private": true,
   "main": "cargar-datos.js",
   "scripts": {
-    "cargar": "node cargar-datos.js"
+    "cargar": "node cargar-datos.js",
+    "limpiar": "node limpiar-datos.js",
+    "limpiar:confirmado": "node limpiar-datos.js --si"
   },
   "license": "ISC",
   "type": "commonjs",

@@ -1,15 +1,153 @@
 package com.ucam.petworldapplication.ui.tienda
 
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import com.ucam.petworldapplication.ui.componentes.PantallaProvisional
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.datos.modelo.CategoriaProducto
+import com.ucam.petworldapplication.datos.modelo.Producto
+import com.ucam.petworldapplication.ui.componentes.BarraSuperior
+import com.ucam.petworldapplication.ui.componentes.MensajeCargando
+import com.ucam.petworldapplication.ui.componentes.MensajeError
+import com.ucam.petworldapplication.ui.componentes.MensajeVacio
+import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
+import com.ucam.petworldapplication.ui.tienda.componentes.TarjetaProducto
 
+/**
+ * Pestaña Tienda: cuadrícula con todos los productos, también los agotados.
+ * No conoce la navegación: avisa con alPulsarProducto y NavegacionApp abre el detalle.
+ */
 @Composable
 fun PantallaTienda(
-    alPulsarProducto: (idProducto: String) -> Unit
+    alPulsarProducto: (idProducto: String) -> Unit,
+    viewModel: TiendaViewModel = hiltViewModel()
 ) {
-    PantallaProvisional(titulo = "Tienda") {
-        Button(onClick = { alPulsarProducto("producto-demo") }) { Text("Ver un producto") }
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+
+    ContenidoTienda(
+        estado = estado,
+        alPulsarProducto = alPulsarProducto,
+        alPulsarReintentar = viewModel::cargarProductos
+    )
+}
+
+/** Separado de PantallaTienda para poder hacer previews sin ViewModel. */
+@Composable
+private fun ContenidoTienda(
+    estado: EstadoTienda,
+    alPulsarProducto: (String) -> Unit,
+    alPulsarReintentar: () -> Unit
+) {
+    // Es una pestaña, así que la barra superior no lleva flecha de volver
+    Scaffold(
+        topBar = { BarraSuperior(titulo = stringResource(R.string.tienda_titulo)) }
+    ) { margenes ->
+        Column(modifier = Modifier.padding(margenes)) {
+            // Kotlin obliga a tratar los tres estados: no hay "else"
+            when (estado) {
+                EstadoTienda.Cargando ->
+                    MensajeCargando(stringResource(R.string.tienda_cargando))
+                EstadoTienda.Error ->
+                    MensajeError(
+                        mensaje = stringResource(R.string.tienda_error),
+                        alPulsarReintentar = alPulsarReintentar
+                    )
+                is EstadoTienda.Exito ->
+                    if (estado.productos.isEmpty()) {
+                        MensajeVacio(stringResource(R.string.tienda_vacio))
+                    } else {
+                        CuadriculaProductos(estado.productos, alPulsarProducto)
+                    }
+            }
+        }
     }
+}
+
+@Composable
+private fun CuadriculaProductos(
+    productos: List<Producto>,
+    alPulsarProducto: (String) -> Unit
+) {
+    // Adaptive: tantas columnas como quepan con al menos 160 dp cada una
+    // (2 en móvil, más en horizontal o en tablet), igual que el catálogo de animales
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 160.dp),
+        contentPadding = PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        // key = id: Compose identifica cada tarjeta y no se confunde si la lista cambia
+        items(productos, key = { it.id }) { producto ->
+            TarjetaProducto(
+                producto = producto,
+                alPulsar = { alPulsarProducto(producto.id) }
+            )
+        }
+    }
+}
+
+// ---------- Previews ----------
+
+private val productosDePrueba = listOf(
+    Producto(id = "1", nombre = "Pienso para perro adulto", precio = 12.5,
+        categoria = CategoriaProducto.ALIMENTACION, stock = 8),
+    Producto(id = "2", nombre = "Pelota mordedor", precio = 4.99,
+        categoria = CategoriaProducto.JUGUETES, stock = 0),
+    Producto(id = "3", nombre = "Champú suave", precio = 7.25,
+        categoria = CategoriaProducto.HIGIENE, stock = 3),
+    Producto(id = "4", nombre = "Correa extensible", precio = 15.0,
+        categoria = CategoriaProducto.ACCESORIOS, stock = 5)
+)
+
+@Composable
+private fun VistaPrevia(estado: EstadoTienda) {
+    PetWorldApplicationTheme {
+        ContenidoTienda(
+            estado = estado,
+            alPulsarProducto = {},
+            alPulsarReintentar = {}
+        )
+    }
+}
+
+@Preview(name = "Claro", showBackground = true)
+@Preview(name = "Oscuro", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Ancha", showBackground = true, widthDp = 840, heightDp = 600)
+@Composable
+private fun VistaPreviaTienda() {
+    VistaPrevia(EstadoTienda.Exito(productosDePrueba))
+}
+
+@Preview(name = "Cargando", showBackground = true)
+@Composable
+private fun VistaPreviaTiendaCargando() {
+    VistaPrevia(EstadoTienda.Cargando)
+}
+
+@Preview(name = "Error", showBackground = true)
+@Composable
+private fun VistaPreviaTiendaError() {
+    VistaPrevia(EstadoTienda.Error)
+}
+
+@Preview(name = "Vacía", showBackground = true)
+@Composable
+private fun VistaPreviaTiendaVacia() {
+    VistaPrevia(EstadoTienda.Exito(emptyList()))
 }

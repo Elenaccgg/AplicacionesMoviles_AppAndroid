@@ -243,27 +243,41 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 
 ### Datos de ejemplo en Firestore
 
-Las colecciones `protectoras`, `animales` y `productos` se rellenan con los datos de ejemplo de [`docs/datos/`](docs/datos/) (4 protectoras, 20 animales y 15 productos). El script [`scripts/cargar-datos`](scripts/cargar-datos/) los sube usando como id de cada documento el `id` del JSON (`protectora-01`, `animal-01`, `producto-01`...), que también se guarda como campo para que `toObject` lo rellene.
+Las colecciones `protectoras`, `animales` y `productos` se rellenan con los datos de ejemplo de [`docs/datos/`](docs/datos/) (4 protectoras, 20 animales y 15 productos). Los scripts de [`scripts/cargar-datos`](scripts/cargar-datos/) permiten cargarlos y borrarlos. Al cargarlos, cada documento usa como id el `id` del JSON (`protectora-01`, `animal-01`, `producto-01`...), que también se guarda como campo para que `toObject` lo rellene.
 
-**Cómo cargarlos (o volver a cargarlos):**
+**Antes de usar los scripts (solo la primera vez):**
 
 1. Instala [Node.js](https://nodejs.org) (versión LTS).
 2. Descarga la clave de la cuenta de servicio en la consola de Firebase: **Configuración > General > Cuentas de servicio > Generar nueva clave privada**.
 3. Renómbrala a `clave-servicio.json` y cópiala en `scripts/cargar-datos/`. El `.gitignore` la excluye: **nunca la subas**, porque da acceso total al proyecto.
-4. Desde la raíz del repositorio:
+4. Desde la raíz del repositorio, instala las dependencias:
    ```bash
    cd scripts/cargar-datos
    npm install
-   npm run cargar
    ```
-5. Deberías ver `✔ protectoras: 4 documentos`, `✔ animales: 20 documentos` y `✔ productos: 15 documentos`.
+
+**Cómo cargarlos (o volver a cargarlos):**
+
+```bash
+npm run cargar
+```
+
+Deberías ver `✔ protectoras: 4 documentos`, `✔ animales: 20 documentos` y `✔ productos: 15 documentos`.
+
+**Cómo borrarlos (por ejemplo, para probar los estados de lista vacía):**
+
+```bash
+npm run limpiar              # modo de prueba: dice qué borraría, no borra nada
+npm run limpiar:confirmado   # borra de verdad
+```
+
+Solo se borran los documentos de `protectoras`, `animales` y `productos` cuyos ids aparecen en `docs/datos/`; no se tocan otros documentos ni otras colecciones (`usuarios`, `solicitudes`...). Firestore es compartido por todo el equipo: **avisa antes de limpiar** y vuelve a cargar los datos con `npm run cargar` al terminar.
 
 **A tener en cuenta:**
-- La carga se puede repetir: cada documento se sobrescribe con los datos del JSON, sin duplicarse.
-- Si se elimina un elemento de un JSON, su documento **no** se borra de Firestore: hay que borrarlo a mano desde la consola.
-- La clave de administrador se salta las reglas de seguridad; por eso el script puede escribir aunque las reglas solo permitan leer el catálogo.
-- El aviso ``The `credentials` option is deprecated`` que aparece al ejecutarlo viene de una librería interna de Firebase y no afecta a la carga.
-
+- Los dos scripts se pueden repetir sin problema: la carga sobrescribe cada documento sin duplicarlo, y borrar un documento que ya no existe no da error.
+- Si se elimina un elemento de un JSON, su documento **no** se borra de Firestore, ni con `npm run cargar` ni con `npm run limpiar:confirmado` (los dos leen los ids de los JSON): hay que borrarlo a mano desde la consola.
+- La clave de administrador se salta las reglas de seguridad; por eso los scripts pueden escribir y borrar aunque las reglas solo permitan leer el catálogo.
+- El aviso ``The `credentials` option is deprecated`` que aparece al ejecutarlos viene de una librería interna de Firebase y no afecta al resultado.
 ## ⚙️ Decisiones técnicas
 
 - **Notificaciones con WorkManager** en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes.

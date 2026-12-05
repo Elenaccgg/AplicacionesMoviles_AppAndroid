@@ -201,6 +201,19 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 | `fechaCreacion` | Timestamp | La pone el servidor al crearla |
 
 En los dos modelos, el id del documento se lee con `@DocumentId` y no se guarda como campo.
+**Colección `productos`:** uno por producto de la tienda. Se cargan con el script de datos de ejemplo (F3-03).
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `id` | String | Identificador del producto (`producto-01`...). Coincide con el id del documento y se guarda también como campo para que `toObject` lo rellene |
+| `nombre` | String | Nombre del producto |
+| `descripcion` | String | Descripción y características |
+| `precio` | Number | Precio en euros (informativo: la app no tiene pagos) |
+| `categoria` | String | `ALIMENTACION`, `JUGUETES`, `HIGIENE`, `ACCESORIOS` o `SALUD` |
+| `tipoAnimal` | String o `null` | Animal al que va dirigido (`PERRO`, `GATO`...). `null` si vale para cualquier mascota |
+| `imagen` | String | URL de la foto del producto |
+| `stock` | Number | Unidades disponibles. `0` significa agotado; la app lo guarda tal cual y lo interpreta la pantalla o el aviso de stock |
+
 **Entidades de Room:** `EntidadProductoFavorito`, `EntidadAvisoStock`, `EntidadBorradorSolicitud`, `EntidadCacheAnimal`, `EntidadCacheProducto`. Todas las entidades del usuario llevan `idUsuario`, para que dos cuentas en el mismo móvil no compartan datos.
 
 ### Base de datos local (Room)

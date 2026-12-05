@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.datos.modelo.CategoriaProducto
 import com.ucam.petworldapplication.datos.modelo.Especie
 import com.ucam.petworldapplication.datos.modelo.Sexo
 import com.ucam.petworldapplication.datos.modelo.Tamano
@@ -44,4 +45,14 @@ fun Tamano.etiqueta(): Int = when (this) {
 fun Sexo.etiqueta(): Int = when (this) {
     Sexo.MACHO -> R.string.sexo_macho
     Sexo.HEMBRA -> R.string.sexo_hembra
+}
+
+/** Texto (en strings.xml) con el nombre de la categoría del producto, para usar con stringResource(). */
+@StringRes
+fun CategoriaProducto.etiqueta(): Int = when (this) {
+    CategoriaProducto.ALIMENTACION -> R.string.categoria_alimentacion
+    CategoriaProducto.JUGUETES -> R.string.categoria_juguetes
+    CategoriaProducto.HIGIENE -> R.string.categoria_higiene
+    CategoriaProducto.ACCESORIOS -> R.string.categoria_accesorios
+    CategoriaProducto.SALUD -> R.string.categoria_salud
 }

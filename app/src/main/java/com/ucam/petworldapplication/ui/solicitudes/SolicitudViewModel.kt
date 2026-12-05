@@ -5,8 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.datos.modelo.RespuestasSolicitud
 import com.ucam.petworldapplication.datos.modelo.TipoVivienda
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
+import com.ucam.petworldapplication.datos.repositorio.RepositorioSolicitudes
+import com.ucam.petworldapplication.datos.repositorio.ResultadoEnvioSolicitud
 import com.ucam.petworldapplication.ui.navegacion.RutaSolicitudAdopcion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +22,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SolicitudViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val repositorioAnimales: RepositorioAnimales
+    private val repositorioAnimales: RepositorioAnimales,
+    private val repositorioSolicitudes: RepositorioSolicitudes
 ) : ViewModel() {
 
     // Lee el idAnimal de la ruta, sin que la pantalla se lo pase
@@ -75,6 +79,9 @@ class SolicitudViewModel @Inject constructor(
     fun enviar() {
         val actual = _estado.value
 
+        // Si ya se está enviando, se ignora el toque: así no se crean dos solicitudes
+        if (actual.enviando) return
+
         val errorTipoVivienda = errorSiSinElegir(actual.tipoVivienda)
         val errorJardinOTerraza = errorSiSinElegir(actual.tieneJardinOTerraza)
         val errorAlquiler = errorSiSinElegir(actual.esAlquiler)
@@ -98,14 +105,51 @@ class SolicitudViewModel @Inject constructor(
                     errorExperienciaPrevia = errorExperienciaPrevia,
                     errorOtrosAnimales = errorOtrosAnimales,
                     errorHorario = errorHorario,
-                    errorMotivo = errorMotivo
+                    errorMotivo = errorMotivo,
+                    errorEnvio = null
                 )
             }
             return
         }
 
-        // Provisional hasta la F5-05: solo se marca como enviada para mostrar la confirmación
-        _estado.update { it.copy(solicitudEnviada = true) }
+        // Hace falta el animal cargado para saber a qué protectora va la solicitud
+        val animal = (actual.animal as? CargaAnimal.Listo)?.animal
+        if (animal == null) {
+            _estado.update { it.copy(errorEnvio = R.string.solicitud_error_sin_animal) }
+            return
+        }
+
+        // Aquí ya está todo validado, así que los !! no pueden fallar
+        val respuestas = RespuestasSolicitud(
+            tipoVivienda = actual.tipoVivienda!!,
+            tieneJardinOTerraza = actual.tieneJardinOTerraza!!,
+            esAlquiler = actual.esAlquiler!!,
+            experienciaPrevia = actual.experienciaPrevia.trim(),
+            otrosAnimales = actual.otrosAnimales.trim(),
+            horario = actual.horario.trim(),
+            motivo = actual.motivo.trim()
+        )
+
+        _estado.update { it.copy(enviando = true, errorEnvio = null) }
+        viewModelScope.launch {
+            val resultado = repositorioSolicitudes.crearSolicitud(
+                idAnimal = animal.id,
+                idProtectora = animal.idProtectora,
+                respuestas = respuestas
+            )
+            _estado.update {
+                when (resultado) {
+                    is ResultadoEnvioSolicitud.Enviada ->
+                        it.copy(enviando = false, solicitudEnviada = true)
+                    ResultadoEnvioSolicitud.YaPendiente ->
+                        it.copy(enviando = false, errorEnvio = R.string.solicitud_error_ya_pendiente)
+                    ResultadoEnvioSolicitud.SinConexion ->
+                        it.copy(enviando = false, errorEnvio = R.string.solicitud_error_sin_conexion)
+                    ResultadoEnvioSolicitud.Error ->
+                        it.copy(enviando = false, errorEnvio = R.string.solicitud_error_envio)
+                }
+            }
+        }
     }
 
     private fun errorSiSinElegir(respuesta: Any?): Int? =

@@ -34,7 +34,9 @@ data class EstadoFormularioSolicitud(
     @StringRes val errorHorario: Int? = null,
     @StringRes val errorMotivo: Int? = null,
 
-    // Hasta la F5-05 solo se muestra una confirmación; después, aquí irá el envío a Firestore
+    // Envío a Firestore (F5-05)
+    val enviando: Boolean = false,
+    @StringRes val errorEnvio: Int? = null,
     val solicitudEnviada: Boolean = false
 )
 

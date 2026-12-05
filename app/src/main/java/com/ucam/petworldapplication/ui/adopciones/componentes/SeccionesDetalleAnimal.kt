@@ -13,7 +13,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +27,7 @@ import com.ucam.petworldapplication.ui.componentes.BotonPrincipal
 import com.ucam.petworldapplication.ui.componentes.etiqueta
 import com.ucam.petworldapplication.ui.componentes.textoEdad
 
-/** Información principal: Nombre, raza, estado de disponibilidad y chips con datos clave (especie, edad, tamaño, sexo). */
+/** Información principal: Nombre, raza, estado de disponibilidad y etiquetas con datos clave (especie, edad, tamaño, sexo). */
 @Composable
 fun InfoPrincipalAnimal(animal: Animal, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -73,23 +72,27 @@ fun InfoPrincipalAnimal(animal: Animal, modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
         ) {
-            SuggestionChip(
-                onClick = {},
-                label = { Text(stringResource(animal.especie.etiqueta())) }
-            )
-            SuggestionChip(
-                onClick = {},
-                label = { Text(textoEdad(animal.edadMeses)) }
-            )
-            SuggestionChip(
-                onClick = {},
-                label = { Text(stringResource(animal.tamano.etiqueta())) }
-            )
-            SuggestionChip(
-                onClick = {},
-                label = { Text(stringResource(animal.sexo.etiqueta())) }
-            )
+            EtiquetaInformativa(texto = stringResource(animal.especie.etiqueta()))
+            EtiquetaInformativa(texto = textoEdad(animal.edadMeses))
+            EtiquetaInformativa(texto = stringResource(animal.tamano.etiqueta()))
+            EtiquetaInformativa(texto = stringResource(animal.sexo.etiqueta()))
         }
+    }
+}
+
+/** Etiquetas estáticas informativas (sin onClick) para que TalkBack las lea como texto y no como botones. */
+@Composable
+private fun EtiquetaInformativa(texto: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Text(
+            text = texto,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
     }
 }
 

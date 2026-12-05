@@ -60,7 +60,7 @@ fun CarruselFotos(
             ) { pagina ->
                 AsyncImage(
                     model = fotos[pagina],
-                    contentDescription = stringResource(R.string.solicitud_foto_animal, nombre),
+                    contentDescription = stringResource(R.string.detalle_animal_foto, nombre),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxWidth()

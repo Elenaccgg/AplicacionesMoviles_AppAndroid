@@ -143,12 +143,21 @@
     <string name="solicitud_confirmacion_texto">La protectora revisará tu solicitud y podrás ver su estado en tu perfil.</string>
     <string name="solicitud_confirmacion_aceptar">Aceptar</string>
 
+    <!-- Pantalla de Inicio -->
+    <string name="inicio_titulo">PetWorld</string>
+    <string name="inicio_subtitulo">Encuentra a tu nuevo compañero o descubre productos para tu mascota</string>
+    <string name="inicio_seccion_destacados">Animales recomendados</string>
+    <string name="inicio_cargando">Cargando animales recomendados</string>
+    <string name="inicio_error">No se han podido cargar las recomendaciones. Inténtalo de nuevo</string>
+    <string name="inicio_sin_destacados">No hay animales recomendados disponibles en este momento</string>
+
     <!-- Sexo del animal -->
     <string name="sexo_macho">Macho</string>
     <string name="sexo_hembra">Hembra</string>
 
     <!-- Ficha / Detalle del animal -->
     <string name="detalle_animal_titulo">Ficha del animal</string>
+    <string name="detalle_animal_foto">Foto de %1$s</string>
     <string name="detalle_animal_cargando">Cargando ficha del animal</string>
     <string name="detalle_animal_error">No se ha podido cargar la ficha del animal. Inténtalo de nuevo</string>
     <string name="detalle_animal_no_encontrado">No se ha encontrado el animal</string>

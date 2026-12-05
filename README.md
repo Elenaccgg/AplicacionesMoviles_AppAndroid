@@ -229,6 +229,7 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 - `datos/local/entidades`: una entidad por tabla, con sus funciones para pasarla al modelo de la app y al revés.
 - `datos/local/dao`: las consultas de cada tabla.
 - `di/ModuloBaseDatos`: crea la base de datos con Hilt y entrega sus DAO.
+- `datos/remoto/LecturaConCache`: decide si los datos se leen de Firestore o de la copia de Room. La comparten los repositorios con caché (`RepositorioAnimalesFirestore` y `RepositorioProductosFirestore`).
 
 **Caché del catálogo (F3-09).** `RepositorioAnimalesFirestore` pide los animales a Firestore. Si responde, guarda una copia en Room y devuelve lo descargado; si falla (por ejemplo, sin conexión), devuelve la copia de Room, y si tampoco hay copia, el error de siempre. Las pantallas y los ViewModels no notan la diferencia. Al guardar, se reemplazan los animales de esa protectora (así desaparecen los adoptados) y los destacados.
 **Caché de la tienda (F6-02).** `RepositorioProductosFirestore` funciona igual: pide los productos a Firestore, guarda una copia en Room y, si Firestore falla, devuelve esa copia. Al descargar la lista completa se reemplazan todos los productos guardados (así desaparecen los que se quiten de la tienda). Los agotados (`stock = 0`) también se guardan: decidir qué hacer con ellos es cosa de la pantalla o del aviso de stock.

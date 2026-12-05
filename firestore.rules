@@ -28,5 +28,15 @@ service cloud.firestore {
     match /productos/{idProducto} {
       allow read: if request.auth != null;
     }
+
+    // Solicitudes de adopción (F5-05): cada usuario solo lee las suyas
+    // y solo puede crearlas a su nombre y como pendientes
+    match /solicitudes/{idSolicitud} {
+      allow read: if request.auth != null
+                  && resource.data.idUsuario == request.auth.uid;
+      allow create: if request.auth != null
+                    && request.resource.data.idUsuario == request.auth.uid
+                    && request.resource.data.estado == 'PENDIENTE';
+    }
   }
 }

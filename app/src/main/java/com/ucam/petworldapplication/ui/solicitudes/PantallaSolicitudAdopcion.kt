@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,7 +59,7 @@ fun PantallaSolicitudAdopcion(
         alPulsarEnviar = viewModel::enviar
     )
 
-    // Confirmación provisional hasta la F5-05: al aceptarla se vuelve a la ficha
+    // La solicitud ya está en Firestore: al aceptar se vuelve a la ficha
     if (estado.solicitudEnviada) {
         AlertDialog(
             onDismissRequest = alTerminar,
@@ -167,9 +168,19 @@ private fun ContenidoSolicitud(
                     ultimo = true
                 )
 
+                // Error del envío (sin conexión, ya pendiente...), justo encima del botón
+                if (estado.errorEnvio != null) {
+                    Text(
+                        text = stringResource(estado.errorEnvio),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
                 BotonPrincipal(
                     texto = stringResource(R.string.solicitud_boton_enviar),
-                    alPulsar = alPulsarEnviar
+                    alPulsar = alPulsarEnviar,
+                    cargando = estado.enviando
                 )
             }
         }
@@ -241,4 +252,22 @@ private fun VistaPreviaSolicitudErrores() {
 @Composable
 private fun VistaPreviaSolicitudErrorAnimal() {
     VistaPrevia(EstadoFormularioSolicitud(animal = CargaAnimal.Error))
+}
+
+@Preview(name = "Enviando y error de envío", showBackground = true, heightDp = 1100)
+@Composable
+private fun VistaPreviaSolicitudErrorEnvio() {
+    VistaPrevia(
+        EstadoFormularioSolicitud(
+            animal = CargaAnimal.Listo(animalEjemplo),
+            tipoVivienda = TipoVivienda.CASA,
+            tieneJardinOTerraza = true,
+            esAlquiler = false,
+            experienciaPrevia = "He tenido perro durante diez años",
+            otrosAnimales = "Ninguno",
+            horario = "Teletrabajo por las mañanas",
+            motivo = "Queremos darle un hogar",
+            errorEnvio = R.string.solicitud_error_sin_conexion
+        )
+    )
 }

@@ -4,6 +4,7 @@ import androidx.room.TypeConverter
 import com.ucam.petworldapplication.datos.modelo.Especie
 import com.ucam.petworldapplication.datos.modelo.Sexo
 import com.ucam.petworldapplication.datos.modelo.Tamano
+import com.ucam.petworldapplication.datos.modelo.CategoriaProducto
 
 // Separa las URL de las fotos dentro de un mismo texto.
 // En una URL el carácter | siempre va codificado (%7C), así que no se confunde
@@ -24,7 +25,7 @@ class Conversores {
         if (texto.isEmpty()) emptyList() else texto.split(SEPARADOR_FOTOS)
 
     // Enums <-> texto con su nombre ("PERRO"). Si el texto no es un valor conocido,
-    // se usa el mismo valor por defecto que en Animal en vez de cerrar la app
+    // se usa el mismo valor por defecto que en el modelo (Animal o Producto) en vez de cerrar la app
     @TypeConverter
     fun especieATexto(especie: Especie): String = especie.name
 
@@ -45,4 +46,11 @@ class Conversores {
     @TypeConverter
     fun textoASexo(texto: String): Sexo =
         Sexo.entries.firstOrNull { it.name == texto } ?: Sexo.MACHO
+
+    @TypeConverter
+    fun categoriaATexto(categoria: CategoriaProducto): String = categoria.name
+
+    @TypeConverter
+    fun textoACategoria(texto: String): CategoriaProducto =
+        CategoriaProducto.entries.firstOrNull { it.name == texto } ?: CategoriaProducto.ACCESORIOS
 }

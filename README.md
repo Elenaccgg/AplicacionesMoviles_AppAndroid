@@ -210,6 +210,7 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 | Tabla | Entidad | Qué guarda | Issue |
 |---|---|---|---|
 | `cache_animales` | `EntidadCacheAnimal` | Copia de los animales descargados de Firestore, para ver el catálogo sin conexión. No lleva `idUsuario` porque el catálogo es igual para todos | F3-09 |
+| `cache_productos` | `EntidadCacheProducto` | Copia de los productos descargados de Firestore, para ver la tienda sin conexión. No lleva `idUsuario` porque la tienda es igual para todos | F6-02 |
 
 - `datos/local/basedatos`: `BaseDatosPetWorld` (tablas y versión) y `Conversores` (guardan la lista de fotos y los enums como texto).
 - `datos/local/entidades`: una entidad por tabla, con sus funciones para pasarla al modelo de la app y al revés.
@@ -217,6 +218,7 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 - `di/ModuloBaseDatos`: crea la base de datos con Hilt y entrega sus DAO.
 
 **Caché del catálogo (F3-09).** `RepositorioAnimalesFirestore` pide los animales a Firestore. Si responde, guarda una copia en Room y devuelve lo descargado; si falla (por ejemplo, sin conexión), devuelve la copia de Room, y si tampoco hay copia, el error de siempre. Las pantallas y los ViewModels no notan la diferencia. Al guardar, se reemplazan los animales de esa protectora (así desaparecen los adoptados) y los destacados.
+**Caché de la tienda (F6-02).** `RepositorioProductosFirestore` funciona igual: pide los productos a Firestore, guarda una copia en Room y, si Firestore falla, devuelve esa copia. Al descargar la lista completa se reemplazan todos los productos guardados (así desaparecen los que se quiten de la tienda). Los agotados (`stock = 0`) también se guardan: decidir qué hacer con ellos es cosa de la pantalla o del aviso de stock.
 
 **Cómo añadir una tabla:**
 1. Crea la entidad en `entidades` y su DAO en `dao`. Si guarda datos de un usuario, añade `idUsuario` y filtra por él en las consultas.
@@ -260,7 +262,7 @@ Las colecciones `protectoras`, `animales` y `productos` se rellenan con los dato
 - **MapLibre Compose + OpenFreeMap** en lugar de Google Maps Compose, para renderizar mapas vectoriales sin depender de una cuenta de facturación en Google Cloud ni claves de API.
 - **Sesión persistente con Firebase Authentication**, que guarda la sesión por sí sola, así que no hace falta guardarla en DataStore. Mientras se comprueba al abrir la app, la **Splash Screen** se mantiene en pantalla para que no se vea el login un instante.
 - **Tema que sigue al dispositivo por defecto.** Mientras el usuario no toque el interruptor de «Modo oscuro» en Ajustes, la app usa el modo del dispositivo. Al usarlo, la elección se guarda en **DataStore** y prevalece sobre el sistema. Es una preferencia del dispositivo, no de cada cuenta, así que no lleva `idUsuario`. La Splash Screen espera también a leer el tema, para que la app no aparezca un instante con el tema equivocado.
-- **Caché del catálogo en Room y no en la de Firestore.** Firestore tiene su propia caché sin conexión, pero el proyecto pide Room. Por eso los animales se piden con `Source.SERVER` (solo al servidor): sin conexión, Firestore da error y el repositorio usa la copia de Room. Las protectoras no se guardan en Room y siguen usando la caché de Firestore. Sin conexión, las fotos solo se ven si Coil las tiene en su caché. Limitación conocida: si sin conexión se abre una protectora que nunca se cargó, pero alguno de sus animales se guardó como destacado, solo se ven esos.
+- **Caché del catálogo en Room y no en la de Firestore.** Firestore tiene su propia caché sin conexión, pero el proyecto pide Room. Por eso los animales y los productos se piden con `Source.SERVER` (solo al servidor): sin conexión, Firestore da error y el repositorio usa la copia de Room. Las protectoras no se guardan en Room y siguen usando la caché de Firestore. Sin conexión, las fotos solo se ven si Coil las tiene en su caché. Limitación conocida: si sin conexión se abre una protectora que nunca se cargó, pero alguno de sus animales se guardó como destacado, solo se ven esos.
 - **`fallbackToDestructiveMigration` en Room mientras estemos en desarrollo.** Al subir la versión de la base de datos, la del móvil se borra y se crea de nuevo, así que no hacen falta migraciones. Solo se pierden los datos locales del móvil de pruebas.
 
 ## 📋 Estado del proyecto

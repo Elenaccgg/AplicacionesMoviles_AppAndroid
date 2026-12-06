@@ -84,6 +84,10 @@
     <string name="perfil_boton_reintentar">Reintentar</string>
     <string name="perfil_error_sin_conexion">No hay conexión. Revísala e inténtalo de nuevo</string>
     <string name="perfil_error_desconocido">No se ha podido cargar tu perfil. Inténtalo de nuevo</string>
+    <string name="perfil_foto">Foto de perfil</string>
+    <string name="perfil_boton_anadir_foto">Añadir foto</string>
+    <string name="perfil_boton_cambiar_foto">Cambiar foto</string>
+    <string name="perfil_error_foto">No se ha podido guardar la foto. Inténtalo de nuevo</string>
 
     <!-- Ajustes -->
     <string name="ajustes_boton_cerrar_sesion">Cerrar sesión</string>

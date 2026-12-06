@@ -1,10 +1,12 @@
 package com.ucam.petworldapplication.ui.perfil
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.repositorio.ErrorAcceso
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAcceso
+import com.ucam.petworldapplication.datos.repositorio.RepositorioFotoPerfil
 import com.ucam.petworldapplication.datos.repositorio.ResultadoPerfil
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +18,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PerfilViewModel @Inject constructor(
-    private val repositorioAcceso: RepositorioAcceso
+    private val repositorioAcceso: RepositorioAcceso,
+    private val repositorioFotoPerfil: RepositorioFotoPerfil
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(EstadoPerfil())
@@ -26,6 +29,7 @@ class PerfilViewModel @Inject constructor(
     // asi que no se vuelve a pedir a Firestore
     init {
         cargarPerfil()
+        observarFotoPerfil()
     }
 
     // Tambien la usa el botón "Reintentar" si falla la carga
@@ -43,6 +47,32 @@ class PerfilViewModel @Inject constructor(
                 }
 
                 is ResultadoPerfil.Error -> mostrarError(resultado.tipo)
+            }
+        }
+    }
+
+    // La foto está en el móvil, no en Firestore: se escucha aparte y se actualiza sola
+    // cada vez que cambia (al guardar una nueva o al cambiar de cuenta)
+    private fun observarFotoPerfil() {
+        viewModelScope.launch {
+            repositorioFotoPerfil.rutaFoto.collect { ruta ->
+                _estado.update { it.copy(rutaFoto = ruta) }
+            }
+        }
+    }
+
+    // SelectorFoto la llama justo antes de abrir la cámara
+    fun crearUriParaCamara(): Uri = repositorioFotoPerfil.crearUriParaCamara()
+
+    // SelectorFoto la llama con la foto hecha o elegida. No hace falta poner la ruta
+    // en el estado: la recibe observarFotoPerfil en cuanto se guarda
+    fun cambiarFoto(uri: Uri) {
+        _estado.update { it.copy(errorFoto = null) }
+
+        viewModelScope.launch {
+            val guardada = repositorioFotoPerfil.cambiarFoto(uri)
+            if (!guardada) {
+                _estado.update { it.copy(errorFoto = R.string.perfil_error_foto) }
             }
         }
     }

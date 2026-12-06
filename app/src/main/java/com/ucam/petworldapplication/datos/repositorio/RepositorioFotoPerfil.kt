@@ -13,4 +13,7 @@ interface RepositorioFotoPerfil {
     // Copia la foto (de la cámara o de la galería) a la app y la pone como foto de perfil.
     // Devuelve true si se ha guardado y false si algo ha fallado
     suspend fun cambiarFoto(uri: Uri): Boolean
+
+    // Crea el Uri donde la app de cámara guardará la foto antes de abrirla
+    fun crearUriParaCamara(): Uri
 }

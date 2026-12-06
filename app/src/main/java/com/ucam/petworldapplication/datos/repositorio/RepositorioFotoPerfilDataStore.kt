@@ -68,6 +68,8 @@ class RepositorioFotoPerfilDataStore @Inject constructor(
         return true
     }
 
+    override fun crearUriParaCamara(): Uri = almacenFotos.crearUriParaCamara()
+
     // Una clave por cuenta, para que dos usuarios del mismo móvil no compartan foto
     private fun claveFoto(idUsuario: String) = stringPreferencesKey("foto_perfil_$idUsuario")
 }

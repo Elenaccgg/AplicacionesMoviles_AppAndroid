@@ -95,6 +95,7 @@
     <!-- Comunes -->
     <string name="comun_volver">Volver</string>
     <string name="comun_reintentar">Reintentar</string>
+    <string name="comun_cancelar">Cancelar</string>
 
     <!-- Tamaños de animal -->
     <string name="tamano_pequeno">Pequeño</string>
@@ -206,5 +207,10 @@
     <string name="estado_solicitud_rechazada">Rechazada</string>
     <string name="estado_solicitud_cancelada">Cancelada</string>
 
-
+    <!-- Selector de foto: cámara o galería -->
+    <string name="selector_foto_titulo">Elegir foto</string>
+    <string name="selector_foto_camara">Hacer foto</string>
+    <string name="selector_foto_galeria">Elegir de la galería</string>
+    <string name="selector_foto_sin_permiso_camara">Sin permiso de cámara no se puede hacer la foto. Puedes elegirla de la galería</string>
+    <string name="selector_foto_sin_app_camara">No hay ninguna aplicación de cámara disponible</string>
 </resources>

@@ -6,6 +6,8 @@ import com.ucam.petworldapplication.datos.repositorio.RepositorioAcceso
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAccesoFirebase
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimalesFirestore
+import com.ucam.petworldapplication.datos.repositorio.RepositorioFotoPerfil
+import com.ucam.petworldapplication.datos.repositorio.RepositorioFotoPerfilDataStore
 import com.ucam.petworldapplication.datos.repositorio.RepositorioProductos
 import com.ucam.petworldapplication.datos.repositorio.RepositorioProductosFirestore
 import dagger.Binds
@@ -51,6 +53,13 @@ abstract class ModuloRepositorios {
     abstract fun vincularRepositorioPreferencias(
         implementacion: RepositorioPreferenciasDataStore
     ): RepositorioPreferencias
+
+    // Cuando se pida un RepositorioFotoPerfil, Hilt entrega el que guarda la ruta en DataStore
+    @Binds
+    @Singleton
+    abstract fun vincularRepositorioFotoPerfil(
+        implementacion: RepositorioFotoPerfilDataStore
+    ): RepositorioFotoPerfil
 
     // Cuando se pida un RepositorioProductos, Hilt entrega el que lee de Firestore.
     // El falso (RepositorioProductosFalso) se conserva para pruebas y previews.

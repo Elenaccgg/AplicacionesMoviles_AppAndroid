@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -153,10 +154,16 @@ private fun OpcionesOrigenFoto(
 ) {
     Column {
         TextButton(onClick = alHacerFoto, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.selector_foto_camara))
+            Text(
+                text = stringResource(R.string.selector_foto_camara),
+                style = MaterialTheme.typography.bodyLarge
+            )
         }
         TextButton(onClick = alElegirDeGaleria, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.selector_foto_galeria))
+            Text(
+                text = stringResource(R.string.selector_foto_galeria),
+                style = MaterialTheme.typography.bodyLarge
+            )
         }
     }
 }

@@ -281,7 +281,13 @@ Solo se borran los documentos de `protectoras`, `animales` y `productos` cuyos i
 - El aviso ``The `credentials` option is deprecated`` que aparece al ejecutarlos viene de una librería interna de Firebase y no afecta al resultado.
 ## ⚙️ Decisiones técnicas
 
-- **Notificaciones con WorkManager** en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes.
+- **Notificaciones con WorkManager** en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes. Las notificaciones se envían de forma segura a través de `NotificadorPetWorld` comprobando el permiso `POST_NOTIFICATIONS` en tiempo de uso (Android 13+). `PetWorldApp` implementa `Configuration.Provider` para inyectar dependencias Hilt en los `Worker`s mediante `HiltWorkerFactory`.
+
+**Cómo añadir una nueva notificación local (F6-01):**
+1. Crear una clase anotada con `@HiltWorker` que extienda de `CoroutineWorker(contexto, workerParams)` en `tareas/`.
+2. Invocar `NotificadorPetWorld.mostrarNotificacion(...)` especificando el canal correspondiente (`CANAL_STOCK`, `CANAL_SOLICITUDES` o `CANAL_VISITAS`).
+3. Solicitar el permiso `POST_NOTIFICATIONS` en tiempo de uso con `SolicitadorPermisoNotificaciones` (API 33+).
+4. Programar la tarea con `WorkManager.getInstance(contexto).enqueue(...)`.
 - **Sin notificaciones push de servidor**, porque Firebase Cloud Messaging con Cloud Functions requiere el plan de pago de Firebase.
 - **Fotos copiadas al almacenamiento interno** antes de guardar su ruta, porque las URIs del selector pueden dejar de ser accesibles.
 - **Photo Picker** para elegir fotos de la galería, que no necesita permiso de almacenamiento.

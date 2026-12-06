@@ -63,12 +63,14 @@ fun PantallaPerfil(
         alAbrirMisSolicitudes = alAbrirMisSolicitudes
     )
 
-    // Está siempre en la pantalla para recibir la foto al volver de la cámara o la galería
+    // Está siempre en la pantalla para recibir la foto al volver de la cámara o la galería.
+    // «Quitar foto» solo se ofrece si ya hay una foto puesta
     SelectorFoto(
         visible = mostrarSelectorFoto,
         alCerrar = { mostrarSelectorFoto = false },
         crearUriCamara = viewModel::crearUriParaCamara,
-        alElegirFoto = viewModel::cambiarFoto
+        alElegirFoto = viewModel::cambiarFoto,
+        alQuitarFoto = if (estado.rutaFoto != null) viewModel::quitarFoto else null
     )
 }
 

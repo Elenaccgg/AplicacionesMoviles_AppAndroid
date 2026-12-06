@@ -16,4 +16,8 @@ interface RepositorioFotoPerfil {
 
     // Crea el Uri donde la app de cámara guardará la foto antes de abrirla
     fun crearUriParaCamara(): Uri
+
+    // Quita la foto de perfil (borra la ruta guardada y el archivo).
+    // Devuelve true si se ha quitado y false si algo ha fallado
+    suspend fun quitarFoto(): Boolean
 }

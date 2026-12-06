@@ -68,6 +68,25 @@ class RepositorioFotoPerfilDataStore @Inject constructor(
         return true
     }
 
+    override suspend fun quitarFoto(): Boolean {
+        val idUsuario = repositorioAcceso.idUsuarioActual.first() ?: return false
+
+        // 1. Borrar la ruta guardada y apuntar cuál era
+        var rutaAntigua: String? = null
+        try {
+            dataStore.edit { preferencias ->
+                rutaAntigua = preferencias[claveFoto(idUsuario)]
+                preferencias.remove(claveFoto(idUsuario))
+            }
+        } catch (e: IOException) {
+            return false
+        }
+
+        // 2. Borrar el archivo, que ya no se usa
+        rutaAntigua?.let { almacenFotos.borrar(it) }
+        return true
+    }
+
     override fun crearUriParaCamara(): Uri = almacenFotos.crearUriParaCamara()
 
     // Una clave por cuenta, para que dos usuarios del mismo móvil no compartan foto

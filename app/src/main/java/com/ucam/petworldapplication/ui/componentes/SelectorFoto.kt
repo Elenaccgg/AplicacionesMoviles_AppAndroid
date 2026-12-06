@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,13 +36,16 @@ import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
  *
  * Tiene que estar siempre en la pantalla, aunque no se vea, para recibir la foto
  * cuando se vuelve de la cámara o de la galería. Lo que se muestra o no es el diálogo (visible).
+ *
+ * alQuitarFoto es opcional: si se pasa, el diálogo muestra también «Quitar foto».
  */
 @Composable
 fun SelectorFoto(
     visible: Boolean,
     alCerrar: () -> Unit,
     crearUriCamara: () -> Uri,
-    alElegirFoto: (Uri) -> Unit
+    alElegirFoto: (Uri) -> Unit,
+    alQuitarFoto: (() -> Unit)? = null
 ) {
     val contexto = LocalContext.current
     val mensajeSinPermiso = stringResource(R.string.selector_foto_sin_permiso_camara)
@@ -116,17 +120,26 @@ fun SelectorFoto(
                 alCerrar()
                 elegirDeGaleria()
             },
+            // Si hay alQuitarFoto, se envuelve para cerrar también el diálogo.
+            // Si es null, sigue siendo null y la opción no se muestra
+            alQuitarFoto = alQuitarFoto?.let { quitar ->
+                {
+                    alCerrar()
+                    quitar()
+                }
+            },
             alCerrar = alCerrar
         )
     }
 }
 
-// Diálogo con las dos opciones. Se abre en una ventana aparte,
+// Diálogo con las opciones. Se abre en una ventana aparte,
 // por eso la vista previa no lo puede dibujar entero
 @Composable
 private fun DialogoOrigenFoto(
     alHacerFoto: () -> Unit,
     alElegirDeGaleria: () -> Unit,
+    alQuitarFoto: (() -> Unit)?,
     alCerrar: () -> Unit
 ) {
     AlertDialog(
@@ -135,7 +148,8 @@ private fun DialogoOrigenFoto(
         text = {
             OpcionesOrigenFoto(
                 alHacerFoto = alHacerFoto,
-                alElegirDeGaleria = alElegirDeGaleria
+                alElegirDeGaleria = alElegirDeGaleria,
+                alQuitarFoto = alQuitarFoto
             )
         },
         confirmButton = {
@@ -146,11 +160,12 @@ private fun DialogoOrigenFoto(
     )
 }
 
-// Los dos botones del diálogo. Están aparte para poder verlos en la vista previa
+// Los botones del diálogo. Están aparte para poder verlos en la vista previa
 @Composable
 private fun OpcionesOrigenFoto(
     alHacerFoto: () -> Unit,
-    alElegirDeGaleria: () -> Unit
+    alElegirDeGaleria: () -> Unit,
+    alQuitarFoto: (() -> Unit)?
 ) {
     Column {
         TextButton(onClick = alHacerFoto, modifier = Modifier.fillMaxWidth()) {
@@ -165,6 +180,21 @@ private fun OpcionesOrigenFoto(
                 style = MaterialTheme.typography.bodyLarge
             )
         }
+        if (alQuitarFoto != null) {
+            TextButton(
+                onClick = alQuitarFoto,
+                modifier = Modifier.fillMaxWidth(),
+                // Color de error del tema: avisa de que es una acción que borra algo
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text(
+                    text = stringResource(R.string.selector_foto_quitar),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
     }
 }
 
@@ -175,7 +205,7 @@ private fun VistaPreviaOpcionesOrigenFoto() {
     PetWorldApplicationTheme {
         // Surface pone el color de fondo del tema, para que en oscuro se vea oscuro
         Surface {
-            OpcionesOrigenFoto(alHacerFoto = {}, alElegirDeGaleria = {})
+            OpcionesOrigenFoto(alHacerFoto = {}, alElegirDeGaleria = {}, alQuitarFoto = {})
         }
     }
 }

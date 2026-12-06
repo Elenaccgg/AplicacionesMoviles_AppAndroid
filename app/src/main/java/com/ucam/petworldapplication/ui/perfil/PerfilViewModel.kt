@@ -77,6 +77,19 @@ class PerfilViewModel @Inject constructor(
         }
     }
 
+    // SelectorFoto la llama al pulsar «Quitar foto». Igual que al cambiarla,
+    // no hace falta tocar rutaFoto: llega null por observarFotoPerfil
+    fun quitarFoto() {
+        _estado.update { it.copy(errorFoto = null) }
+
+        viewModelScope.launch {
+            val quitada = repositorioFotoPerfil.quitarFoto()
+            if (!quitada) {
+                _estado.update { it.copy(errorFoto = R.string.perfil_error_quitar_foto) }
+            }
+        }
+    }
+
     private fun mostrarError(tipo: ErrorAcceso) {
         val idError = when (tipo) {
             ErrorAcceso.SIN_CONEXION -> R.string.perfil_error_sin_conexion

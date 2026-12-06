@@ -88,6 +88,7 @@
     <string name="perfil_boton_anadir_foto">Añadir foto</string>
     <string name="perfil_boton_cambiar_foto">Cambiar foto</string>
     <string name="perfil_error_foto">No se ha podido guardar la foto. Inténtalo de nuevo</string>
+    <string name="perfil_error_quitar_foto">No se ha podido quitar la foto. Inténtalo de nuevo</string>
 
     <!-- Ajustes -->
     <string name="ajustes_boton_cerrar_sesion">Cerrar sesión</string>
@@ -215,6 +216,7 @@
     <string name="selector_foto_titulo">Elegir foto</string>
     <string name="selector_foto_camara">Hacer foto</string>
     <string name="selector_foto_galeria">Elegir de la galería</string>
+    <string name="selector_foto_quitar">Quitar foto</string>
     <string name="selector_foto_sin_permiso_camara">Sin permiso de cámara no se puede hacer la foto. Puedes elegirla de la galería</string>
     <string name="selector_foto_sin_app_camara">No hay ninguna aplicación de cámara disponible</string>
 </resources>

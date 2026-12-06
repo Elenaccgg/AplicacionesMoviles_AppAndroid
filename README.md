@@ -246,9 +246,9 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 
 La foto de perfil (F5-10) y las fotos del hogar (F5-04) comparten la misma lógica:
 
-- `ui/componentes/SelectorFoto`: diálogo «Hacer foto» o «Elegir de la galería». Pide el permiso de cámara solo al pulsar «Hacer foto» y devuelve el `Uri` de la foto en `alElegirFoto`. No guarda nada.
+- `ui/componentes/SelectorFoto`: diálogo «Hacer foto» o «Elegir de la galería». Pide el permiso de cámara solo al pulsar «Hacer foto» y devuelve el `Uri` de la foto en `alElegirFoto`. No guarda nada. Si se le pasa `alQuitarFoto` (opcional), muestra también «Quitar foto».
 - `datos/local/AlmacenFotos`: crea el `Uri` donde la cámara deja la foto (en `cache/fotos_temporales/`, compartida con un `FileProvider` declarado en el manifiesto y en `res/xml/file_paths.xml`), copia la foto a `files/fotos/` y borra las que ya no se usan.
-- `datos/repositorio/RepositorioFotoPerfil`: guarda la ruta de la foto de perfil en DataStore con la clave `foto_perfil_<idUsuario>`, así que cada cuenta tiene la suya. Al cambiarla se borra la anterior.
+- `datos/repositorio/RepositorioFotoPerfil`: guarda la ruta de la foto de perfil en DataStore con la clave `foto_perfil_<idUsuario>`, así que cada cuenta tiene la suya. Al cambiarla o quitarla se borra el archivo anterior.
 
 Las fotos solo quedan en el móvil: no se suben a Firebase Storage.
 

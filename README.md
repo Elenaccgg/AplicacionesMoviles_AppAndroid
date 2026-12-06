@@ -75,7 +75,7 @@ Login con redes sociales, publicación de animales por usuarios, gestión de sol
 |---|---|---|---|
 | Mapa y ubicación | Protectoras en el mapa, distancia y "Cómo llegar" | MapLibre Compose (OpenFreeMap), Fused Location Provider | Ubicación aproximada |
 | Notificaciones locales | Recordatorio de visita, cambio de estado de la solicitud, reposición de stock | WorkManager, NotificationManager | Notificaciones (Android 13+) |
-| Cámara | Fotos del hogar en la solicitud y foto de perfil | CameraX o contrato `TakePicture`, Photo Picker | Cámara |
+| Cámara | Fotos del hogar en la solicitud y foto de perfil | Contrato `TakePicture` (app de cámara del sistema), Photo Picker | Cámara (solo para hacer fotos; la galería no lo necesita) |
 | Código QR | QR de la reserva de visita | ZXing | Ninguno |
 
 Los permisos se piden en el momento de uso, y la app sigue funcionando si el usuario los deniega.
@@ -93,7 +93,7 @@ Los permisos se piden en el momento de uso, y la app sigue funcionando si el usu
 - **DataStore Preferences** para las preferencias del usuario
 - **WorkManager** para las notificaciones
 - **MapLibre Compose (OpenFreeMap)** y **Fused Location Provider**
-- **CameraX** / **Photo Picker**
+- Contrato **`TakePicture`** (cámara) y **Photo Picker** (galería)
 - **Coil** para cargar imágenes
 - **ZXing** para el código QR
 - **WindowSizeClass** para el diseño adaptativo
@@ -173,7 +173,7 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 | Firebase Authentication | Cuentas de usuario |
 | Cloud Firestore | Protectoras, animales, productos, solicitudes, visitas y usuarios |
 | Room | Favoritos, avisos de stock, borrador de solicitud y caché del catálogo |
-| DataStore Preferences | Notificaciones activadas y tema |
+| DataStore Preferences | Notificaciones activadas, tema y ruta de la foto de perfil de cada cuenta |
 | Almacenamiento interno | Fotos del hogar y foto de perfil |
 
 **Colecciones de Firestore:** `protectoras`, `animales`, `productos`, `solicitudes`, `visitas`, `usuarios`.
@@ -242,6 +242,21 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 
 **Cómo ver los datos:** con la app en marcha, **View > Tool Windows > App Inspection > Database Inspector**. Las bases de datos salen en el panel **Databases**, a la derecha: `petworld.db` es la de Room, y la que empieza por `firestore.` es la caché interna de Firestore.
 
+### Fotos de cámara y galería
+
+La foto de perfil (F5-10) y las fotos del hogar (F5-04) comparten la misma lógica:
+
+- `ui/componentes/SelectorFoto`: diálogo «Hacer foto» o «Elegir de la galería». Pide el permiso de cámara solo al pulsar «Hacer foto» y devuelve el `Uri` de la foto en `alElegirFoto`. No guarda nada.
+- `datos/local/AlmacenFotos`: crea el `Uri` donde la cámara deja la foto (en `cache/fotos_temporales/`, compartida con un `FileProvider` declarado en el manifiesto y en `res/xml/file_paths.xml`), copia la foto a `files/fotos/` y borra las que ya no se usan.
+- `datos/repositorio/RepositorioFotoPerfil`: guarda la ruta de la foto de perfil en DataStore con la clave `foto_perfil_<idUsuario>`, así que cada cuenta tiene la suya. Al cambiarla se borra la anterior.
+
+Las fotos solo quedan en el móvil: no se suben a Firebase Storage.
+
+**Cómo reutilizarlo en otra pantalla:**
+1. Pon `SelectorFoto` en la pantalla (siempre presente, aunque el diálogo no se vea) con `visible`, `alCerrar`, `crearUriCamara` y `alElegirFoto`.
+2. En el repositorio del área, inyecta `AlmacenFotos` y usa `crearUriParaCamara()` y `copiarAlAlmacenamientoInterno(uri)`, que devuelve la ruta de la copia.
+3. El ViewModel hace de puente entre los dos, igual que `PerfilViewModel`.
+
 ### Datos de ejemplo en Firestore
 
 Las colecciones `protectoras`, `animales` y `productos` se rellenan con los datos de ejemplo de [`docs/datos/`](docs/datos/) (4 protectoras, 20 animales y 15 productos). Los scripts de [`scripts/cargar-datos`](scripts/cargar-datos/) permiten cargarlos y borrarlos. Al cargarlos, cada documento usa como id el `id` del JSON (`protectora-01`, `animal-01`, `producto-01`...), que también se guarda como campo para que `toObject` lo rellene.
@@ -285,6 +300,8 @@ Solo se borran los documentos de `protectoras`, `animales` y `productos` cuyos i
 - **Sin notificaciones push de servidor**, porque Firebase Cloud Messaging con Cloud Functions requiere el plan de pago de Firebase.
 - **Fotos copiadas al almacenamiento interno** antes de guardar su ruta, porque las URIs del selector pueden dejar de ser accesibles.
 - **Photo Picker** para elegir fotos de la galería, que no necesita permiso de almacenamiento.
+- **Contrato `TakePicture` en lugar de CameraX** para hacer fotos: abre la app de cámara del sistema, no añade dependencias y no obliga a programar una pantalla de cámara propia. Como la app declara el permiso `CAMERA`, Android exige concederlo también para abrir la cámara del sistema; se pide al pulsar «Hacer foto» y, si se deniega, queda la galería.
+- **Foto de perfil por cuenta en DataStore.** A diferencia del tema, la foto es de cada cuenta: su ruta se guarda con una clave que incluye el `idUsuario`. Para un solo valor por usuario, DataStore es más sencillo que una tabla de Room.
 - **KSP en lugar de kapt** para generar el código de Hilt, porque el Kotlin integrado de AGP 9 no es compatible con kapt.
 - **Iconos como Vector Assets**, porque Material 3 ya no incluye la librería de iconos.
 - **MapLibre Compose + OpenFreeMap** en lugar de Google Maps Compose, para renderizar mapas vectoriales sin depender de una cuenta de facturación en Google Cloud ni claves de API.

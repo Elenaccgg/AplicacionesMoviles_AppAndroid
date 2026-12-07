@@ -170,7 +170,12 @@ fun NavegacionApp(
                     PantallaMisSolicitudes(
                         alVolver = { navController.popBackStack() },
                         alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) },
-                        alExplorarAnimales = { navController.navigate(RutaMapaProtectoras()) }
+                        alExplorarAnimales = { navController.navigate(RutaMapaProtectoras()) },
+                        alEditarSolicitud = { idAnimal, idSolicitud ->
+                            navController.navigate(
+                                RutaSolicitudAdopcion(idAnimal = idAnimal, idSolicitud = idSolicitud)
+                            )
+                        }
                     )
                 }
                 composable<RutaAjustes> {

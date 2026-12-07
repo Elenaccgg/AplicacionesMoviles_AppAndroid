@@ -12,9 +12,17 @@ import com.ucam.petworldapplication.datos.modelo.TipoVivienda
  *
  * Las preguntas de opción (vivienda, jardín y alquiler) empiezan en null: así se distingue
  * "no ha contestado" de "ha contestado que no", y se puede exigir que las conteste.
+ *
+ * El mismo estado sirve para crear una solicitud y para editarla (F5-06): [esEdicion] es
+ * true si se ha abierto con un idSolicitud.
  */
 data class EstadoFormularioSolicitud(
     val animal: CargaAnimal = CargaAnimal.Cargando,
+
+    // Edición (F5-06): primero se cargan las respuestas guardadas
+    val esEdicion: Boolean = false,
+    val cargandoRespuestas: Boolean = false,
+    @StringRes val errorCargaRespuestas: Int? = null,
 
     // Respuestas
     val tipoVivienda: TipoVivienda? = null,

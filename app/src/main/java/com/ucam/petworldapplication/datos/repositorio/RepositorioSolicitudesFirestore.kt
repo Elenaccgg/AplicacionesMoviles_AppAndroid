@@ -2,12 +2,15 @@ package com.ucam.petworldapplication.datos.repositorio
 
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Source
+import com.google.firebase.firestore.Transaction
 import com.ucam.petworldapplication.datos.modelo.EstadoSolicitud
 import com.ucam.petworldapplication.datos.modelo.RespuestasSolicitud
 import com.ucam.petworldapplication.datos.modelo.Solicitud
+import com.ucam.petworldapplication.datos.remoto.leer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.tasks.await
@@ -116,12 +119,80 @@ class RepositorioSolicitudesFirestore @Inject constructor(
         }
     }
 
+    override suspend fun obtenerSolicitud(idSolicitud: String): Result<Solicitud> =
+        // Source.SERVER: al editar hace falta el estado real, no una copia antigua del móvil
+        leer(ETIQUETA_LOG) {
+            coleccion.document(idSolicitud).get(Source.SERVER).await()
+                .toObject(Solicitud::class.java)
+                ?: throw NoSuchElementException("No existe la solicitud $idSolicitud")
+        }
+
+    override suspend fun actualizarRespuestas(
+        idSolicitud: String,
+        respuestas: RespuestasSolicitud
+    ): ResultadoCambioSolicitud = cambiarSiPendiente(idSolicitud) { transaccion, documento ->
+        transaccion.update(documento, CAMPO_RESPUESTAS, respuestas)
+    }
+
+    override suspend fun cancelarSolicitud(idSolicitud: String): ResultadoCambioSolicitud =
+        cambiarSiPendiente(idSolicitud) { transaccion, documento ->
+            transaccion.update(documento, CAMPO_ESTADO, EstadoSolicitud.CANCELADA.name)
+        }
+
+    /**
+     * Aplica [cambio] a la solicitud solo si sigue pendiente.
+     *
+     * Se hace en una transacción: Firestore lee el estado y escribe el cambio a la vez,
+     * así que si la protectora la acepta o rechaza justo en ese momento, el cambio no se guarda.
+     * Las transacciones necesitan conexión: sin ella fallan enseguida y se avisa.
+     */
+    private suspend fun cambiarSiPendiente(
+        idSolicitud: String,
+        cambio: (Transaction, DocumentReference) -> Unit
+    ): ResultadoCambioSolicitud {
+        val idUsuario = auth.currentUser?.uid ?: return ResultadoCambioSolicitud.Error
+        val documento = coleccion.document(idSolicitud)
+
+        return try {
+            val hecho = withTimeout(TIEMPO_MAXIMO_MS) {
+                firestore.runTransaction { transaccion ->
+                    val actual = transaccion.get(documento)
+                    if (!actual.exists() || actual.getString(CAMPO_ID_USUARIO) != idUsuario) {
+                        throw NoSuchElementException("No existe la solicitud $idSolicitud")
+                    }
+                    if (actual.getString(CAMPO_ESTADO) != EstadoSolicitud.PENDIENTE.name) {
+                        return@runTransaction false
+                    }
+                    cambio(transaccion, documento)
+                    true
+                }.await()
+            }
+            if (hecho) ResultadoCambioSolicitud.Hecho else ResultadoCambioSolicitud.NoModificable
+        } catch (e: TimeoutCancellationException) {
+            Log.w(ETIQUETA_LOG, "El cambio ha tardado demasiado", e)
+            ResultadoCambioSolicitud.SinConexion
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: FirebaseFirestoreException) {
+            Log.w(ETIQUETA_LOG, "No se pudo cambiar la solicitud", e)
+            if (e.code == FirebaseFirestoreException.Code.UNAVAILABLE) {
+                ResultadoCambioSolicitud.SinConexion
+            } else {
+                ResultadoCambioSolicitud.Error
+            }
+        } catch (e: Exception) {
+            Log.w(ETIQUETA_LOG, "No se pudo cambiar la solicitud", e)
+            ResultadoCambioSolicitud.Error
+        }
+    }
+
     private companion object {
         const val ETIQUETA_LOG = "RepositorioSolicitudes"
         const val COLECCION_SOLICITUDES = "solicitudes"
         const val CAMPO_ID_USUARIO = "idUsuario"
         const val CAMPO_ID_ANIMAL = "idAnimal"
         const val CAMPO_ESTADO = "estado"
+        const val CAMPO_RESPUESTAS = "respuestas"
         const val TIEMPO_MAXIMO_MS = 10_000L
     }
 }

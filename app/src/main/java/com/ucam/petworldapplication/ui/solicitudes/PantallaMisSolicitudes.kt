@@ -10,12 +10,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -40,17 +45,51 @@ fun PantallaMisSolicitudes(
     alVolver: () -> Unit,
     alPulsarAnimal: (idAnimal: String) -> Unit,
     alExplorarAnimales: () -> Unit,
+    alEditarSolicitud: (idAnimal: String, idSolicitud: String) -> Unit,
     viewModel: MisSolicitudesViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+
+    // Solicitud que el usuario quiere cancelar, a la espera de que lo confirme.
+    // Es estado solo de la pantalla; rememberSaveable lo conserva al girar
+    var idParaCancelar by rememberSaveable { mutableStateOf<String?>(null) }
 
     ContenidoMisSolicitudes(
         estado = estado,
         alVolver = alVolver,
         alPulsarAnimal = alPulsarAnimal,
         alExplorarAnimales = alExplorarAnimales,
-        alReintentar = viewModel::cargarSolicitudes
+        alReintentar = viewModel::cargarSolicitudes,
+        alEditar = alEditarSolicitud,
+        alCancelar = { idSolicitud -> idParaCancelar = idSolicitud }
     )
+
+    // Cancelar no se puede deshacer, así que se pide confirmación
+    idParaCancelar?.let { idSolicitud ->
+        AlertDialog(
+            onDismissRequest = { idParaCancelar = null },
+            title = { Text(stringResource(R.string.mis_solicitudes_cancelar_titulo)) },
+            text = { Text(stringResource(R.string.mis_solicitudes_cancelar_texto)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        idParaCancelar = null
+                        viewModel.cancelarSolicitud(idSolicitud)
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text(stringResource(R.string.mis_solicitudes_cancelar_confirmar))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { idParaCancelar = null }) {
+                    Text(stringResource(R.string.mis_solicitudes_cancelar_volver))
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -59,7 +98,9 @@ private fun ContenidoMisSolicitudes(
     alVolver: () -> Unit,
     alPulsarAnimal: (String) -> Unit,
     alExplorarAnimales: () -> Unit,
-    alReintentar: () -> Unit
+    alReintentar: () -> Unit,
+    alEditar: (idAnimal: String, idSolicitud: String) -> Unit,
+    alCancelar: (idSolicitud: String) -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -97,10 +138,24 @@ private fun ContenidoMisSolicitudes(
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            // Si no se ha podido cancelar, el aviso sale arriba de la lista
+                            if (estado.errorCancelar != null) {
+                                item(key = "error_cancelar") {
+                                    Text(
+                                        text = stringResource(estado.errorCancelar),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
                             items(estado.solicitudes, key = { it.solicitud.id }) { elemento ->
+                                val solicitud = elemento.solicitud
                                 TarjetaSolicitud(
                                     elemento = elemento,
-                                    alPulsar = { alPulsarAnimal(elemento.solicitud.idAnimal) }
+                                    alPulsar = { alPulsarAnimal(solicitud.idAnimal) },
+                                    alEditar = { alEditar(solicitud.idAnimal, solicitud.id) },
+                                    alCancelar = { alCancelar(solicitud.id) },
+                                    cancelando = estado.idCancelando == solicitud.id
                                 )
                             }
                         }
@@ -159,7 +214,9 @@ private fun VistaPrevia(estado: EstadoMisSolicitudes) {
             alVolver = {},
             alPulsarAnimal = {},
             alExplorarAnimales = {},
-            alReintentar = {}
+            alReintentar = {},
+            alEditar = { _, _ -> },
+            alCancelar = {}
         )
     }
 }

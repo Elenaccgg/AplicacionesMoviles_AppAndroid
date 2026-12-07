@@ -9,6 +9,7 @@ import com.ucam.petworldapplication.datos.modelo.RespuestasSolicitud
 import com.ucam.petworldapplication.datos.modelo.TipoVivienda
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
 import com.ucam.petworldapplication.datos.repositorio.RepositorioSolicitudes
+import com.ucam.petworldapplication.datos.repositorio.ResultadoCambioSolicitud
 import com.ucam.petworldapplication.datos.repositorio.ResultadoEnvioSolicitud
 import com.ucam.petworldapplication.ui.navegacion.RutaSolicitudAdopcion
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,14 +27,62 @@ class SolicitudViewModel @Inject constructor(
     private val repositorioSolicitudes: RepositorioSolicitudes
 ) : ViewModel() {
 
-    // Lee el idAnimal de la ruta, sin que la pantalla se lo pase
-    private val idAnimal = savedStateHandle.toRoute<RutaSolicitudAdopcion>().idAnimal
+    // Lee los datos de la ruta, sin que la pantalla se los pase.
+    // Si llega idSolicitud, se está editando una solicitud ya enviada (F5-06)
+    private val ruta = savedStateHandle.toRoute<RutaSolicitudAdopcion>()
+    private val idAnimal = ruta.idAnimal
+    private val idSolicitud = ruta.idSolicitud
 
-    private val _estado = MutableStateFlow(EstadoFormularioSolicitud())
+    private val _estado = MutableStateFlow(EstadoFormularioSolicitud(esEdicion = idSolicitud != null))
     val estado: StateFlow<EstadoFormularioSolicitud> = _estado.asStateFlow()
 
     init {
         cargarAnimal()
+        if (idSolicitud != null) cargarRespuestas()
+    }
+
+    // Al editar, rellena el formulario con lo que se envió.
+    // Pública para que el botón "Reintentar" de la pantalla pueda llamarla
+    fun cargarRespuestas() {
+        val id = idSolicitud ?: return
+        _estado.update { it.copy(cargandoRespuestas = true, errorCargaRespuestas = null) }
+
+        viewModelScope.launch {
+            repositorioSolicitudes.obtenerSolicitud(id)
+                .onSuccess { solicitud ->
+                    if (!solicitud.sePuedeModificar) {
+                        // La protectora ya la ha aceptado o rechazado, o se canceló
+                        _estado.update {
+                            it.copy(
+                                cargandoRespuestas = false,
+                                errorCargaRespuestas = R.string.solicitud_error_no_modificable
+                            )
+                        }
+                        return@onSuccess
+                    }
+                    val respuestas = solicitud.respuestas
+                    _estado.update {
+                        it.copy(
+                            cargandoRespuestas = false,
+                            tipoVivienda = respuestas.tipoVivienda,
+                            tieneJardinOTerraza = respuestas.tieneJardinOTerraza,
+                            esAlquiler = respuestas.esAlquiler,
+                            experienciaPrevia = respuestas.experienciaPrevia,
+                            otrosAnimales = respuestas.otrosAnimales,
+                            horario = respuestas.horario,
+                            motivo = respuestas.motivo
+                        )
+                    }
+                }
+                .onFailure {
+                    _estado.update {
+                        it.copy(
+                            cargandoRespuestas = false,
+                            errorCargaRespuestas = R.string.solicitud_error_cargar_respuestas
+                        )
+                    }
+                }
+        }
     }
 
     // Pública para que el botón "Reintentar" de la pantalla pueda llamarla.
@@ -112,13 +161,6 @@ class SolicitudViewModel @Inject constructor(
             return
         }
 
-        // Hace falta el animal cargado para saber a qué protectora va la solicitud
-        val animal = (actual.animal as? CargaAnimal.Listo)?.animal
-        if (animal == null) {
-            _estado.update { it.copy(errorEnvio = R.string.solicitud_error_sin_animal) }
-            return
-        }
-
         // Aquí ya está todo validado, así que los !! no pueden fallar
         val respuestas = RespuestasSolicitud(
             tipoVivienda = actual.tipoVivienda!!,
@@ -129,6 +171,21 @@ class SolicitudViewModel @Inject constructor(
             horario = actual.horario.trim(),
             motivo = actual.motivo.trim()
         )
+
+        if (idSolicitud != null) {
+            guardarCambios(idSolicitud, respuestas)
+        } else {
+            crearSolicitud(actual, respuestas)
+        }
+    }
+
+    private fun crearSolicitud(actual: EstadoFormularioSolicitud, respuestas: RespuestasSolicitud) {
+        // Hace falta el animal cargado para saber a qué protectora va la solicitud
+        val animal = (actual.animal as? CargaAnimal.Listo)?.animal
+        if (animal == null) {
+            _estado.update { it.copy(errorEnvio = R.string.solicitud_error_sin_animal) }
+            return
+        }
 
         _estado.update { it.copy(enviando = true, errorEnvio = null) }
         viewModelScope.launch {
@@ -147,6 +204,26 @@ class SolicitudViewModel @Inject constructor(
                         it.copy(enviando = false, errorEnvio = R.string.solicitud_error_sin_conexion)
                     ResultadoEnvioSolicitud.Error ->
                         it.copy(enviando = false, errorEnvio = R.string.solicitud_error_envio)
+                }
+            }
+        }
+    }
+
+    // Edición (F5-06): solo cambia las respuestas; el resto de la solicitud no se toca
+    private fun guardarCambios(id: String, respuestas: RespuestasSolicitud) {
+        _estado.update { it.copy(enviando = true, errorEnvio = null) }
+        viewModelScope.launch {
+            val resultado = repositorioSolicitudes.actualizarRespuestas(id, respuestas)
+            _estado.update {
+                when (resultado) {
+                    ResultadoCambioSolicitud.Hecho ->
+                        it.copy(enviando = false, solicitudEnviada = true)
+                    ResultadoCambioSolicitud.NoModificable ->
+                        it.copy(enviando = false, errorEnvio = R.string.solicitud_error_no_modificable)
+                    ResultadoCambioSolicitud.SinConexion ->
+                        it.copy(enviando = false, errorEnvio = R.string.solicitud_error_sin_conexion)
+                    ResultadoCambioSolicitud.Error ->
+                        it.copy(enviando = false, errorEnvio = R.string.solicitud_error_guardar)
                 }
             }
         }

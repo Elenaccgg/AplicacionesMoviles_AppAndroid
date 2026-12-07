@@ -29,14 +29,21 @@ service cloud.firestore {
       allow read: if request.auth != null;
     }
 
-    // Solicitudes de adopción (F5-05): cada usuario solo lee las suyas
-    // y solo puede crearlas a su nombre y como pendientes
+    // Solicitudes de adopción (F5-05 y F5-06): cada usuario solo lee las suyas,
+    // solo puede crearlas a su nombre y como pendientes, y solo puede cambiar
+    // las respuestas o cancelarlas mientras sigan pendientes. Nadie las borra
     match /solicitudes/{idSolicitud} {
       allow read: if request.auth != null
                   && resource.data.idUsuario == request.auth.uid;
       allow create: if request.auth != null
                     && request.resource.data.idUsuario == request.auth.uid
                     && request.resource.data.estado == 'PENDIENTE';
+      allow update: if request.auth != null
+                    && resource.data.idUsuario == request.auth.uid
+                    && resource.data.estado == 'PENDIENTE'
+                    && request.resource.data.estado in ['PENDIENTE', 'CANCELADA']
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['respuestas', 'estado']);
     }
   }
 }

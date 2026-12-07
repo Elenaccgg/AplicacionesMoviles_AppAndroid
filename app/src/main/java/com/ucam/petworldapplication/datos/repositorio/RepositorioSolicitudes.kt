@@ -5,7 +5,7 @@ import com.ucam.petworldapplication.datos.modelo.Solicitud
 
 /**
  * Acceso a las solicitudes de adopción del usuario con sesión iniciada.
- * «Mis solicitudes» (F5-09) y editar y cancelar (F5-06) añadirán aquí sus funciones.
+ * Las usan el cuestionario (crear y editar) y «Mis solicitudes» (listar y cancelar).
  */
 interface RepositorioSolicitudes {
 
@@ -24,4 +24,19 @@ interface RepositorioSolicitudes {
      * Falla si no hay sesión o no se pueden leer los datos.
      */
     suspend fun obtenerMisSolicitudes(): Result<List<Solicitud>>
+
+    /** Devuelve una solicitud del usuario, para rellenar el cuestionario al editarla (F5-06). */
+    suspend fun obtenerSolicitud(idSolicitud: String): Result<Solicitud>
+
+    /** Cambia las respuestas de una solicitud, solo si sigue pendiente (F5-06). */
+    suspend fun actualizarRespuestas(
+        idSolicitud: String,
+        respuestas: RespuestasSolicitud
+    ): ResultadoCambioSolicitud
+
+    /**
+     * Marca la solicitud como cancelada, solo si sigue pendiente (F5-06).
+     * No se borra el documento: así se conserva en el historial.
+     */
+    suspend fun cancelarSolicitud(idSolicitud: String): ResultadoCambioSolicitud
 }

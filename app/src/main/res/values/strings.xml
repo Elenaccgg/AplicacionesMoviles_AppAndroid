@@ -149,6 +149,28 @@
     <string name="solicitud_confirmacion_texto">La protectora revisará tu solicitud y podrás ver su estado en tu perfil.</string>
     <string name="solicitud_confirmacion_aceptar">Aceptar</string>
 
+    <!-- Reserva de visitas (F5-07) -->
+    <string name="visitas_reservar_titulo">Reservar visita</string>
+    <string name="visitas_reservar_para">Visita para conocer a %1$s</string>
+    <string name="visitas_horario_orientativo">Horario de atención: %1$s</string>
+    <string name="visitas_campo_fecha">Fecha de la visita</string>
+    <string name="visitas_campo_hora">Hora de la visita</string>
+    <string name="visitas_boton_confirmar">Confirmar reserva</string>
+    <string name="visitas_confirmacion_titulo">Reserva confirmada</string>
+    <string name="visitas_confirmacion_texto">Tu visita ha sido reservada correctamente. Puedes consultar tus visitas en tu perfil.</string>
+    <string name="visitas_confirmacion_aceptar">Aceptar</string>
+    <string name="visitas_error_elige_fecha">Elige la fecha de la visita</string>
+    <string name="visitas_error_elige_hora">Elige la hora de la visita</string>
+    <string name="visitas_error_fecha_pasada">No puedes reservar una visita en una fecha u hora ya transcurrida</string>
+    <string name="visitas_error_sin_conexion">No hay conexión. Comprueba tu conexión e inténtalo de nuevo</string>
+    <string name="visitas_error_envio">No se ha podido confirmar la reserva. Inténtalo de nuevo</string>
+    <string name="visitas_cargando_datos">Cargando datos de la reserva</string>
+    <string name="visitas_error_datos">No se han podido cargar los datos de la protectora o el animal</string>
+    <string name="visitas_dialogo_fecha_titulo">Seleccionar fecha</string>
+    <string name="visitas_dialogo_hora_titulo">Seleccionar hora</string>
+    <string name="visitas_dialogo_aceptar">Aceptar</string>
+    <string name="visitas_dialogo_cancelar">Cancelar</string>
+
     <!-- Pantalla de Inicio -->
     <string name="inicio_titulo">PetWorld</string>
     <string name="inicio_subtitulo">Encuentra a tu nuevo compañero o descubre productos para tu mascota</string>

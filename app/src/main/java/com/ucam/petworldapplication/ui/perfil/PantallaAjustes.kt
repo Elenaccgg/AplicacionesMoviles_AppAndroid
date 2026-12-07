@@ -67,9 +67,11 @@ private fun ContenidoAjustes(
     // Componente para solicitar el permiso POST_NOTIFICATIONS en Android 13+ al pulsar probar
     SolicitadorPermisoNotificaciones(
         solicitar = solicitarPermisoNotificaciones,
-        alResponderPermiso = {
+        alResponderPermiso = { concedido ->
             solicitarPermisoNotificaciones = false
-            alProbarNotificacion()
+            if (concedido) {
+                alProbarNotificacion()
+            }
         }
     )
 

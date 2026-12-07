@@ -94,7 +94,7 @@ object NotificadorPetWorld {
         )
 
         val notificacion = NotificationCompat.Builder(contexto, canalId)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_adopciones)
             .setContentTitle(titulo)
             .setContentText(mensaje)
             .setStyle(NotificationCompat.BigTextStyle().bigText(mensaje))

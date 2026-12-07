@@ -36,7 +36,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Desactivar el inicializador por defecto de WorkManager para usar HiltWorkerFactory (F6-01) -->
+        <!-- Desactivar el inicializador por defecto de WorkManager para usar HiltWorkerFactory (F6-07) -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
@@ -46,6 +46,8 @@
                 android:name="androidx.work.WorkManagerInitializer"
                 android:value="androidx.startup"
                 tools:node="remove" />
+        </provider>
+
         <!-- Deja que la app de cámara guarde la foto en una carpeta de la app (F5-10) -->
         <provider
             android:name="androidx.core.content.FileProvider"

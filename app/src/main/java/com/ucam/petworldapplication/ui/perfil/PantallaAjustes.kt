@@ -17,10 +17,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,8 +33,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ucam.petworldapplication.BuildConfig
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.preferencias.esOscuro
+import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
 @Composable
@@ -44,6 +50,7 @@ fun PantallaAjustes(
         estado = estado,
         sistemaEnModoOscuro = isSystemInDarkTheme(),
         alCambiarModoOscuro = viewModel::cambiarModoOscuro,
+        alProbarNotificacion = viewModel::lanzarNotificacionPrueba,
         alCerrarSesion = alCerrarSesion
     )
 }
@@ -53,8 +60,22 @@ private fun ContenidoAjustes(
     estado: EstadoAjustes,
     sistemaEnModoOscuro: Boolean,
     alCambiarModoOscuro: (Boolean) -> Unit,
+    alProbarNotificacion: () -> Unit,
     alCerrarSesion: () -> Unit
 ) {
+    var solicitarPermisoNotificaciones by remember { mutableStateOf(false) }
+
+    // Componente para solicitar el permiso POST_NOTIFICATIONS en Android 13+ al pulsar probar
+    SolicitadorPermisoNotificaciones(
+        solicitar = solicitarPermisoNotificaciones,
+        alResponderPermiso = { concedido ->
+            solicitarPermisoNotificaciones = false
+            if (concedido) {
+                alProbarNotificacion()
+            }
+        }
+    )
+
     // Si el usuario nunca ha tocado el interruptor, se muestra el modo del dispositivo
     val modoOscuroActivado = estado.tema.esOscuro(sistemaEnModoOscuro)
 
@@ -117,6 +138,18 @@ private fun ContenidoAjustes(
 
             HorizontalDivider()
 
+            // Botón de prueba de notificaciones locales con WorkManager (solo en modo depuración)
+            if (BuildConfig.DEBUG) {
+                OutlinedButton(
+                    onClick = { solicitarPermisoNotificaciones = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.notificacion_prueba_titulo))
+                }
+
+                HorizontalDivider()
+            }
+
             Button(
                 onClick = alCerrarSesion,
                 modifier = Modifier.fillMaxWidth()
@@ -135,6 +168,7 @@ private fun VistaPreviaAjustes() {
             estado = EstadoAjustes(),
             sistemaEnModoOscuro = false,
             alCambiarModoOscuro = {},
+            alProbarNotificacion = {},
             alCerrarSesion = {}
         )
     }

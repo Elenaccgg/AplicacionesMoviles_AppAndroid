@@ -198,6 +198,16 @@
     <string name="categoria_accesorios">Accesorios</string>
     <string name="categoria_salud">Salud</string>
 
+    <!-- Canales de notificaciones -->
+    <string name="notificacion_canal_stock_nombre">Avisos de stock</string>
+    <string name="notificacion_canal_stock_descripcion">Notificaciones sobre reposición de stock de tus productos favoritos</string>
+    <string name="notificacion_canal_solicitudes_nombre">Estado de solicitudes</string>
+    <string name="notificacion_canal_solicitudes_descripcion">Notificaciones sobre cambios de estado en tus solicitudes de adopción</string>
+    <string name="notificacion_canal_visitas_nombre">Recordatorios de visitas</string>
+    <string name="notificacion_canal_visitas_descripcion">Recordatorios de tus próximas visitas reservadas a protectoras</string>
+    <string name="notificacion_prueba_titulo">Notificación de prueba</string>
+    <string name="notificacion_prueba_mensaje">Las notificaciones locales de PetWorld están funcionando correctamente.</string>
+
     <!-- Mis solicitudes -->
     <string name="perfil_boton_mis_solicitudes">Mis solicitudes</string>
     <string name="mis_solicitudes_titulo">Mis solicitudes</string>

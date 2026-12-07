@@ -137,11 +137,9 @@ fun NavegacionApp(
                         alTerminar = { navController.popBackStack() }
                     )
                 }
-                composable<RutaReservarVisita> { entrada ->
-                    val ruta = entrada.toRoute<RutaReservarVisita>()
+                composable<RutaReservarVisita> {
                     PantallaReservarVisita(
-                        idAnimal = ruta.idAnimal,
-                        idVisita = ruta.idVisita,
+                        alVolver = { navController.popBackStack() },
                         alTerminar = { navController.popBackStack() }
                     )
                 }

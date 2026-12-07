@@ -98,7 +98,8 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
-    // WorkManager y notificaciones locales con Hilt (F6-01)
+    // WorkManager y notificaciones locales con Hilt (F6-07)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
 }

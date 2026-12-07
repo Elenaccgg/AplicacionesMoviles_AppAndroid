@@ -184,19 +184,6 @@
 
     <!-- Tienda -->
     <string name="tienda_titulo">Tienda</string>
-
-    <!-- Canales de notificaciones (F6-01) -->
-    <string name="notificacion_canal_stock_nombre">Avisos de stock</string>
-    <string name="notificacion_canal_stock_descripcion">Notificaciones sobre reposición de stock de tus productos favoritos</string>
-    <string name="notificacion_canal_solicitudes_nombre">Estado de solicitudes</string>
-    <string name="notificacion_canal_solicitudes_descripcion">Notificaciones sobre cambios de estado en tus solicitudes de adopción</string>
-    <string name="notificacion_canal_visitas_nombre">Recordatorios de visitas</string>
-    <string name="notificacion_canal_visitas_descripcion">Recordatorios de tus próximas visitas reservadas a protectoras</string>
-    <string name="notificacion_prueba_titulo">Notificación de prueba</string>
-    <string name="notificacion_prueba_mensaje">Las notificaciones locales de PetWorld están funcionando correctamente.</string>
-    <string name="notificacion_permiso_titulo">Permiso de notificaciones</string>
-    <string name="notificacion_permiso_mensaje">Activa las notificaciones para recibir avisos de stock, cambios en tus solicitudes y recordatorios de visitas.</string>
-    <string name="notificacion_permiso_boton_activar">Activar notificaciones</string>
     <string name="tienda_cargando">Cargando productos…</string>
     <string name="tienda_error">No se han podido cargar los productos. Comprueba tu conexión.</string>
     <string name="tienda_vacio">Todavía no hay productos en la tienda.</string>
@@ -210,6 +197,16 @@
     <string name="categoria_higiene">Higiene</string>
     <string name="categoria_accesorios">Accesorios</string>
     <string name="categoria_salud">Salud</string>
+
+    <!-- Canales de notificaciones -->
+    <string name="notificacion_canal_stock_nombre">Avisos de stock</string>
+    <string name="notificacion_canal_stock_descripcion">Notificaciones sobre reposición de stock de tus productos favoritos</string>
+    <string name="notificacion_canal_solicitudes_nombre">Estado de solicitudes</string>
+    <string name="notificacion_canal_solicitudes_descripcion">Notificaciones sobre cambios de estado en tus solicitudes de adopción</string>
+    <string name="notificacion_canal_visitas_nombre">Recordatorios de visitas</string>
+    <string name="notificacion_canal_visitas_descripcion">Recordatorios de tus próximas visitas reservadas a protectoras</string>
+    <string name="notificacion_prueba_titulo">Notificación de prueba</string>
+    <string name="notificacion_prueba_mensaje">Las notificaciones locales de PetWorld están funcionando correctamente.</string>
 
     <!-- Mis solicitudes -->
     <string name="perfil_boton_mis_solicitudes">Mis solicitudes</string>

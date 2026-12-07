@@ -33,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ucam.petworldapplication.BuildConfig
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.preferencias.esOscuro
 import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
@@ -137,15 +138,17 @@ private fun ContenidoAjustes(
 
             HorizontalDivider()
 
-            // Botón de prueba de notificaciones locales con WorkManager
-            OutlinedButton(
-                onClick = { solicitarPermisoNotificaciones = true },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.notificacion_prueba_titulo))
-            }
+            // Botón de prueba de notificaciones locales con WorkManager (solo en modo depuración)
+            if (BuildConfig.DEBUG) {
+                OutlinedButton(
+                    onClick = { solicitarPermisoNotificaciones = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.notificacion_prueba_titulo))
+                }
 
-            HorizontalDivider()
+                HorizontalDivider()
+            }
 
             Button(
                 onClick = alCerrarSesion,

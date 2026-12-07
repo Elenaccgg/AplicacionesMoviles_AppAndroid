@@ -45,5 +45,15 @@ service cloud.firestore {
                     && request.resource.data.diff(resource.data).affectedKeys()
                          .hasOnly(['respuestas', 'estado']);
     }
+
+    // Visitas a protectoras (F5-07): cada usuario solo lee las suyas
+    // y solo puede crearlas a su nombre y como programadas
+    match /visitas/{idVisita} {
+      allow read: if request.auth != null
+                  && resource.data.idUsuario == request.auth.uid;
+      allow create: if request.auth != null
+                    && request.resource.data.idUsuario == request.auth.uid
+                    && request.resource.data.estado == 'PROGRAMADA';
+    }
   }
 }

@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,48 +36,102 @@ import com.ucam.petworldapplication.ui.solicitudes.SolicitudConAnimal
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import java.text.DateFormat
 
-/** Una solicitud en «Mis solicitudes»: foto y nombre del animal, fecha y estado. */
+/**
+ * Una solicitud en «Mis solicitudes»: foto y nombre del animal, fecha y estado.
+ * Si está pendiente, muestra además «Editar» y «Cancelar» (F5-06).
+ */
 @Composable
 fun TarjetaSolicitud(
     elemento: SolicitudConAnimal,
     alPulsar: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    alEditar: () -> Unit = {},
+    alCancelar: () -> Unit = {},
+    cancelando: Boolean = false
 ) {
     val animal = elemento.animal
     val solicitud = elemento.solicitud
 
     TarjetaPetWorld(alPulsar = alPulsar, modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            AsyncImage(
-                model = animal?.fotos?.firstOrNull(),
-                contentDescription = null, // el nombre ya aparece al lado
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+        Column {
+            Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(
-                    text = animal?.nombre ?: stringResource(R.string.mis_solicitudes_animal_desconocido),
-                    style = MaterialTheme.typography.titleMedium
+                AsyncImage(
+                    model = animal?.fotos?.firstOrNull(),
+                    contentDescription = null, // el nombre ya aparece al lado
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
                 )
-                solicitud.fechaCreacion?.let { fecha ->
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     Text(
-                        text = stringResource(R.string.mis_solicitudes_fecha, formatearFecha(fecha)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = animal?.nombre ?: stringResource(R.string.mis_solicitudes_animal_desconocido),
+                        style = MaterialTheme.typography.titleMedium
                     )
+                    solicitud.fechaCreacion?.let { fecha ->
+                        Text(
+                            text = stringResource(R.string.mis_solicitudes_fecha, formatearFecha(fecha)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
+                EtiquetaEstado(estado = solicitud.estado)
             }
-            EtiquetaEstado(estado = solicitud.estado)
+
+            // Solo las pendientes se pueden editar o cancelar
+            if (solicitud.sePuedeModificar) {
+                AccionesSolicitud(
+                    alEditar = alEditar,
+                    alCancelar = alCancelar,
+                    cancelando = cancelando
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccionesSolicitud(
+    alEditar: () -> Unit,
+    alCancelar: () -> Unit,
+    cancelando: Boolean
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TextButton(onClick = alEditar, enabled = !cancelando) {
+            Text(stringResource(R.string.mis_solicitudes_editar))
+        }
+        if (cancelando) {
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .size(20.dp),
+                strokeWidth = 2.dp
+            )
+        } else {
+            // Color de error: es una acción que no se puede deshacer
+            TextButton(
+                onClick = alCancelar,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text(stringResource(R.string.mis_solicitudes_cancelar))
+            }
         }
     }
 }

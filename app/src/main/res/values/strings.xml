@@ -229,4 +229,23 @@
     <string name="selector_foto_quitar">Quitar foto</string>
     <string name="selector_foto_sin_permiso_camara">Sin permiso de cámara no se puede hacer la foto. Puedes elegirla de la galería</string>
     <string name="selector_foto_sin_app_camara">No hay ninguna aplicación de cámara disponible</string>
+
+    <!-- Editar y cancelar solicitudes (F5-06) -->
+    <string name="solicitud_titulo_editar">Editar solicitud</string>
+    <string name="solicitud_boton_guardar">Guardar cambios</string>
+    <string name="solicitud_cargando_respuestas">Cargando tu solicitud</string>
+    <string name="solicitud_error_cargar_respuestas">No se ha podido cargar tu solicitud</string>
+    <string name="solicitud_error_no_modificable">Esta solicitud ya no está pendiente, así que no se puede modificar</string>
+    <string name="solicitud_error_guardar">No se han podido guardar los cambios. Inténtalo de nuevo</string>
+    <string name="solicitud_cambios_guardados_titulo">Cambios guardados</string>
+    <string name="solicitud_cambios_guardados_texto">La protectora verá tus respuestas actualizadas.</string>
+    <string name="mis_solicitudes_editar">Editar</string>
+    <string name="mis_solicitudes_cancelar">Cancelar solicitud</string>
+    <string name="mis_solicitudes_cancelar_titulo">¿Cancelar la solicitud?</string>
+    <string name="mis_solicitudes_cancelar_texto">La solicitud quedará como cancelada y no se podrá volver a activar. Si cambias de idea, podrás enviar una nueva.</string>
+    <string name="mis_solicitudes_cancelar_confirmar">Cancelar solicitud</string>
+    <string name="mis_solicitudes_cancelar_volver">Volver</string>
+    <string name="mis_solicitudes_error_no_modificable">Esa solicitud ya no está pendiente y no se puede cancelar</string>
+    <string name="mis_solicitudes_error_sin_conexion">No hay conexión. Comprueba tu conexión e inténtalo de nuevo</string>
+    <string name="mis_solicitudes_error_cancelar">No se ha podido cancelar la solicitud. Inténtalo de nuevo</string>
 </resources>

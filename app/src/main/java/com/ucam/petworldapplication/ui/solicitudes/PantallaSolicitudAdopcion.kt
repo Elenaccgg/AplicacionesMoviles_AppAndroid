@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -30,6 +31,8 @@ import com.ucam.petworldapplication.datos.modelo.Especie
 import com.ucam.petworldapplication.datos.modelo.TipoVivienda
 import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.BotonPrincipal
+import com.ucam.petworldapplication.ui.componentes.MensajeCargando
+import com.ucam.petworldapplication.ui.componentes.MensajeError
 import com.ucam.petworldapplication.ui.solicitudes.componentes.CabeceraAnimal
 import com.ucam.petworldapplication.ui.solicitudes.componentes.CampoTexto
 import com.ucam.petworldapplication.ui.solicitudes.componentes.Pregunta
@@ -49,6 +52,7 @@ fun PantallaSolicitudAdopcion(
         estado = estado,
         alVolver = alVolver,
         alReintentarAnimal = viewModel::cargarAnimal,
+        alReintentarRespuestas = viewModel::cargarRespuestas,
         alCambiarTipoVivienda = viewModel::alCambiarTipoVivienda,
         alCambiarJardinOTerraza = viewModel::alCambiarJardinOTerraza,
         alCambiarAlquiler = viewModel::alCambiarAlquiler,
@@ -59,7 +63,7 @@ fun PantallaSolicitudAdopcion(
         alPulsarEnviar = viewModel::enviar
     )
 
-    // La solicitud ya está en Firestore: al aceptar se vuelve a la ficha
+    // La solicitud (o sus cambios) ya está en Firestore: al aceptar se vuelve atrás
     if (estado.solicitudEnviada) {
         AlertDialog(
             onDismissRequest = alTerminar,
@@ -68,8 +72,22 @@ fun PantallaSolicitudAdopcion(
                     Text(stringResource(R.string.solicitud_confirmacion_aceptar))
                 }
             },
-            title = { Text(stringResource(R.string.solicitud_confirmacion_titulo)) },
-            text = { Text(stringResource(R.string.solicitud_confirmacion_texto)) }
+            title = {
+                Text(
+                    stringResource(
+                        if (estado.esEdicion) R.string.solicitud_cambios_guardados_titulo
+                        else R.string.solicitud_confirmacion_titulo
+                    )
+                )
+            },
+            text = {
+                Text(
+                    stringResource(
+                        if (estado.esEdicion) R.string.solicitud_cambios_guardados_texto
+                        else R.string.solicitud_confirmacion_texto
+                    )
+                )
+            }
         )
     }
 }
@@ -79,6 +97,7 @@ private fun ContenidoSolicitud(
     estado: EstadoFormularioSolicitud,
     alVolver: () -> Unit,
     alReintentarAnimal: () -> Unit,
+    alReintentarRespuestas: () -> Unit,
     alCambiarTipoVivienda: (TipoVivienda) -> Unit,
     alCambiarJardinOTerraza: (Boolean) -> Unit,
     alCambiarAlquiler: (Boolean) -> Unit,
@@ -92,7 +111,9 @@ private fun ContenidoSolicitud(
     Scaffold(
         topBar = {
             BarraSuperior(
-                titulo = stringResource(R.string.solicitud_titulo),
+                titulo = stringResource(
+                    if (estado.esEdicion) R.string.solicitud_titulo_editar else R.string.solicitud_titulo
+                ),
                 alVolver = alVolver
             )
         }
@@ -115,73 +136,94 @@ private fun ContenidoSolicitud(
             ) {
                 CabeceraAnimal(carga = estado.animal, alReintentar = alReintentarAnimal)
 
-                Pregunta(
-                    titulo = R.string.solicitud_pregunta_vivienda,
-                    error = estado.errorTipoVivienda
-                ) {
-                    SelectorOpciones(
-                        opciones = TipoVivienda.entries,
-                        seleccionada = estado.tipoVivienda,
-                        etiqueta = { it.etiqueta() },
-                        alElegir = alCambiarTipoVivienda
+                // Al editar, el formulario no se muestra hasta tener las respuestas guardadas
+                when {
+                    estado.cargandoRespuestas -> MensajeCargando(
+                        descripcion = stringResource(R.string.solicitud_cargando_respuestas),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(160.dp)
                     )
-                }
 
-                Pregunta(
-                    titulo = R.string.solicitud_pregunta_jardin,
-                    error = estado.errorJardinOTerraza
-                ) {
-                    SelectorSiNo(seleccionada = estado.tieneJardinOTerraza, alElegir = alCambiarJardinOTerraza)
-                }
-
-                Pregunta(
-                    titulo = R.string.solicitud_pregunta_alquiler,
-                    error = estado.errorAlquiler
-                ) {
-                    SelectorSiNo(seleccionada = estado.esAlquiler, alElegir = alCambiarAlquiler)
-                }
-
-                CampoTexto(
-                    valor = estado.experienciaPrevia,
-                    alCambiar = alCambiarExperienciaPrevia,
-                    etiqueta = R.string.solicitud_campo_experiencia,
-                    error = estado.errorExperienciaPrevia
-                )
-                CampoTexto(
-                    valor = estado.otrosAnimales,
-                    alCambiar = alCambiarOtrosAnimales,
-                    etiqueta = R.string.solicitud_campo_otros_animales,
-                    error = estado.errorOtrosAnimales
-                )
-                CampoTexto(
-                    valor = estado.horario,
-                    alCambiar = alCambiarHorario,
-                    etiqueta = R.string.solicitud_campo_horario,
-                    error = estado.errorHorario
-                )
-                CampoTexto(
-                    valor = estado.motivo,
-                    alCambiar = alCambiarMotivo,
-                    etiqueta = R.string.solicitud_campo_motivo,
-                    error = estado.errorMotivo,
-                    lineasMinimas = 4,
-                    ultimo = true
-                )
-
-                // Error del envío (sin conexión, ya pendiente...), justo encima del botón
-                if (estado.errorEnvio != null) {
-                    Text(
-                        text = stringResource(estado.errorEnvio),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error
+                    estado.errorCargaRespuestas != null -> MensajeError(
+                        mensaje = stringResource(estado.errorCargaRespuestas),
+                        alPulsarReintentar = alReintentarRespuestas,
+                        modifier = Modifier.fillMaxWidth()
                     )
-                }
 
-                BotonPrincipal(
-                    texto = stringResource(R.string.solicitud_boton_enviar),
-                    alPulsar = alPulsarEnviar,
-                    cargando = estado.enviando
-                )
+                    else -> {
+                        Pregunta(
+                            titulo = R.string.solicitud_pregunta_vivienda,
+                            error = estado.errorTipoVivienda
+                        ) {
+                            SelectorOpciones(
+                                opciones = TipoVivienda.entries,
+                                seleccionada = estado.tipoVivienda,
+                                etiqueta = { it.etiqueta() },
+                                alElegir = alCambiarTipoVivienda
+                            )
+                        }
+
+                        Pregunta(
+                            titulo = R.string.solicitud_pregunta_jardin,
+                            error = estado.errorJardinOTerraza
+                        ) {
+                            SelectorSiNo(seleccionada = estado.tieneJardinOTerraza, alElegir = alCambiarJardinOTerraza)
+                        }
+
+                        Pregunta(
+                            titulo = R.string.solicitud_pregunta_alquiler,
+                            error = estado.errorAlquiler
+                        ) {
+                            SelectorSiNo(seleccionada = estado.esAlquiler, alElegir = alCambiarAlquiler)
+                        }
+
+                        CampoTexto(
+                            valor = estado.experienciaPrevia,
+                            alCambiar = alCambiarExperienciaPrevia,
+                            etiqueta = R.string.solicitud_campo_experiencia,
+                            error = estado.errorExperienciaPrevia
+                        )
+                        CampoTexto(
+                            valor = estado.otrosAnimales,
+                            alCambiar = alCambiarOtrosAnimales,
+                            etiqueta = R.string.solicitud_campo_otros_animales,
+                            error = estado.errorOtrosAnimales
+                        )
+                        CampoTexto(
+                            valor = estado.horario,
+                            alCambiar = alCambiarHorario,
+                            etiqueta = R.string.solicitud_campo_horario,
+                            error = estado.errorHorario
+                        )
+                        CampoTexto(
+                            valor = estado.motivo,
+                            alCambiar = alCambiarMotivo,
+                            etiqueta = R.string.solicitud_campo_motivo,
+                            error = estado.errorMotivo,
+                            lineasMinimas = 4,
+                            ultimo = true
+                        )
+
+                        // Error del envío (sin conexión, ya pendiente...), justo encima del botón
+                        if (estado.errorEnvio != null) {
+                            Text(
+                                text = stringResource(estado.errorEnvio),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+
+                        BotonPrincipal(
+                            texto = stringResource(
+                                if (estado.esEdicion) R.string.solicitud_boton_guardar
+                                else R.string.solicitud_boton_enviar
+                            ),
+                            alPulsar = alPulsarEnviar,
+                            cargando = estado.enviando
+                        )
+                    }
+                }
             }
         }
     }
@@ -204,6 +246,7 @@ private fun VistaPrevia(estado: EstadoFormularioSolicitud) {
             estado = estado,
             alVolver = {},
             alReintentarAnimal = {},
+            alReintentarRespuestas = {},
             alCambiarTipoVivienda = {},
             alCambiarJardinOTerraza = {},
             alCambiarAlquiler = {},
@@ -268,6 +311,36 @@ private fun VistaPreviaSolicitudErrorEnvio() {
             horario = "Teletrabajo por las mañanas",
             motivo = "Queremos darle un hogar",
             errorEnvio = R.string.solicitud_error_sin_conexion
+        )
+    )
+}
+
+@Preview(name = "Editar solicitud", showBackground = true, heightDp = 1100)
+@Composable
+private fun VistaPreviaSolicitudEditar() {
+    VistaPrevia(
+        EstadoFormularioSolicitud(
+            animal = CargaAnimal.Listo(animalEjemplo),
+            esEdicion = true,
+            tipoVivienda = TipoVivienda.PISO,
+            tieneJardinOTerraza = false,
+            esAlquiler = true,
+            experienciaPrevia = "He tenido perro durante diez años",
+            otrosAnimales = "Un gato",
+            horario = "Teletrabajo por las mañanas",
+            motivo = "Queremos darle un hogar"
+        )
+    )
+}
+
+@Preview(name = "Editar: ya no está pendiente", showBackground = true)
+@Composable
+private fun VistaPreviaSolicitudNoModificable() {
+    VistaPrevia(
+        EstadoFormularioSolicitud(
+            animal = CargaAnimal.Listo(animalEjemplo),
+            esEdicion = true,
+            errorCargaRespuestas = R.string.solicitud_error_no_modificable
         )
     )
 }

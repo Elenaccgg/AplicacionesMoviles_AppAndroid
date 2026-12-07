@@ -257,6 +257,16 @@ Las fotos solo quedan en el móvil: no se suben a Firebase Storage.
 2. En el repositorio del área, inyecta `AlmacenFotos` y usa `crearUriParaCamara()` y `copiarAlAlmacenamientoInterno(uri)`, que devuelve la ruta de la copia.
 3. El ViewModel hace de puente entre los dos, igual que `PerfilViewModel`.
 
+### Notificaciones locales y WorkManager (F6-07)
+
+PetWorld registra tres canales de notificación en `NotificadorPetWorld` al arrancar en `PetWorldApp`: `canal_stock`, `canal_solicitudes` y `canal_visitas`. 
+
+**Cómo añadir una nueva notificación local:**
+1. Crear una clase anotada con `@HiltWorker` que extienda de `CoroutineWorker(contexto, workerParams)` en `tareas/`.
+2. Invocar `NotificadorPetWorld.mostrarNotificacion(...)` especificando el canal correspondiente (`CANAL_STOCK`, `CANAL_SOLICITUDES` o `CANAL_VISITAS`).
+3. Solicitar el permiso `POST_NOTIFICATIONS` en tiempo de uso con `SolicitadorPermisoNotificaciones` (API 33+).
+4. Programar la tarea con `WorkManager.getInstance(contexto).enqueue(...)`.
+
 ### Datos de ejemplo en Firestore
 
 Las colecciones `protectoras`, `animales` y `productos` se rellenan con los datos de ejemplo de [`docs/datos/`](docs/datos/) (4 protectoras, 20 animales y 15 productos). Los scripts de [`scripts/cargar-datos`](scripts/cargar-datos/) permiten cargarlos y borrarlos. Al cargarlos, cada documento usa como id el `id` del JSON (`protectora-01`, `animal-01`, `producto-01`...), que también se guarda como campo para que `toObject` lo rellene.
@@ -297,12 +307,6 @@ Solo se borran los documentos de `protectoras`, `animales` y `productos` cuyos i
 ## ⚙️ Decisiones técnicas
 
 - **Notificaciones con WorkManager** en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes. Las notificaciones se envían de forma segura a través de `NotificadorPetWorld` comprobando el permiso `POST_NOTIFICATIONS` en tiempo de uso (Android 13+). `PetWorldApp` implementa `Configuration.Provider` para inyectar dependencias Hilt en los `Worker`s mediante `HiltWorkerFactory`.
-
-**Cómo añadir una nueva notificación local (F6-01):**
-1. Crear una clase anotada con `@HiltWorker` que extienda de `CoroutineWorker(contexto, workerParams)` en `tareas/`.
-2. Invocar `NotificadorPetWorld.mostrarNotificacion(...)` especificando el canal correspondiente (`CANAL_STOCK`, `CANAL_SOLICITUDES` o `CANAL_VISITAS`).
-3. Solicitar el permiso `POST_NOTIFICATIONS` en tiempo de uso con `SolicitadorPermisoNotificaciones` (API 33+).
-4. Programar la tarea con `WorkManager.getInstance(contexto).enqueue(...)`.
 - **Sin notificaciones push de servidor**, porque Firebase Cloud Messaging con Cloud Functions requiere el plan de pago de Firebase.
 - **Fotos copiadas al almacenamiento interno** antes de guardar su ruta, porque las URIs del selector pueden dejar de ser accesibles.
 - **Photo Picker** para elegir fotos de la galería, que no necesita permiso de almacenamiento.

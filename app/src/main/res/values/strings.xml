@@ -84,6 +84,11 @@
     <string name="perfil_boton_reintentar">Reintentar</string>
     <string name="perfil_error_sin_conexion">No hay conexión. Revísala e inténtalo de nuevo</string>
     <string name="perfil_error_desconocido">No se ha podido cargar tu perfil. Inténtalo de nuevo</string>
+    <string name="perfil_foto">Foto de perfil</string>
+    <string name="perfil_boton_anadir_foto">Añadir foto</string>
+    <string name="perfil_boton_cambiar_foto">Cambiar foto</string>
+    <string name="perfil_error_foto">No se ha podido guardar la foto. Inténtalo de nuevo</string>
+    <string name="perfil_error_quitar_foto">No se ha podido quitar la foto. Inténtalo de nuevo</string>
 
     <!-- Ajustes -->
     <string name="ajustes_boton_cerrar_sesion">Cerrar sesión</string>
@@ -95,6 +100,7 @@
     <!-- Comunes -->
     <string name="comun_volver">Volver</string>
     <string name="comun_reintentar">Reintentar</string>
+    <string name="comun_cancelar">Cancelar</string>
 
     <!-- Tamaños de animal -->
     <string name="tamano_pequeno">Pequeño</string>
@@ -219,5 +225,11 @@
     <string name="estado_solicitud_rechazada">Rechazada</string>
     <string name="estado_solicitud_cancelada">Cancelada</string>
 
-
+    <!-- Selector de foto: cámara o galería -->
+    <string name="selector_foto_titulo">Elegir foto</string>
+    <string name="selector_foto_camara">Hacer foto</string>
+    <string name="selector_foto_galeria">Elegir de la galería</string>
+    <string name="selector_foto_quitar">Quitar foto</string>
+    <string name="selector_foto_sin_permiso_camara">Sin permiso de cámara no se puede hacer la foto. Puedes elegirla de la galería</string>
+    <string name="selector_foto_sin_app_camara">No hay ninguna aplicación de cámara disponible</string>
 </resources>

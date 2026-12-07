@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Carpeta temporal donde la app de cámara deja la foto antes de copiarla
+         al almacenamiento interno. Android la limpia si hace falta espacio -->
+    <cache-path
+        name="fotos_temporales"
+        path="fotos_temporales/" />
+</paths>

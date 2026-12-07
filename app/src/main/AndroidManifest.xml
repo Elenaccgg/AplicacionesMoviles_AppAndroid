@@ -5,6 +5,13 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Cámara para la foto de perfil y las fotos del hogar (F5-10, F5-04). Se pide al pulsar «Hacer foto» -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- La cámara no es obligatoria: la app se puede instalar en móviles o tablets sin cámara (queda la galería) -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <application
         android:name=".PetWorldApp"
@@ -39,6 +46,15 @@
                 android:name="androidx.work.WorkManagerInitializer"
                 android:value="androidx.startup"
                 tools:node="remove" />
+        <!-- Deja que la app de cámara guarde la foto en una carpeta de la app (F5-10) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
         </provider>
     </application>
 

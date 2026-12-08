@@ -151,7 +151,6 @@
 
     <!-- Reserva de visitas (F5-07) -->
     <string name="visitas_reservar_titulo">Reservar visita</string>
-    <string name="visitas_reservar_para">Visita para conocer a %1$s</string>
     <string name="visitas_horario_orientativo">Horario de atención: %1$s</string>
     <string name="visitas_campo_fecha">Fecha de la visita</string>
     <string name="visitas_campo_hora">Hora de la visita</string>
@@ -164,7 +163,6 @@
     <string name="visitas_error_fecha_pasada">No puedes reservar una visita en una fecha u hora ya transcurrida</string>
     <string name="visitas_error_sin_conexion">No hay conexión. Comprueba tu conexión e inténtalo de nuevo</string>
     <string name="visitas_error_envio">No se ha podido confirmar la reserva. Inténtalo de nuevo</string>
-    <string name="visitas_cargando_datos">Cargando datos de la reserva</string>
     <string name="visitas_error_datos">No se han podido cargar los datos de la protectora o el animal</string>
     <string name="visitas_dialogo_fecha_titulo">Seleccionar fecha</string>
     <string name="visitas_dialogo_hora_titulo">Seleccionar hora</string>

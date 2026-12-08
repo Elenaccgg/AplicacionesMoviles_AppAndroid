@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import java.util.TimeZone
 import javax.inject.Inject
 
 @HiltViewModel
@@ -78,33 +79,40 @@ class ReservarVisitaViewModel @Inject constructor(
             return
         }
 
-        val calendar = Calendar.getInstance().apply {
+        // Conversión segura de fecha UTC (de DatePicker) a zona horaria local
+        val utcCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
             timeInMillis = fechaMillis
-            set(Calendar.HOUR_OF_DAY, hora)
-            set(Calendar.MINUTE, minuto)
-            set(Calendar.SECOND, 0)
+        }
+        val localCalendar = Calendar.getInstance().apply {
+            set(
+                utcCalendar.get(Calendar.YEAR),
+                utcCalendar.get(Calendar.MONTH),
+                utcCalendar.get(Calendar.DAY_OF_MONTH),
+                hora,
+                minuto,
+                0
+            )
             set(Calendar.MILLISECOND, 0)
         }
 
-        if (calendar.timeInMillis <= System.currentTimeMillis()) {
+        if (localCalendar.timeInMillis <= System.currentTimeMillis()) {
             _estado.update { it.copy(errorFechaHora = R.string.visitas_error_fecha_pasada) }
             return
         }
 
         val animal = (actual.animal as? CargaAnimal.Listo)?.animal
-        val protectora = actual.protectora
-        if (animal == null || protectora == null) {
+        if (animal == null) {
             _estado.update { it.copy(errorEnvio = R.string.visitas_error_datos) }
             return
         }
 
-        val timestamp = Timestamp(calendar.time)
+        val timestamp = Timestamp(localCalendar.time)
 
         _estado.update { it.copy(enviando = true, errorEnvio = null) }
         viewModelScope.launch {
             val resultado = repositorioVisitas.crearVisita(
                 idAnimal = animal.id,
-                idProtectora = protectora.id,
+                idProtectora = animal.idProtectora, // Usa directamente idProtectora que viene en el animal
                 fechaHora = timestamp
             )
             _estado.update {

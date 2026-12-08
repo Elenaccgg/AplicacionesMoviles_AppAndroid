@@ -10,13 +10,15 @@ import com.ucam.petworldapplication.datos.repositorio.RepositorioFotoPerfil
 import com.ucam.petworldapplication.datos.repositorio.RepositorioFotoPerfilDataStore
 import com.ucam.petworldapplication.datos.repositorio.RepositorioProductos
 import com.ucam.petworldapplication.datos.repositorio.RepositorioProductosFirestore
+import com.ucam.petworldapplication.datos.repositorio.RepositorioSolicitudes
+import com.ucam.petworldapplication.datos.repositorio.RepositorioSolicitudesFirestore
+import com.ucam.petworldapplication.datos.repositorio.RepositorioVisitas
+import com.ucam.petworldapplication.datos.repositorio.RepositorioVisitasFirestore
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-import com.ucam.petworldapplication.datos.repositorio.RepositorioSolicitudes
-import com.ucam.petworldapplication.datos.repositorio.RepositorioSolicitudesFirestore
 
 /**
  * Dice a Hilt qué implementación entregar cuando alguien pide un repositorio.
@@ -46,6 +48,13 @@ abstract class ModuloRepositorios {
     abstract fun vincularRepositorioSolicitudes(
         implementacion: RepositorioSolicitudesFirestore
     ): RepositorioSolicitudes
+
+    // Cuando se pida un RepositorioVisitas, Hilt entrega el que guarda en Firestore
+    @Binds
+    @Singleton
+    abstract fun vincularRepositorioVisitas(
+        implementacion: RepositorioVisitasFirestore
+    ): RepositorioVisitas
 
     // Cuando se pida un RepositorioPreferencias, Hilt entrega el que usa DataStore
     @Binds

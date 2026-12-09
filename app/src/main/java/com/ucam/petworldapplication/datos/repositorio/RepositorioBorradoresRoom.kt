@@ -3,8 +3,8 @@ package com.ucam.petworldapplication.datos.repositorio
 import com.ucam.petworldapplication.datos.local.dao.DaoBorradorSolicitud
 import com.ucam.petworldapplication.datos.local.entidades.aBorrador
 import com.ucam.petworldapplication.datos.local.entidades.aEntidad
+import com.ucam.petworldapplication.datos.local.usarRoom
 import com.ucam.petworldapplication.datos.modelo.BorradorSolicitud
-import com.ucam.petworldapplication.datos.remoto.usarRoom
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 

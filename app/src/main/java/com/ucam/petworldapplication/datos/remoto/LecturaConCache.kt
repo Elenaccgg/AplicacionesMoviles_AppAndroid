@@ -1,6 +1,7 @@
 package com.ucam.petworldapplication.datos.remoto
 
 import android.util.Log
+import com.ucam.petworldapplication.datos.local.usarRoom
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -56,21 +57,4 @@ suspend fun <T> leer(etiquetaLog: String, lectura: suspend () -> T): Result<T> =
     } catch (e: Exception) {
         Log.w(etiquetaLog, "No se pudieron leer los datos", e)
         Result.failure(e)
-    }
-
-// Si Room falla, se apunta en el Logcat y se sigue como si no hubiera caché,
-// para que un problema del móvil no rompa la pantalla.
-// También la usa RepositorioBorradoresRoom (F5-03)
-suspend fun <T> usarRoom(
-    etiquetaLog: String,
-    accion: String,
-    operacion: suspend () -> T
-): T? =
-    try {
-        operacion()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Log.w(etiquetaLog, "No se pudo $accion", e)
-        null
     }

@@ -229,6 +229,7 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 - `datos/local/basedatos`: `BaseDatosPetWorld` (tablas y versión) y `Conversores` (guardan la lista de fotos y los enums como texto).
 - `datos/local/entidades`: una entidad por tabla, con sus funciones para pasarla al modelo de la app y al revés.
 - `datos/local/dao`: las consultas de cada tabla.
+- `datos/local/UsarRoom`: `usarRoom` ejecuta una operación de Room y, si falla, lo apunta en el Logcat y sigue como si no hubiera datos guardados, para que un problema del móvil no rompa la pantalla. La usan `LecturaConCache` y `RepositorioBorradoresRoom`.
 - `di/ModuloBaseDatos`: crea la base de datos con Hilt y entrega sus DAO.
 - `datos/remoto/LecturaConCache`: decide si los datos se leen de Firestore o de la copia de Room. La comparten los repositorios con caché (`RepositorioAnimalesFirestore` y `RepositorioProductosFirestore`).
 
@@ -240,7 +241,7 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 - `SolicitudViewModel` recupera el borrador al abrir el cuestionario, lo guarda medio segundo después de cada cambio y al salir de la pantalla, y lo borra cuando la solicitud se envía con éxito. Si se vacían todas las respuestas, el borrador se borra.
 - Solo se usa al **crear** una solicitud: al editarla (F5-06), las respuestas salen de Firestore.
 - Las fotos del hogar (F5-04) pueden guardarse en `rutasFotosHogar`, que ya existe en el modelo y en la tabla.
-- 
+
 **Cómo añadir una tabla:**
 1. Crea la entidad en `entidades` y su DAO en `dao`. Si guarda datos de un usuario, añade `idUsuario` y filtra por él en las consultas.
 2. Añade la entidad a `entities` en `BaseDatosPetWorld` y su DAO como `abstract fun`, y **sube `version` en 1**.

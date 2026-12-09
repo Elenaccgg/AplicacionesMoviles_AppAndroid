@@ -59,8 +59,9 @@ suspend fun <T> leer(etiquetaLog: String, lectura: suspend () -> T): Result<T> =
     }
 
 // Si Room falla, se apunta en el Logcat y se sigue como si no hubiera caché,
-// para que un problema del móvil no rompa la pantalla
-private suspend fun <T> usarRoom(
+// para que un problema del móvil no rompa la pantalla.
+// También la usa RepositorioBorradoresRoom (F5-03)
+suspend fun <T> usarRoom(
     etiquetaLog: String,
     accion: String,
     operacion: suspend () -> T

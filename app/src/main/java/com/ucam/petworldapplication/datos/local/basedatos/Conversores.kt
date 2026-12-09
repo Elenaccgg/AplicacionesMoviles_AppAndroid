@@ -1,10 +1,11 @@
 package com.ucam.petworldapplication.datos.local.basedatos
 
 import androidx.room.TypeConverter
+import com.ucam.petworldapplication.datos.modelo.CategoriaProducto
 import com.ucam.petworldapplication.datos.modelo.Especie
 import com.ucam.petworldapplication.datos.modelo.Sexo
 import com.ucam.petworldapplication.datos.modelo.Tamano
-import com.ucam.petworldapplication.datos.modelo.CategoriaProducto
+import com.ucam.petworldapplication.datos.modelo.TipoVivienda
 
 // Separa las URL de las fotos dentro de un mismo texto.
 // En una URL el carácter | siempre va codificado (%7C), así que no se confunde
@@ -53,4 +54,14 @@ class Conversores {
     @TypeConverter
     fun textoACategoria(texto: String): CategoriaProducto =
         CategoriaProducto.entries.firstOrNull { it.name == texto } ?: CategoriaProducto.ACCESORIOS
+
+    // Tipo de vivienda del borrador de solicitud. A diferencia de los otros enums,
+    // si el texto no es un valor conocido se devuelve null y no un valor
+    // por defecto: así el borrador no marca una respuesta que el usuario no ha elegido
+    @TypeConverter
+    fun tipoViviendaATexto(tipo: TipoVivienda?): String? = tipo?.name
+
+    @TypeConverter
+    fun textoATipoVivienda(texto: String?): TipoVivienda? =
+        TipoVivienda.entries.firstOrNull { it.name == texto }
 }

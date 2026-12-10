@@ -1,0 +1,254 @@
+package com.ucam.petworldapplication.ui.visitas
+
+import android.content.res.Configuration
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.firebase.Timestamp
+import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.datos.modelo.Animal
+import com.ucam.petworldapplication.datos.modelo.EstadoVisita
+import com.ucam.petworldapplication.datos.modelo.Protectora
+import com.ucam.petworldapplication.datos.modelo.Visita
+import com.ucam.petworldapplication.ui.componentes.BarraSuperior
+import com.ucam.petworldapplication.ui.componentes.MensajeCargando
+import com.ucam.petworldapplication.ui.componentes.MensajeError
+import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
+import com.ucam.petworldapplication.ui.visitas.componentes.TarjetaVisita
+import java.util.Date
+
+@Composable
+fun PantallaMisVisitas(
+    alVolver: () -> Unit,
+    alPulsarAnimal: (idAnimal: String) -> Unit,
+    alExplorarAnimales: () -> Unit,
+    viewModel: MisVisitasViewModel = hiltViewModel()
+) {
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+
+    ContenidoMisVisitas(
+        estado = estado,
+        alVolver = alVolver,
+        alPulsarAnimal = alPulsarAnimal,
+        alExplorarAnimales = alExplorarAnimales,
+        alReintentar = viewModel::cargarVisitas
+    )
+}
+
+@Composable
+private fun ContenidoMisVisitas(
+    estado: EstadoMisVisitas,
+    alVolver: () -> Unit,
+    alPulsarAnimal: (String) -> Unit,
+    alExplorarAnimales: () -> Unit,
+    alReintentar: () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            BarraSuperior(
+                titulo = stringResource(R.string.mis_visitas_titulo),
+                alVolver = alVolver
+            )
+        }
+    ) { margenes ->
+        Column(
+            modifier = Modifier
+                .padding(margenes)
+                .fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            when (estado) {
+                EstadoMisVisitas.Cargando ->
+                    MensajeCargando(stringResource(R.string.mis_visitas_cargando))
+
+                EstadoMisVisitas.Error ->
+                    MensajeError(
+                        mensaje = stringResource(R.string.mis_visitas_error),
+                        alPulsarReintentar = alReintentar
+                    )
+
+                is EstadoMisVisitas.Exito ->
+                    if (estado.estaVacia) {
+                        SinVisitas(alExplorarAnimales = alExplorarAnimales)
+                    } else {
+                        // En pantallas anchas la lista no pasa de 600 dp y queda centrada
+                        LazyColumn(
+                            modifier = Modifier
+                                .widthIn(max = 600.dp)
+                                .fillMaxWidth(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            seccionVisitas(
+                                titulo = R.string.mis_visitas_proximas,
+                                vacia = R.string.mis_visitas_sin_proximas,
+                                visitas = estado.proximas,
+                                alPulsarAnimal = alPulsarAnimal
+                            )
+                            if (estado.anteriores.isNotEmpty()) {
+                                seccionVisitas(
+                                    titulo = R.string.mis_visitas_anteriores,
+                                    vacia = null,
+                                    visitas = estado.anteriores,
+                                    alPulsarAnimal = alPulsarAnimal
+                                )
+                            }
+                        }
+                    }
+            }
+        }
+    }
+}
+
+/** Un título («Próximas» o «Anteriores») seguido de sus visitas. */
+private fun LazyListScope.seccionVisitas(
+    @StringRes titulo: Int,
+    @StringRes vacia: Int?,
+    visitas: List<VisitaConDetalles>,
+    alPulsarAnimal: (String) -> Unit
+) {
+    item(key = "titulo_$titulo") {
+        Text(
+            text = stringResource(titulo),
+            style = MaterialTheme.typography.titleMedium,
+            // TalkBack lo anuncia como encabezado y permite saltar de sección en sección
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .semantics { heading() }
+        )
+    }
+    if (visitas.isEmpty() && vacia != null) {
+        item(key = "vacia_$titulo") {
+            Text(
+                text = stringResource(vacia),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+    items(visitas, key = { it.visita.id }) { elemento ->
+        TarjetaVisita(
+            elemento = elemento,
+            alPulsar = { alPulsarAnimal(elemento.visita.idAnimal) }
+        )
+    }
+}
+
+/**
+ * Sin ninguna visita: invita a ir a Adopciones en lugar de dejar la pantalla en blanco.
+ * No usa MensajeVacio porque ocupa toda la pantalla y dejaría el botón fuera.
+ */
+@Composable
+private fun SinVisitas(alExplorarAnimales: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = stringResource(R.string.mis_visitas_vacio),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center
+        )
+        TextButton(onClick = alExplorarAnimales) {
+            Text(stringResource(R.string.mis_visitas_explorar))
+        }
+    }
+}
+
+// ---------- Previews ----------
+
+private val protectoraEjemplo = Protectora(id = "p1", nombre = "Huellas de Murcia")
+
+private fun visitaEjemplo(id: String, nombre: String, diasDesdeHoy: Int, estado: EstadoVisita) =
+    VisitaConDetalles(
+        visita = Visita(
+            id = id,
+            idAnimal = "a$id",
+            fechaHora = Timestamp(Date(System.currentTimeMillis() + diasDesdeHoy * 86_400_000L)),
+            estado = estado
+        ),
+        animal = Animal(id = "a$id", nombre = nombre),
+        protectora = protectoraEjemplo
+    )
+
+@Composable
+private fun VistaPrevia(estado: EstadoMisVisitas) {
+    PetWorldApplicationTheme {
+        ContenidoMisVisitas(
+            estado = estado,
+            alVolver = {},
+            alPulsarAnimal = {},
+            alExplorarAnimales = {},
+            alReintentar = {}
+        )
+    }
+}
+
+@Preview(name = "Claro", showBackground = true, heightDp = 800)
+@Preview(name = "Oscuro", showBackground = true, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Ancha", showBackground = true, widthDp = 840, heightDp = 700)
+@Composable
+private fun VistaPreviaMisVisitas() {
+    VistaPrevia(
+        EstadoMisVisitas.Exito(
+            proximas = listOf(
+                visitaEjemplo("1", "Luna", 2, EstadoVisita.PROGRAMADA),
+                visitaEjemplo("2", "Bruno", 7, EstadoVisita.PROGRAMADA)
+            ),
+            anteriores = listOf(
+                visitaEjemplo("3", "Copito", -3, EstadoVisita.PROGRAMADA),
+                visitaEjemplo("4", "Salem", 5, EstadoVisita.CANCELADA)
+            )
+        )
+    )
+}
+
+@Preview(name = "Solo anteriores", showBackground = true)
+@Composable
+private fun VistaPreviaMisVisitasSinProximas() {
+    VistaPrevia(
+        EstadoMisVisitas.Exito(
+            proximas = emptyList(),
+            anteriores = listOf(visitaEjemplo("3", "Copito", -3, EstadoVisita.PROGRAMADA))
+        )
+    )
+}
+
+@Preview(name = "Vacía", showBackground = true)
+@Composable
+private fun VistaPreviaMisVisitasVacia() {
+    VistaPrevia(EstadoMisVisitas.Exito(proximas = emptyList(), anteriores = emptyList()))
+}
+
+@Preview(name = "Error", showBackground = true)
+@Composable
+private fun VistaPreviaMisVisitasError() {
+    VistaPrevia(EstadoMisVisitas.Error)
+}

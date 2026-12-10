@@ -10,10 +10,11 @@ Práctica final de la asignatura **Aplicaciones para dispositivos móviles** · 
 
 | Integrante | GitHub | Responsabilidades principales |
 |---|---|---|
-| Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Cuenta (registro, inicio de sesión, perfil y ajustes) · Firebase y datos · Room · Tienda |
-| Manuel Tijeras Piñero | [@mtijeras](https://github.com/mtijeras) | Catálogo de adopción · Tienda · Revisión de seguridad |
-| Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Mapa · Visitas · Notificaciones · CI |
-| María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Diseño · Solicitudes de adopción · Tablet |
+| Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Cuenta (registro, inicio de sesión, perfil y ajustes) · Firebase y datos · Room · Foto de perfil · Tienda · Revisión de seguridad |
+| Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Mapa · Ficha del animal · Inicio · Reserva de visitas · Notificaciones · CI |
+| María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Diseño · Filtros de adopción · Solicitudes de adopción · Mis visitas · Tablet |
+
+Manuel Tijeras ([@mtijeras](https://github.com/mtijeras)) formó parte del equipo al principio, con los modelos de datos y datos de ejemplo y la primera versión del catálogo de una protectora. Después dejó el grupo y sus tareas se repartieron entre los tres.
 
 ## 🐾 Sobre la app
 
@@ -146,7 +147,7 @@ Cada área de `ui/` contiene sus pantallas, sus ViewModels y sus estados. Las co
 
 ## 🧭 Navegación
 
-La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizados en dos grafos: `GrafoAcceso` (login y registro) y `GrafoPrincipal` (el resto). Si hay sesión iniciada, la app arranca directamente en Inicio. Al cerrar sesión se limpia la pila de navegación.
+La app tiene **14 destinos** en Navigation Compose con rutas tipadas, organizados en dos grafos: `GrafoAcceso` (login y registro) y `GrafoPrincipal` (el resto). Si hay sesión iniciada, la app arranca directamente en Inicio. Al cerrar sesión se limpia la pila de navegación.
 
 | Pantalla | Ruta | Propósito | Parámetros |
 |---|---|---|---|
@@ -162,6 +163,9 @@ La app tiene **12 destinos** en Navigation Compose con rutas tipadas, organizado
 | Detalle de producto | `RutaDetalleProducto` | Ficha del producto, favorito y aviso de stock | `idProducto` |
 | Perfil | `RutaPerfil` | Datos del usuario, solicitudes, visitas y favoritos | — |
 | Ajustes | `RutaAjustes` | Notificaciones, tema y cerrar sesión | — |
+| Mis solicitudes | `RutaMisSolicitudes` | Solicitudes enviadas y su estado; desde aquí se editan o cancelan | — |
+| Mis visitas | `RutaMisVisitas` | Visitas próximas y anteriores; desde aquí se modifican, anulan o se ve su QR | — |
+
 **Recorrido de adopción:** la pestaña Adopciones abre el mapa de protectoras; al pulsar una protectora se abren sus animales, y desde ahí la ficha de cada animal. La pestaña sigue marcada en todas esas pantallas.
 
 **Diseño adaptativo:** en móvil se usa una barra inferior (Inicio, Adopciones, Tienda, Perfil); en pantallas anchas, un `NavigationRail` lateral y vista lista-detalle.
@@ -267,7 +271,7 @@ Las fotos solo quedan en el móvil: no se suben a Firebase Storage.
 
 ### Notificaciones locales y WorkManager (F6-07)
 
-PetWorld registra tres canales de notificación en `NotificadorPetWorld` al arrancar en `PetWorldApp`: `canal_stock`, `canal_solicitudes` y `canal_visitas`. 
+PetWorld registra tres canales de notificación en `NotificadorPetWorld` al arrancar en `PetWorldApp`: `canal_stock`, `canal_solicitudes` y `canal_visitas`.
 
 **Cómo añadir una nueva notificación local:**
 1. Crear una clase anotada con `@HiltWorker` que extienda de `CoroutineWorker(contexto, workerParams)` en `tareas/`.

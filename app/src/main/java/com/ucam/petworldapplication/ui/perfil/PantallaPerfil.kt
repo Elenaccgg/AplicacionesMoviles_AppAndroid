@@ -47,6 +47,7 @@ import java.io.File
 fun PantallaPerfil(
     alAbrirAjustes: () -> Unit,
     alAbrirMisSolicitudes: () -> Unit,
+    alAbrirMisVisitas: () -> Unit,
     viewModel: PerfilViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -60,7 +61,8 @@ fun PantallaPerfil(
         alReintentar = viewModel::cargarPerfil,
         alCambiarFoto = { mostrarSelectorFoto = true },
         alAbrirAjustes = alAbrirAjustes,
-        alAbrirMisSolicitudes = alAbrirMisSolicitudes
+        alAbrirMisSolicitudes = alAbrirMisSolicitudes,
+        alAbrirMisVisitas = alAbrirMisVisitas
     )
 
     // Está siempre en la pantalla para recibir la foto al volver de la cámara o la galería.
@@ -82,7 +84,8 @@ private fun ContenidoPerfil(
     alReintentar: () -> Unit,
     alCambiarFoto: () -> Unit,
     alAbrirAjustes: () -> Unit,
-    alAbrirMisSolicitudes: () -> Unit
+    alAbrirMisSolicitudes: () -> Unit,
+    alAbrirMisVisitas: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -169,7 +172,14 @@ private fun ContenidoPerfil(
                 Text(stringResource(R.string.perfil_boton_mis_solicitudes))
             }
 
-            // Aquí irán «Mis visitas» (F5-12) y «Mis favoritos» (F6-06)
+            OutlinedButton(
+                onClick = alAbrirMisVisitas,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.perfil_boton_mis_visitas))
+            }
+
+            // Aquí irá «Mis favoritos» (F6-06)
         }
     }
 }
@@ -221,7 +231,8 @@ private fun VistaPreviaPerfil() {
             alReintentar = {},
             alCambiarFoto = {},
             alAbrirAjustes = {},
-            alAbrirMisSolicitudes = {}
+            alAbrirMisSolicitudes = {},
+            alAbrirMisVisitas = {}
         )
     }
 }

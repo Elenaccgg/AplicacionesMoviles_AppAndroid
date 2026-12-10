@@ -14,7 +14,7 @@ import kotlinx.coroutines.withTimeout
 import javax.inject.Inject
 
 /**
- * Guarda las reservas de visitas en la colección `visitas` de Firestore (F5-07).
+ * Guarda y lee las reservas de visitas en la colección `visitas` de Firestore (F5-07 y F5-12).
  */
 class RepositorioVisitasFirestore @Inject constructor(
     private val firestore: FirebaseFirestore,
@@ -61,9 +61,50 @@ class RepositorioVisitasFirestore @Inject constructor(
         }
     }
 
+    override suspend fun obtenerMisVisitas(): Result<List<Visita>> {
+        val idUsuario = auth.currentUser?.uid
+            ?: return Result.failure(IllegalStateException("No hay sesión iniciada"))
+
+        return try {
+            // Solo se filtra por usuario: el orden se decide en el ViewModel (próximas y anteriores),
+            // así no hace falta un índice compuesto en Firestore
+            val consulta = coleccion
+                .whereEqualTo(CAMPO_ID_USUARIO, idUsuario)
+                .get()
+                .await()
+
+            // Sin conexión y sin nada guardado, Firestore devuelve una lista vacía desde su caché.
+            // Así no parecería que el usuario no tiene visitas: se trata como error
+            if (consulta.isEmpty && consulta.metadata.isFromCache) {
+                throw FirebaseFirestoreException(
+                    "Sin conexión y sin datos guardados",
+                    FirebaseFirestoreException.Code.UNAVAILABLE
+                )
+            }
+
+            // Cada documento se lee por separado: si uno está mal escrito en la consola,
+            // se salta y se muestran los demás
+            val visitas = consulta.documents.mapNotNull { documento ->
+                try {
+                    documento.toObject(Visita::class.java)
+                } catch (e: RuntimeException) {
+                    Log.w(ETIQUETA_LOG, "Visita ${documento.id} con datos no válidos", e)
+                    null
+                }
+            }
+            Result.success(visitas)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(ETIQUETA_LOG, "No se pudieron leer las visitas", e)
+            Result.failure(e)
+        }
+    }
+
     private companion object {
         const val ETIQUETA_LOG = "RepositorioVisitas"
         const val COLECCION_VISITAS = "visitas"
+        const val CAMPO_ID_USUARIO = "idUsuario"
         const val TIEMPO_MAXIMO_MS = 10_000L
     }
 }

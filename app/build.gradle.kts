@@ -103,4 +103,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
+
+    // Generación de códigos QR (F7-02)
+    implementation(libs.zxing.core)
 }

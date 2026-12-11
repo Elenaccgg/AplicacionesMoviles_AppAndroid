@@ -26,6 +26,7 @@ import com.ucam.petworldapplication.ui.solicitudes.PantallaMisSolicitudes
 import com.ucam.petworldapplication.ui.solicitudes.PantallaSolicitudAdopcion
 import com.ucam.petworldapplication.ui.tienda.PantallaDetalleProducto
 import com.ucam.petworldapplication.ui.tienda.PantallaTienda
+import com.ucam.petworldapplication.ui.visitas.PantallaMisVisitas
 import com.ucam.petworldapplication.ui.visitas.PantallaReservarVisita
 
 @Composable
@@ -161,7 +162,15 @@ fun NavegacionApp(
                 composable<RutaPerfil> {
                     PantallaPerfil(
                         alAbrirAjustes = { navController.navigate(RutaAjustes) },
-                        alAbrirMisSolicitudes = { navController.navigate(RutaMisSolicitudes) }
+                        alAbrirMisSolicitudes = { navController.navigate(RutaMisSolicitudes) },
+                        alAbrirMisVisitas = { navController.navigate(RutaMisVisitas) }
+                    )
+                }
+                composable<RutaMisVisitas> {
+                    PantallaMisVisitas(
+                        alVolver = { navController.popBackStack() },
+                        alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) },
+                        alExplorarAnimales = { navController.navigate(RutaMapaProtectoras()) }
                     )
                 }
                 composable<RutaMisSolicitudes> {

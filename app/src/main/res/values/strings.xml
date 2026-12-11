@@ -268,4 +268,19 @@
     <string name="mis_solicitudes_error_no_modificable">Esa solicitud ya no está pendiente y no se puede cancelar</string>
     <string name="mis_solicitudes_error_sin_conexion">No hay conexión. Comprueba tu conexión e inténtalo de nuevo</string>
     <string name="mis_solicitudes_error_cancelar">No se ha podido cancelar la solicitud. Inténtalo de nuevo</string>
+    <!-- Mis visitas (F5-12) -->
+    <string name="perfil_boton_mis_visitas">Mis visitas</string>
+    <string name="mis_visitas_titulo">Mis visitas</string>
+    <string name="mis_visitas_cargando">Cargando tus visitas</string>
+    <string name="mis_visitas_error">No se han podido cargar tus visitas</string>
+    <string name="mis_visitas_vacio">Todavía no has reservado ninguna visita</string>
+    <string name="mis_visitas_explorar">Explorar animales</string>
+    <string name="mis_visitas_proximas">Próximas</string>
+    <string name="mis_visitas_anteriores">Anteriores</string>
+    <string name="mis_visitas_sin_proximas">No tienes visitas próximas</string>
+    <string name="mis_visitas_animal_desconocido">Animal no disponible</string>
+    <string name="estado_visita_programada">Programada</string>
+    <string name="estado_visita_pasada">Pasada</string>
+    <string name="estado_visita_anulada">Anulada</string>
+
 </resources>

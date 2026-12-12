@@ -157,7 +157,7 @@ fun NavegacionApp(
                 }
                 composable<RutaDetalleProducto> {
                     PantallaDetalleProducto(
-                        alVolver = { navController.popBackStack()}
+                        alVolver = { navController.popBackStack() }
                     )
                 }
                 composable<RutaPerfil> {
@@ -181,7 +181,10 @@ fun NavegacionApp(
                         alExplorarAnimales = { navController.navigate(RutaMapaProtectoras()) },
                         alEditarSolicitud = { idAnimal, idSolicitud ->
                             navController.navigate(
-                                RutaSolicitudAdopcion(idAnimal = idAnimal, idSolicitud = idSolicitud)
+                                RutaSolicitudAdopcion(
+                                    idAnimal = idAnimal,
+                                    idSolicitud = idSolicitud
+                                )
                             )
                         }
                     )

@@ -15,6 +15,8 @@ import com.ucam.petworldapplication.datos.modelo.TipoVivienda
  *
  * El mismo estado sirve para crear una solicitud y para editarla (F5-06): [esEdicion] es
  * true si se ha abierto con un idSolicitud.
+ *
+ * Las fotos del hogar (F5-04) son opcionales y solo se guardan en el móvil.
  */
 data class EstadoFormularioSolicitud(
     val animal: CargaAnimal = CargaAnimal.Cargando,
@@ -33,6 +35,11 @@ data class EstadoFormularioSolicitud(
     val horario: String = "",
     val motivo: String = "",
 
+    // Fotos del hogar (F5-04): rutas de los archivos en el móvil
+    val rutasFotosHogar: List<String> = emptyList(),
+    val anadiendoFoto: Boolean = false, // Mientras se copia la foto a la carpeta de la app
+    @StringRes val errorFotos: Int? = null,
+
     // Errores de cada campo (null si está bien)
     @StringRes val errorTipoVivienda: Int? = null,
     @StringRes val errorJardinOTerraza: Int? = null,
@@ -46,7 +53,14 @@ data class EstadoFormularioSolicitud(
     val enviando: Boolean = false,
     @StringRes val errorEnvio: Int? = null,
     val solicitudEnviada: Boolean = false
-)
+) {
+    // El botón «Añadir foto» solo se activa si cabe otra foto y no hay nada en curso
+    val puedeAnadirFoto: Boolean
+        get() = rutasFotosHogar.size < MAX_FOTOS_HOGAR && !anadiendoFoto && !enviando
+}
+
+/** Número máximo de fotos del hogar por solicitud. */
+const val MAX_FOTOS_HOGAR = 5
 
 /**
  * Carga del animal que se muestra arriba del formulario.

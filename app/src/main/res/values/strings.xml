@@ -300,4 +300,12 @@
     <string name="estado_visita_pasada">Pasada</string>
     <string name="estado_visita_anulada">Anulada</string>
 
+    <!-- Fotos del hogar (F5-04) -->
+    <string name="solicitud_fotos_titulo">Fotos del hogar (opcional)</string>
+    <string name="solicitud_fotos_explicacion">Puedes añadir hasta %1$d fotos de donde vivirá. Se guardan solo en tu móvil: no se envían a la protectora.</string>
+    <string name="solicitud_fotos_anadir">Añadir foto (%1$d/%2$d)</string>
+    <string name="solicitud_fotos_miniatura">Foto del hogar %1$d</string>
+    <string name="solicitud_fotos_quitar">Quitar la foto %1$d</string>
+    <string name="solicitud_error_foto">No se ha podido guardar la foto. Inténtalo de nuevo</string>
+
 </resources>

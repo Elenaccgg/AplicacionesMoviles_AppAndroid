@@ -10,6 +10,8 @@ import com.ucam.petworldapplication.datos.repositorio.RepositorioBorradores
 import com.ucam.petworldapplication.datos.repositorio.RepositorioBorradoresRoom
 import com.ucam.petworldapplication.datos.repositorio.RepositorioFotoPerfil
 import com.ucam.petworldapplication.datos.repositorio.RepositorioFotoPerfilDataStore
+import com.ucam.petworldapplication.datos.repositorio.RepositorioFotosHogar
+import com.ucam.petworldapplication.datos.repositorio.RepositorioFotosHogarRoom
 import com.ucam.petworldapplication.datos.repositorio.RepositorioProductos
 import com.ucam.petworldapplication.datos.repositorio.RepositorioProductosFirestore
 import com.ucam.petworldapplication.datos.repositorio.RepositorioSolicitudes
@@ -86,4 +88,11 @@ abstract class ModuloRepositorios {
     abstract fun vincularRepositorioBorradores(
         implementacion: RepositorioBorradoresRoom
     ): RepositorioBorradores
+
+    // Cuando se pida un RepositorioFotosHogar, Hilt entrega el que guarda en el móvil (F5-04)
+    @Binds
+    @Singleton
+    abstract fun vincularRepositorioFotosHogar(
+        implementacion: RepositorioFotosHogarRoom
+    ): RepositorioFotosHogar
 }

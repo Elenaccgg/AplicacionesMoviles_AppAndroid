@@ -155,9 +155,10 @@ fun NavegacionApp(
                         }
                     )
                 }
-                composable<RutaDetalleProducto> { entrada ->
-                    val ruta = entrada.toRoute<RutaDetalleProducto>()
-                    PantallaDetalleProducto(idProducto = ruta.idProducto)
+                composable<RutaDetalleProducto> {
+                    PantallaDetalleProducto(
+                        alVolver = { navController.popBackStack() }
+                    )
                 }
                 composable<RutaPerfil> {
                     PantallaPerfil(
@@ -180,7 +181,10 @@ fun NavegacionApp(
                         alExplorarAnimales = { navController.navigate(RutaMapaProtectoras()) },
                         alEditarSolicitud = { idAnimal, idSolicitud ->
                             navController.navigate(
-                                RutaSolicitudAdopcion(idAnimal = idAnimal, idSolicitud = idSolicitud)
+                                RutaSolicitudAdopcion(
+                                    idAnimal = idAnimal,
+                                    idSolicitud = idSolicitud
+                                )
                             )
                         }
                     )

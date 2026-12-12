@@ -211,6 +211,23 @@
     <string name="tienda_disponible">Disponible</string>
     <string name="tienda_agotado">Agotado</string>
 
+    <!-- Detalle de producto -->
+    <string name="detalle_producto_titulo">Ficha del producto</string>
+    <string name="detalle_producto_cargando">Cargando producto</string>
+    <string name="detalle_producto_error">No se ha podido cargar el producto. Inténtalo de nuevo</string>
+    <string name="detalle_producto_no_encontrado">No se ha encontrado el producto</string>
+    <string name="detalle_producto_seccion_descripcion">Descripción</string>
+    <string name="detalle_producto_seccion_caracteristicas">Características</string>
+    <string name="detalle_producto_categoria">Categoría</string>
+    <string name="detalle_producto_tipo_animal">Para</string>
+    <string name="detalle_producto_para_todos">Todos los animales</string>
+    <string name="detalle_producto_stock">Unidades</string>
+    <string name="detalle_producto_aviso_agotado">Ahora mismo no quedan unidades de este producto</string>
+    <plurals name="detalle_producto_unidades">
+        <item quantity="one">%d unidad</item>
+        <item quantity="other">%d unidades</item>
+    </plurals>
+
     <!-- Categorías de producto -->
     <string name="categoria_alimentacion">Alimentación</string>
     <string name="categoria_juguetes">Juguetes</string>

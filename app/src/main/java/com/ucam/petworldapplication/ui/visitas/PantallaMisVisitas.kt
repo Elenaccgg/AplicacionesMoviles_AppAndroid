@@ -54,21 +54,21 @@ fun PantallaMisVisitas(
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
-    var elementoParaQr by rememberSaveable { mutableStateOf<VisitaConDetalles?>(null) }
+    var idVisitaParaQr by rememberSaveable { mutableStateOf<String?>(null) }
 
     ContenidoMisVisitas(
         estado = estado,
         alVolver = alVolver,
         alPulsarAnimal = alPulsarAnimal,
         alExplorarAnimales = alExplorarAnimales,
-        alVerQr = { elemento -> elementoParaQr = elemento },
+        alVerQr = { elemento -> idVisitaParaQr = elemento.visita.id },
         alReintentar = viewModel::cargarVisitas
     )
 
-    elementoParaQr?.let { elemento ->
+    idVisitaParaQr?.let { id ->
         DialogoCodigoQr(
-            idVisita = elemento.visita.id,
-            alCerrar = { elementoParaQr = null }
+            idVisita = id,
+            alCerrar = { idVisitaParaQr = null }
         )
     }
 }
@@ -257,4 +257,27 @@ private fun VistaPreviaMisVisitas() {
             )
         )
     )
+}
+
+@Preview(name = "Solo anteriores", showBackground = true)
+@Composable
+private fun VistaPreviaMisVisitasSinProximas() {
+    VistaPrevia(
+        EstadoMisVisitas.Exito(
+            proximas = emptyList(),
+            anteriores = listOf(visitaEjemplo("3", "Copito", -3, EstadoVisita.PROGRAMADA))
+        )
+    )
+}
+
+@Preview(name = "Vacía", showBackground = true)
+@Composable
+private fun VistaPreviaMisVisitasVacia() {
+    VistaPrevia(EstadoMisVisitas.Exito(proximas = emptyList(), anteriores = emptyList()))
+}
+
+@Preview(name = "Error", showBackground = true)
+@Composable
+private fun VistaPreviaMisVisitasError() {
+    VistaPrevia(EstadoMisVisitas.Error)
 }

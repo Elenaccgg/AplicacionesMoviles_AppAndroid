@@ -1,4 +1,4 @@
-package com.ucam.petworldapplication.datos.utilidades
+package com.ucam.petworldapplication.ui.visitas.componentes
 
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.Color
@@ -9,7 +9,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 
 /**
- * Genera un código QR como [ImageBitmap] para dibujarlo en Compose.
+ * Genera un código QR como [ImageBitmap] para dibujarlo en Compose (F7-02).
  *
  * Utiliza ZXing QRCodeWriter para codificar el texto sin incluir datos personales.
  * [tamanoPx] especifica las dimensiones en píxeles del mapa de bits generado.

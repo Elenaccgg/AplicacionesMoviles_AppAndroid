@@ -23,7 +23,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ucam.petworldapplication.R
-import com.ucam.petworldapplication.datos.utilidades.generarCodigoQr
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
 /** Diálogo que muestra el código QR de la reserva para enseñarlo en la protectora (F7-02). */

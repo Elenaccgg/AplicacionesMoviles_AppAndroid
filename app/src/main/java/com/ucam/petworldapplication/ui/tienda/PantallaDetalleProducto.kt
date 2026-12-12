@@ -1,11 +1,199 @@
 package com.ucam.petworldapplication.ui.tienda
 
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
-import com.ucam.petworldapplication.ui.componentes.PantallaProvisional
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.window.core.layout.WindowSizeClass
+import coil3.compose.AsyncImage
+import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.datos.modelo.CategoriaProducto
+import com.ucam.petworldapplication.datos.modelo.Especie
+import com.ucam.petworldapplication.datos.modelo.Producto
+import com.ucam.petworldapplication.ui.componentes.BarraSuperior
+import com.ucam.petworldapplication.ui.componentes.MensajeCargando
+import com.ucam.petworldapplication.ui.componentes.MensajeError
+import com.ucam.petworldapplication.ui.componentes.MensajeVacio
+import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
+import com.ucam.petworldapplication.ui.tienda.componentes.AccionesProducto
+import com.ucam.petworldapplication.ui.tienda.componentes.InfoPrincipalProducto
+import com.ucam.petworldapplication.ui.tienda.componentes.SeccionesDetalleProducto
 
+/**
+ * Ficha de un producto de la Tienda.
+ * No recibe el idProducto: lo lee DetalleProductoViewModel de la ruta.
+ */
 @Composable
 fun PantallaDetalleProducto(
-    idProducto: String
+    alVolver: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DetalleProductoViewModel = hiltViewModel()
 ) {
-    PantallaProvisional(titulo = "Detalle de producto", detalles = "idProducto = $idProducto")
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+
+    Scaffold(
+        topBar = {
+            BarraSuperior(
+                titulo = stringResource(R.string.detalle_producto_titulo),
+                alVolver = alVolver
+            )
+        },
+        modifier = modifier
+    ) { margenes ->
+        Column(modifier = Modifier.padding(margenes)) {
+            when (val estadoActual = estado) {
+                EstadoDetalleProducto.Cargando ->
+                    MensajeCargando(stringResource(R.string.detalle_producto_cargando))
+
+                EstadoDetalleProducto.Error ->
+                    MensajeError(
+                        mensaje = stringResource(R.string.detalle_producto_error),
+                        alPulsarReintentar = viewModel::cargarProducto
+                    )
+
+                EstadoDetalleProducto.NoEncontrado ->
+                    MensajeVacio(stringResource(R.string.detalle_producto_no_encontrado))
+
+                is EstadoDetalleProducto.Exito ->
+                    ContenidoDetalleProducto(producto = estadoActual.producto)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContenidoDetalleProducto(producto: Producto) {
+    val claseVentana = currentWindowAdaptiveInfo().windowSizeClass
+    val esPantallaAncha = claseVentana.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+
+    if (esPantallaAncha) {
+        // Pantalla ancha (tablet o móvil en horizontal): 2 columnas
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.Center
+            ) {
+                ImagenProducto(producto = producto)
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                InfoPrincipalProducto(producto = producto)
+                SeccionesDetalleProducto(producto = producto)
+                AccionesProducto(producto = producto)
+            }
+        }
+    } else {
+        // Móvil en vertical: 1 columna con scroll
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ImagenProducto(
+                producto = producto,
+                modifier = Modifier.padding(horizontal = 20.dp)
+            )
+
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                InfoPrincipalProducto(producto = producto)
+                SeccionesDetalleProducto(producto = producto)
+                AccionesProducto(producto = producto)
+            }
+        }
+    }
+}
+
+/** Imagen del producto. Si está agotado se ve atenuada, igual que en la tarjeta de la Tienda. */
+@Composable
+private fun ImagenProducto(producto: Producto, modifier: Modifier = Modifier) {
+    val agotado = producto.stock <= 0
+
+    AsyncImage(
+        model = producto.imagen,
+        contentDescription = stringResource(R.string.tienda_foto, producto.nombre),
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(4f / 3f)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .alpha(if (agotado) 0.5f else 1f)
+    )
+}
+
+// ---------- Previews ----------
+
+// Mismos datos que producto-01 de docs/datos
+private val productoEjemplo = Producto(
+    id = "producto-01",
+    nombre = "Pienso adulto para perro",
+    descripcion = "Pienso completo con pollo y arroz para perros adultos. Saco de 3 kg.",
+    precio = 24.9,
+    categoria = CategoriaProducto.ALIMENTACION,
+    tipoAnimal = Especie.PERRO,
+    imagen = "https://images.unsplash.com/photo-1591946559594-8c6d3b7391eb?w=800&q=80&auto=format&fit=crop",
+    stock = 40
+)
+
+@Preview(name = "Claro", showBackground = true)
+@Preview(name = "Oscuro", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Ancha", showBackground = true, widthDp = 840, heightDp = 600)
+@Composable
+private fun VistaPreviaDetalleProducto() {
+    PetWorldApplicationTheme {
+        ContenidoDetalleProducto(producto = productoEjemplo)
+    }
+}
+
+@Preview(name = "Agotado claro", showBackground = true)
+@Preview(name = "Agotado oscuro", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun VistaPreviaDetalleProductoAgotado() {
+    PetWorldApplicationTheme {
+        // Sin tipo de animal, para ver también "Todos los animales"
+        ContenidoDetalleProducto(producto = productoEjemplo.copy(stock = 0, tipoAnimal = null))
+    }
 }

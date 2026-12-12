@@ -155,9 +155,10 @@ fun NavegacionApp(
                         }
                     )
                 }
-                composable<RutaDetalleProducto> { entrada ->
-                    val ruta = entrada.toRoute<RutaDetalleProducto>()
-                    PantallaDetalleProducto(idProducto = ruta.idProducto)
+                composable<RutaDetalleProducto> {
+                    PantallaDetalleProducto(
+                        alVolver = { navController.popBackStack()}
+                    )
                 }
                 composable<RutaPerfil> {
                     PantallaPerfil(

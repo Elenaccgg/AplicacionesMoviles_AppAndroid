@@ -19,6 +19,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -39,6 +42,7 @@ import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
 import com.ucam.petworldapplication.ui.componentes.MensajeVacio
+import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import com.ucam.petworldapplication.ui.tienda.componentes.AccionesProducto
 import com.ucam.petworldapplication.ui.tienda.componentes.InfoPrincipalProducto
@@ -55,6 +59,18 @@ fun PantallaDetalleProducto(
     viewModel: DetalleProductoViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+
+    var solicitarPermisoNotificaciones by remember { mutableStateOf(false) }
+
+    SolicitadorPermisoNotificaciones(
+        solicitar = solicitarPermisoNotificaciones,
+        alResponderPermiso = { concedido ->
+            solicitarPermisoNotificaciones = false
+            if (concedido) {
+                viewModel.alternarSuscripcionStock()
+            }
+        }
+    )
 
     Scaffold(
         topBar = {
@@ -80,19 +96,26 @@ fun PantallaDetalleProducto(
                     MensajeVacio(stringResource(R.string.detalle_producto_no_encontrado))
 
                 is EstadoDetalleProducto.Exito ->
-                    ContenidoDetalleProducto(producto = estadoActual.producto)
+                    ContenidoDetalleProducto(
+                        producto = estadoActual.producto,
+                        suscritoAvisoStock = estadoActual.suscritoAvisoStock,
+                        alAlternarAvisoStock = { solicitarPermisoNotificaciones = true }
+                    )
             }
         }
     }
 }
 
 @Composable
-private fun ContenidoDetalleProducto(producto: Producto) {
+private fun ContenidoDetalleProducto(
+    producto: Producto,
+    suscritoAvisoStock: Boolean = false,
+    alAlternarAvisoStock: () -> Unit = {}
+) {
     val claseVentana = currentWindowAdaptiveInfo().windowSizeClass
     val esPantallaAncha = claseVentana.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
     if (esPantallaAncha) {
-        // Pantalla ancha (tablet o móvil en horizontal): 2 columnas
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -117,11 +140,14 @@ private fun ContenidoDetalleProducto(producto: Producto) {
             ) {
                 InfoPrincipalProducto(producto = producto)
                 SeccionesDetalleProducto(producto = producto)
-                AccionesProducto(producto = producto)
+                AccionesProducto(
+                    producto = producto,
+                    suscritoAvisoStock = suscritoAvisoStock,
+                    alAlternarAvisoStock = alAlternarAvisoStock
+                )
             }
         }
     } else {
-        // Móvil en vertical: 1 columna con scroll
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -140,13 +166,16 @@ private fun ContenidoDetalleProducto(producto: Producto) {
             ) {
                 InfoPrincipalProducto(producto = producto)
                 SeccionesDetalleProducto(producto = producto)
-                AccionesProducto(producto = producto)
+                AccionesProducto(
+                    producto = producto,
+                    suscritoAvisoStock = suscritoAvisoStock,
+                    alAlternarAvisoStock = alAlternarAvisoStock
+                )
             }
         }
     }
 }
 
-/** Imagen del producto. Si está agotado se ve atenuada, igual que en la tarjeta de la Tienda. */
 @Composable
 private fun ImagenProducto(producto: Producto, modifier: Modifier = Modifier) {
     val agotado = producto.stock <= 0
@@ -166,7 +195,6 @@ private fun ImagenProducto(producto: Producto, modifier: Modifier = Modifier) {
 
 // ---------- Previews ----------
 
-// Mismos datos que producto-01 de docs/datos
 private val productoEjemplo = Producto(
     id = "producto-01",
     nombre = "Pienso adulto para perro",
@@ -193,7 +221,20 @@ private fun VistaPreviaDetalleProducto() {
 @Composable
 private fun VistaPreviaDetalleProductoAgotado() {
     PetWorldApplicationTheme {
-        // Sin tipo de animal, para ver también "Todos los animales"
-        ContenidoDetalleProducto(producto = productoEjemplo.copy(stock = 0, tipoAnimal = null))
+        ContenidoDetalleProducto(
+            producto = productoEjemplo.copy(stock = 0, tipoAnimal = null),
+            suscritoAvisoStock = false
+        )
+    }
+}
+
+@Preview(name = "Agotado suscrito", showBackground = true)
+@Composable
+private fun VistaPreviaDetalleProductoAgotadoSuscrito() {
+    PetWorldApplicationTheme {
+        ContenidoDetalleProducto(
+            producto = productoEjemplo.copy(stock = 0, tipoAnimal = null),
+            suscritoAvisoStock = true
+        )
     }
 }

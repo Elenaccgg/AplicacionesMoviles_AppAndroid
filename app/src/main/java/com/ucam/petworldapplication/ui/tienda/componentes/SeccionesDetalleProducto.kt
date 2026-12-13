@@ -3,10 +3,12 @@ package com.ucam.petworldapplication.ui.tienda.componentes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.Producto
+import com.ucam.petworldapplication.ui.componentes.BotonPrincipal
 import com.ucam.petworldapplication.ui.componentes.etiqueta
 import com.ucam.petworldapplication.ui.tienda.formatearPrecio
 
@@ -26,7 +29,6 @@ import com.ucam.petworldapplication.ui.tienda.formatearPrecio
  */
 @Composable
 fun InfoPrincipalProducto(producto: Producto, modifier: Modifier = Modifier) {
-    // <= 0 y no == 0, igual que en TarjetaProducto: un stock negativo también es agotado
     val agotado = producto.stock <= 0
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -49,7 +51,6 @@ fun InfoPrincipalProducto(producto: Producto, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.primary
         )
 
-        // Aviso grande solo si está agotado: así se distingue claramente
         if (agotado) {
             Surface(
                 color = MaterialTheme.colorScheme.errorContainer,
@@ -93,8 +94,6 @@ private fun EtiquetaDisponibilidad(agotado: Boolean) {
 
 /**
  * Bloques de "Descripción" y "Características".
- * El modelo Producto no tiene un campo de características, así que se montan
- * con los datos que sí tiene: categoría, tipo de animal y unidades disponibles.
  */
 @Composable
 fun SeccionesDetalleProducto(producto: Producto, modifier: Modifier = Modifier) {
@@ -117,7 +116,6 @@ fun SeccionesDetalleProducto(producto: Producto, modifier: Modifier = Modifier) 
                 valor = stringResource(producto.categoria.etiqueta())
             )
 
-            // tipoAnimal es null cuando el producto sirve para cualquier animal
             FilaCaracteristica(
                 etiqueta = stringResource(R.string.detalle_producto_tipo_animal),
                 valor = producto.tipoAnimal?.let { stringResource(it.etiqueta()) }
@@ -149,7 +147,6 @@ private fun TituloSeccion(texto: String) {
     )
 }
 
-/** Una fila "etiqueta ...... valor", por ejemplo "Categoría ...... Juguetes". */
 @Composable
 private fun FilaCaracteristica(etiqueta: String, valor: String) {
     Row(
@@ -169,19 +166,35 @@ private fun FilaCaracteristica(etiqueta: String, valor: String) {
 }
 
 /**
- * Sitio reservado para los botones del producto. Todavía no muestra nada:
- * - Botón de favorito.
- * - Botón "Avísame cuando haya stock", solo si está agotado.
+ * Botones de acción del producto:
+ * - Botón "Avísame cuando haya stock" / "Te avisaremos cuando haya stock", solo si está agotado (F6-08).
  */
 @Composable
-fun AccionesProducto(producto: Producto, modifier: Modifier = Modifier) {
+fun AccionesProducto(
+    producto: Producto,
+    suscritoAvisoStock: Boolean = false,
+    alAlternarAvisoStock: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
     val agotado = producto.stock <= 0
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // F6-06: aquí irá el botón de favorito
-
         if (agotado) {
-            // F6-08: aquí irá el botón "Avísame cuando haya stock"
+            if (suscritoAvisoStock) {
+                OutlinedButton(
+                    onClick = alAlternarAvisoStock,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
+                ) {
+                    Text(stringResource(R.string.producto_boton_suscrito_stock))
+                }
+            } else {
+                BotonPrincipal(
+                    texto = stringResource(R.string.producto_boton_avisar_stock),
+                    alPulsar = alAlternarAvisoStock
+                )
+            }
         }
     }
 }

@@ -28,33 +28,56 @@ import com.ucam.petworldapplication.datos.modelo.Producto
 import com.ucam.petworldapplication.ui.componentes.etiqueta
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import com.ucam.petworldapplication.ui.tienda.formatearPrecio
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 
 /**
  * Tarjeta con la imagen, el nombre, la categoría, el precio y la disponibilidad de un producto.
  * Los agotados no se ocultan: se ven con la imagen atenuada y el texto "Agotado" destacado.
- * No sabe nada de navegación: avisa con alPulsar y quien la use decide qué hacer.
+ * En la esquina de la imagen lleva un corazón para marcar o desmarcar el favorito (F6-06).
+ * No sabe nada de navegación ni de Room: avisa con alPulsar y alCambiarFavorito.
  */
 @Composable
 fun TarjetaProducto(
     producto: Producto,
+    esFavorito: Boolean,
     alPulsar: () -> Unit,
+    alCambiarFavorito: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // <= 0 y no == 0: si por error llegara un stock negativo, también se ve como agotado
     val agotado = producto.stock <= 0
 
     Card(onClick = alPulsar, modifier = modifier) {
-        // La imagen se descarga de la URL. Mientras carga (o si no hay URL) se ve el fondo gris
-        AsyncImage(
-            model = producto.imagen,
-            contentDescription = stringResource(R.string.tienda_foto, producto.nombre),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(4f / 3f)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .alpha(if (agotado) 0.5f else 1f)
-        )
+        // Box pone sus hijos uno encima de otro: primero la imagen y encima el corazón
+        Box {
+            // La imagen se descarga de la URL. Mientras carga (o si no hay URL) se ve el fondo gris
+            AsyncImage(
+                model = producto.imagen,
+                contentDescription = stringResource(R.string.tienda_foto, producto.nombre),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(4f / 3f)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .alpha(if (agotado) 0.5f else 1f)
+            )
+            BotonFavoritoTarjeta(
+                esFavorito = esFavorito,
+                alCambiarFavorito = alCambiarFavorito,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(4.dp)
+            )
+        }
+
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
                 text = producto.nombre,
@@ -88,7 +111,44 @@ fun TarjetaProducto(
         }
     }
 }
+/**
+ * Corazón en la esquina de la foto, dentro de un círculo semitransparente
+ * para que se vea bien sobre cualquier imagen (clara u oscura).
+ * Va solo, sin texto, así que lleva contentDescription y stateDescription para TalkBack.
+ */
+@Composable
+private fun BotonFavoritoTarjeta(
+    esFavorito: Boolean,
+    alCambiarFavorito: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val estadoTalkBack = stringResource(
+        if (esFavorito) R.string.favoritos_estado_marcado else R.string.favoritos_estado_no_marcado
+    )
 
+    Surface(
+        shape = CircleShape,
+        // Color del tema un poco transparente: se adapta al modo oscuro y deja intuir la foto
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+        modifier = modifier
+    ) {
+        // IconButton ya tiene una zona táctil de 48 dp y no abre el detalle al pulsarlo
+        IconButton(
+            onClick = { alCambiarFavorito(!esFavorito) },
+            modifier = Modifier.semantics { stateDescription = estadoTalkBack }
+        ) {
+            Icon(
+                painter = painterResource(
+                    if (esFavorito) R.drawable.ic_favorito else R.drawable.ic_favorito_borde
+                ),
+                contentDescription = stringResource(
+                    if (esFavorito) R.string.favoritos_quitar else R.string.favoritos_anadir
+                ),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
 @Preview(name = "Claro", showBackground = true)
 @Preview(name = "Oscuro", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -107,7 +167,9 @@ private fun VistaPreviaTarjetaProducto() {
                     categoria = CategoriaProducto.ALIMENTACION,
                     stock = 8
                 ),
+                esFavorito = true,
                 alPulsar = {},
+                alCambiarFavorito = {},
                 modifier = Modifier.width(180.dp)
             )
             TarjetaProducto(
@@ -118,7 +180,9 @@ private fun VistaPreviaTarjetaProducto() {
                     categoria = CategoriaProducto.JUGUETES,
                     stock = 0
                 ),
+                esFavorito = false,
                 alPulsar = {},
+                alCambiarFavorito = {},
                 modifier = Modifier.width(180.dp)
             )
         }

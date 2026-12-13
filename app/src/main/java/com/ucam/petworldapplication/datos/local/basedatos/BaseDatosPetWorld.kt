@@ -3,10 +3,12 @@ package com.ucam.petworldapplication.datos.local.basedatos
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.ucam.petworldapplication.datos.local.dao.DaoAvisoStock
 import com.ucam.petworldapplication.datos.local.dao.DaoBorradorSolicitud
 import com.ucam.petworldapplication.datos.local.dao.DaoCacheAnimal
 import com.ucam.petworldapplication.datos.local.dao.DaoCacheProducto
 import com.ucam.petworldapplication.datos.local.dao.DaoFotosSolicitud
+import com.ucam.petworldapplication.datos.local.entidades.EntidadAvisoStock
 import com.ucam.petworldapplication.datos.local.entidades.EntidadBorradorSolicitud
 import com.ucam.petworldapplication.datos.local.entidades.EntidadCacheAnimal
 import com.ucam.petworldapplication.datos.local.entidades.EntidadCacheProducto
@@ -20,6 +22,7 @@ import com.ucam.petworldapplication.datos.local.entidades.EntidadFotosSolicitud
  * - cache_productos (EntidadCacheProducto): copia de los productos de la tienda
  * - borradores_solicitud (EntidadBorradorSolicitud): cuestionarios de solicitud a medias
  * - fotos_solicitud (EntidadFotosSolicitud): fotos del hogar de las solicitudes enviadas
+ * - avisos_stock (EntidadAvisoStock): suscripciones de reposición de stock (F6-08)
  *
  * Cada vez que se añade o cambia una tabla hay que subir la versión.
  * Mientras estemos en desarrollo, al subirla se borra la base de datos y se crea
@@ -30,9 +33,10 @@ import com.ucam.petworldapplication.datos.local.entidades.EntidadFotosSolicitud
         EntidadCacheAnimal::class,
         EntidadCacheProducto::class,
         EntidadBorradorSolicitud::class,
-        EntidadFotosSolicitud::class
+        EntidadFotosSolicitud::class,
+        EntidadAvisoStock::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 @TypeConverters(Conversores::class)
@@ -42,6 +46,7 @@ abstract class BaseDatosPetWorld : RoomDatabase() {
     abstract fun daoCacheProducto(): DaoCacheProducto
     abstract fun daoBorradorSolicitud(): DaoBorradorSolicitud
     abstract fun daoFotosSolicitud(): DaoFotosSolicitud
+    abstract fun daoAvisoStock(): DaoAvisoStock
 
     companion object {
         // Nombre del archivo de la base de datos dentro del móvil

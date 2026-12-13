@@ -3,6 +3,7 @@ package com.ucam.petworldapplication.di
 import android.content.Context
 import androidx.room.Room
 import com.ucam.petworldapplication.datos.local.basedatos.BaseDatosPetWorld
+import com.ucam.petworldapplication.datos.local.dao.DaoAvisoStock
 import com.ucam.petworldapplication.datos.local.dao.DaoBorradorSolicitud
 import com.ucam.petworldapplication.datos.local.dao.DaoCacheAnimal
 import com.ucam.petworldapplication.datos.local.dao.DaoCacheProducto
@@ -47,4 +48,8 @@ object ModuloBaseDatos {
     @Provides
     fun proporcionarDaoFotosSolicitud(baseDatos: BaseDatosPetWorld): DaoFotosSolicitud =
         baseDatos.daoFotosSolicitud()
+
+    @Provides
+    fun proporcionarDaoAvisoStock(baseDatos: BaseDatosPetWorld): DaoAvisoStock =
+        baseDatos.daoAvisoStock()
 }

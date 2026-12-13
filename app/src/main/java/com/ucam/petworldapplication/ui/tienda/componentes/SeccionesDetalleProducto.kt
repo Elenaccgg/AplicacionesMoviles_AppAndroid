@@ -19,6 +19,14 @@ import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.Producto
 import com.ucam.petworldapplication.ui.componentes.etiqueta
 import com.ucam.petworldapplication.ui.tienda.formatearPrecio
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 
 /**
  * Nombre, precio y disponibilidad del producto.
@@ -169,19 +177,58 @@ private fun FilaCaracteristica(etiqueta: String, valor: String) {
 }
 
 /**
- * Sitio reservado para los botones del producto. Todavía no muestra nada:
- * - Botón de favorito.
- * - Botón "Avísame cuando haya stock", solo si está agotado.
+ * Botones del producto:
+ * - Botón de favorito (F6-06).
+ * - Botón "Avísame cuando haya stock", solo si está agotado (F6-08).
  */
 @Composable
-fun AccionesProducto(producto: Producto, modifier: Modifier = Modifier) {
+fun AccionesProducto(
+    producto: Producto,
+    esFavorito: Boolean,
+    alCambiarFavorito: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val agotado = producto.stock <= 0
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // F6-06: aquí irá el botón de favorito
+        BotonFavorito(esFavorito = esFavorito, alCambiarFavorito = alCambiarFavorito)
 
         if (agotado) {
             // F6-08: aquí irá el botón "Avísame cuando haya stock"
         }
+    }
+}
+
+/**
+ * Botón para marcar o desmarcar el producto como favorito.
+ * El corazón va relleno si es favorito y solo con el borde si no lo es.
+ * TalkBack lee el texto del botón y además su estado ("En tus favoritos" o no).
+ */
+@Composable
+private fun BotonFavorito(esFavorito: Boolean, alCambiarFavorito: (Boolean) -> Unit) {
+    val estadoTalkBack = stringResource(
+        if (esFavorito) R.string.favoritos_estado_marcado else R.string.favoritos_estado_no_marcado
+    )
+
+    OutlinedButton(
+        // Se pasa el valor nuevo: lo contrario de lo que hay ahora
+        onClick = { alCambiarFavorito(!esFavorito) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { stateDescription = estadoTalkBack }
+    ) {
+        Icon(
+            painter = painterResource(
+                if (esFavorito) R.drawable.ic_favorito else R.drawable.ic_favorito_borde
+            ),
+            // null porque el texto del botón ya dice lo que hace: si no, TalkBack lo leería dos veces
+            contentDescription = null
+        )
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(
+            text = stringResource(
+                if (esFavorito) R.string.favoritos_quitar else R.string.favoritos_anadir
+            )
+        )
     }
 }

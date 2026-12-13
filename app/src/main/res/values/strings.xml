@@ -234,6 +234,12 @@
         <item quantity="other">%d unidades</item>
     </plurals>
 
+    <!-- Favoritos (F6-06) -->
+    <string name="favoritos_anadir">Añadir a favoritos</string>
+    <string name="favoritos_quitar">Quitar de favoritos</string>
+    <string name="favoritos_estado_marcado">En tus favoritos</string>
+    <string name="favoritos_estado_no_marcado">No está en tus favoritos</string>
+
     <!-- Categorías de producto -->
     <string name="categoria_alimentacion">Alimentación</string>
     <string name="categoria_juguetes">Juguetes</string>

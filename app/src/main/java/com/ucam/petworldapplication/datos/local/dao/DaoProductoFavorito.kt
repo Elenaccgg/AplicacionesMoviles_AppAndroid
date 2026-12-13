@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.ucam.petworldapplication.datos.local.entidades.EntidadCacheProducto
 import com.ucam.petworldapplication.datos.local.entidades.EntidadProductoFavorito
 import kotlinx.coroutines.flow.Flow
 
@@ -36,11 +37,15 @@ interface DaoProductoFavorito {
     )
     fun observarEsFavorito(idUsuario: String, idProducto: String): Flow<Boolean>
 
-    // Ids de los favoritos de ese usuario, primero los más recientes.
-    // También es Flow: al desmarcar uno, la lista de «Mis favoritos» se actualiza sola
+    // Productos favoritos de ese usuario, con todos sus datos, primero los más recientes.
+    // Junta las dos tablas (JOIN): qué productos son favoritos sale de productos_favoritos,
+    // y sus datos (nombre, precio, imagen...) de cache_productos.
+    // Room vigila las dos tablas: si cambia cualquiera de ellas, el Flow emite la lista nueva
     @Query(
-        "SELECT idProducto FROM productos_favoritos " +
-                "WHERE idUsuario = :idUsuario ORDER BY fechaGuardado DESC"
+        "SELECT p.* FROM cache_productos p " +
+                "INNER JOIN productos_favoritos f ON p.id = f.idProducto " +
+                "WHERE f.idUsuario = :idUsuario " +
+                "ORDER BY f.fechaGuardado DESC"
     )
-    fun observarIdsFavoritos(idUsuario: String): Flow<List<String>>
+    fun observarProductosFavoritos(idUsuario: String): Flow<List<EntidadCacheProducto>>
 }

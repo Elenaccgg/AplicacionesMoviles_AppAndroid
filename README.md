@@ -229,6 +229,7 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 | `cache_animales` | `EntidadCacheAnimal` | Copia de los animales descargados de Firestore, para ver el catálogo sin conexión. No lleva `idUsuario` porque el catálogo es igual para todos | F3-09 |
 | `cache_productos` | `EntidadCacheProducto` | Copia de los productos descargados de Firestore, para ver la tienda sin conexión. No lleva `idUsuario` porque la tienda es igual para todos | F6-02 |
 | `borradores_solicitud` | `EntidadBorradorSolicitud` | Respuestas del cuestionario de solicitud a medio rellenar. La clave es `idUsuario` + `idAnimal`: como mucho un borrador por animal y por cuenta | F5-03 |
+| `avisos_stock` | `EntidadAvisoStock` | Suscripciones a reposición de stock de productos agotados. La clave es `idUsuario` + `idProducto` | F6-08 |
 
 - `datos/local/basedatos`: `BaseDatosPetWorld` (tablas y versión) y `Conversores` (guardan la lista de fotos y los enums como texto).
 - `datos/local/entidades`: una entidad por tabla, con sus funciones para pasarla al modelo de la app y al revés.

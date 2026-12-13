@@ -7,6 +7,7 @@ import com.ucam.petworldapplication.datos.local.dao.DaoBorradorSolicitud
 import com.ucam.petworldapplication.datos.local.dao.DaoCacheAnimal
 import com.ucam.petworldapplication.datos.local.dao.DaoCacheProducto
 import com.ucam.petworldapplication.datos.local.dao.DaoFotosSolicitud
+import com.ucam.petworldapplication.datos.local.dao.DaoProductoFavorito
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -47,4 +48,8 @@ object ModuloBaseDatos {
     @Provides
     fun proporcionarDaoFotosSolicitud(baseDatos: BaseDatosPetWorld): DaoFotosSolicitud =
         baseDatos.daoFotosSolicitud()
+
+    @Provides
+    fun proporcionarDaoProductoFavorito(baseDatos: BaseDatosPetWorld): DaoProductoFavorito =
+        baseDatos.daoProductoFavorito()
 }

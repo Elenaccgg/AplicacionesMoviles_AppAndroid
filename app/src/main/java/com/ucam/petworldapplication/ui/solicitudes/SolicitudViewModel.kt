@@ -1,5 +1,6 @@
 package com.ucam.petworldapplication.ui.solicitudes
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,6 +11,7 @@ import com.ucam.petworldapplication.datos.modelo.RespuestasSolicitud
 import com.ucam.petworldapplication.datos.modelo.TipoVivienda
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
 import com.ucam.petworldapplication.datos.repositorio.RepositorioBorradores
+import com.ucam.petworldapplication.datos.repositorio.RepositorioFotosHogar
 import com.ucam.petworldapplication.datos.repositorio.RepositorioSolicitudes
 import com.ucam.petworldapplication.datos.repositorio.ResultadoCambioSolicitud
 import com.ucam.petworldapplication.datos.repositorio.ResultadoEnvioSolicitud
@@ -34,7 +36,8 @@ class SolicitudViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repositorioAnimales: RepositorioAnimales,
     private val repositorioSolicitudes: RepositorioSolicitudes,
-    private val repositorioBorradores: RepositorioBorradores
+    private val repositorioBorradores: RepositorioBorradores,
+    private val repositorioFotosHogar: RepositorioFotosHogar
 ) : ViewModel() {
 
     // Lee los datos de la ruta, sin que la pantalla se los pase.
@@ -54,6 +57,12 @@ class SolicitudViewModel @Inject constructor(
 
     // Tarea que guarda el borrador mientras se escribe. Se guarda para poder pararla al enviar
     private var tareaGuardarBorrador: Job? = null
+
+    // Fotos del hogar al editar (F5-04): las que ya tenía la solicitud guardada.
+    // Si se quita una de estas, su archivo no se borra hasta guardar los cambios:
+    // así, si el usuario sale sin guardar, la solicitud conserva sus fotos
+    private var fotosOriginales: List<String> = emptyList()
+    private var cambiosGuardados = false
 
     init {
         cargarAnimal()
@@ -80,6 +89,9 @@ class SolicitudViewModel @Inject constructor(
                         return@onSuccess
                     }
                     val respuestas = solicitud.respuestas
+                    // Las fotos no están en Firestore: se leen de Room
+                    val fotos = repositorioFotosHogar.obtenerFotosDeSolicitud(id)
+                    fotosOriginales = fotos
                     _estado.update {
                         it.copy(
                             cargandoRespuestas = false,
@@ -89,7 +101,8 @@ class SolicitudViewModel @Inject constructor(
                             experienciaPrevia = respuestas.experienciaPrevia,
                             otrosAnimales = respuestas.otrosAnimales,
                             horario = respuestas.horario,
-                            motivo = respuestas.motivo
+                            motivo = respuestas.motivo,
+                            rutasFotosHogar = fotos
                         )
                     }
                 }
@@ -123,7 +136,9 @@ class SolicitudViewModel @Inject constructor(
         viewModelScope.launch {
             val borrador = repositorioBorradores.obtenerBorrador(idAnimal)
             if (borrador != null) {
-                _estado.update { it.conBorrador(borrador) }
+                // Solo las fotos que siguen en el móvil
+                val fotos = repositorioFotosHogar.filtrarExistentes(borrador.rutasFotosHogar)
+                _estado.update { it.conBorrador(borrador.copy(rutasFotosHogar = fotos)) }
             }
             guardarBorrador = true
             guardarBorradorAlEscribir()
@@ -157,10 +172,56 @@ class SolicitudViewModel @Inject constructor(
     // solo dura lo que tarda Room en guardar
     override fun onCleared() {
         super.onCleared()
-        if (!guardarBorrador) return
-        val borrador = _estado.value.aBorrador(idAnimal)
-        CoroutineScope(Dispatchers.IO).launch {
-            repositorioBorradores.guardarBorrador(borrador)
+        if (guardarBorrador) {
+            val borrador = _estado.value.aBorrador(idAnimal)
+            CoroutineScope(Dispatchers.IO).launch {
+                repositorioBorradores.guardarBorrador(borrador)
+            }
+        }
+
+        // Al editar sin guardar (F5-04): se borran las fotos añadidas en esta visita,
+        // porque la solicitud guardada no las conoce y se quedarían ocupando espacio
+        if (idSolicitud != null && !cambiosGuardados) {
+            val sinGuardar = _estado.value.rutasFotosHogar - fotosOriginales.toSet()
+            if (sinGuardar.isNotEmpty()) {
+                CoroutineScope(Dispatchers.IO).launch {
+                    sinGuardar.forEach { repositorioFotosHogar.borrarFoto(it) }
+                }
+            }
+        }
+    }
+
+    // ---------- Fotos del hogar (F5-04) ----------
+
+    // SelectorFoto la llama para saber dónde guardará la foto la app de cámara
+    fun crearUriParaCamara(): Uri = repositorioFotosHogar.crearUriParaCamara()
+
+    // SelectorFoto la llama con la foto hecha o elegida: se copia a la carpeta
+    // privada de la app, porque la Uri de la galería puede dejar de funcionar
+    fun alAnadirFoto(uri: Uri) {
+        if (!_estado.value.puedeAnadirFoto) return
+        _estado.update { it.copy(anadiendoFoto = true, errorFotos = null) }
+
+        viewModelScope.launch {
+            val ruta = repositorioFotosHogar.copiarFoto(uri)
+            _estado.update {
+                if (ruta == null) {
+                    it.copy(anadiendoFoto = false, errorFotos = R.string.solicitud_error_foto)
+                } else {
+                    it.copy(anadiendoFoto = false, rutasFotosHogar = it.rutasFotosHogar + ruta)
+                }
+            }
+        }
+    }
+
+    fun alQuitarFoto(ruta: String) {
+        if (_estado.value.enviando) return
+        _estado.update {
+            it.copy(rutasFotosHogar = it.rutasFotosHogar - ruta, errorFotos = null)
+        }
+        // Si es una foto que ya tenía la solicitud guardada, se borra al guardar los cambios
+        if (ruta !in fotosOriginales) {
+            viewModelScope.launch { repositorioFotosHogar.borrarFoto(ruta) }
         }
     }
 
@@ -196,8 +257,9 @@ class SolicitudViewModel @Inject constructor(
     fun enviar() {
         val actual = _estado.value
 
-        // Si ya se está enviando, se ignora el toque: así no se crean dos solicitudes
-        if (actual.enviando) return
+        // Si ya se está enviando, se ignora el toque: así no se crean dos solicitudes.
+        // Tampoco se envía mientras se copia una foto, para no dejarla fuera
+        if (actual.enviando || actual.anadiendoFoto) return
 
         val errorTipoVivienda = errorSiSinElegir(actual.tipoVivienda)
         val errorJardinOTerraza = errorSiSinElegir(actual.tieneJardinOTerraza)
@@ -262,8 +324,15 @@ class SolicitudViewModel @Inject constructor(
                 idProtectora = animal.idProtectora,
                 respuestas = respuestas
             )
-            // Enviada con éxito: el borrador ya no hace falta (F5-03)
+            // Enviada con éxito: las fotos pasan del borrador a la solicitud (F5-04)
+            // y el borrador ya no hace falta (F5-03)
             if (resultado is ResultadoEnvioSolicitud.Enviada) {
+                if (actual.rutasFotosHogar.isNotEmpty()) {
+                    repositorioFotosHogar.guardarFotosDeSolicitud(
+                        resultado.idSolicitud,
+                        actual.rutasFotosHogar
+                    )
+                }
                 descartarBorrador()
             }
             _estado.update {
@@ -293,8 +362,12 @@ class SolicitudViewModel @Inject constructor(
     // Edición (F5-06): solo cambia las respuestas; el resto de la solicitud no se toca
     private fun guardarCambios(id: String, respuestas: RespuestasSolicitud) {
         _estado.update { it.copy(enviando = true, errorEnvio = null) }
+        val fotos = _estado.value.rutasFotosHogar
         viewModelScope.launch {
             val resultado = repositorioSolicitudes.actualizarRespuestas(id, respuestas)
+            if (resultado == ResultadoCambioSolicitud.Hecho) {
+                guardarFotosEditadas(id, fotos)
+            }
             _estado.update {
                 when (resultado) {
                     ResultadoCambioSolicitud.Hecho ->
@@ -319,6 +392,15 @@ class SolicitudViewModel @Inject constructor(
         }
     }
 
+    // Al guardar los cambios (F5-04): se guarda la lista nueva y se borran los archivos
+    // de las fotos originales que el usuario ha quitado
+    private suspend fun guardarFotosEditadas(id: String, fotos: List<String>) {
+        repositorioFotosHogar.guardarFotosDeSolicitud(id, fotos)
+        (fotosOriginales - fotos.toSet()).forEach { repositorioFotosHogar.borrarFoto(it) }
+        fotosOriginales = fotos
+        cambiosGuardados = true
+    }
+
     private fun errorSiSinElegir(respuesta: Any?): Int? =
         if (respuesta == null) R.string.solicitud_error_elige_opcion else null
 
@@ -340,8 +422,8 @@ private fun EstadoFormularioSolicitud.aBorrador(idAnimal: String) = BorradorSoli
     experienciaPrevia = experienciaPrevia,
     otrosAnimales = otrosAnimales,
     horario = horario,
-    motivo = motivo
-    // rutasFotosHogar: se añadirá, cuando el formulario tenga fotos
+    motivo = motivo,
+    rutasFotosHogar = rutasFotosHogar
 )
 
 // Borrador guardado -> formulario. Solo cambian las respuestas: el animal y lo demás se conserva
@@ -352,5 +434,6 @@ private fun EstadoFormularioSolicitud.conBorrador(borrador: BorradorSolicitud) =
     experienciaPrevia = borrador.experienciaPrevia,
     otrosAnimales = borrador.otrosAnimales,
     horario = borrador.horario,
-    motivo = borrador.motivo
+    motivo = borrador.motivo,
+    rutasFotosHogar = borrador.rutasFotosHogar
 )

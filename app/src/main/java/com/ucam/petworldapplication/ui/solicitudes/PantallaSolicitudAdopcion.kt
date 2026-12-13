@@ -18,6 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,8 +36,10 @@ import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.BotonPrincipal
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
+import com.ucam.petworldapplication.ui.componentes.SelectorFoto
 import com.ucam.petworldapplication.ui.solicitudes.componentes.CabeceraAnimal
 import com.ucam.petworldapplication.ui.solicitudes.componentes.CampoTexto
+import com.ucam.petworldapplication.ui.solicitudes.componentes.FotosHogar
 import com.ucam.petworldapplication.ui.solicitudes.componentes.Pregunta
 import com.ucam.petworldapplication.ui.solicitudes.componentes.SelectorOpciones
 import com.ucam.petworldapplication.ui.solicitudes.componentes.SelectorSiNo
@@ -48,6 +53,10 @@ fun PantallaSolicitudAdopcion(
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
+    // Diálogo cámara/galería de las fotos del hogar (F5-04).
+    // rememberSaveable: sigue abierto si se gira la pantalla
+    var mostrarSelectorFoto by rememberSaveable { mutableStateOf(false) }
+
     ContenidoSolicitud(
         estado = estado,
         alVolver = alVolver,
@@ -60,7 +69,18 @@ fun PantallaSolicitudAdopcion(
         alCambiarOtrosAnimales = viewModel::alCambiarOtrosAnimales,
         alCambiarHorario = viewModel::alCambiarHorario,
         alCambiarMotivo = viewModel::alCambiarMotivo,
+        alPulsarAnadirFoto = { mostrarSelectorFoto = true },
+        alQuitarFoto = viewModel::alQuitarFoto,
         alPulsarEnviar = viewModel::enviar
+    )
+
+    // El mismo selector que la foto de perfil: el permiso de cámara se pide al pulsar
+    // «Hacer foto», y si se deniega sigue funcionando la galería
+    SelectorFoto(
+        visible = mostrarSelectorFoto,
+        alCerrar = { mostrarSelectorFoto = false },
+        crearUriCamara = viewModel::crearUriParaCamara,
+        alElegirFoto = viewModel::alAnadirFoto
     )
 
     // La solicitud (o sus cambios) ya está en Firestore: al aceptar se vuelve atrás
@@ -105,6 +125,8 @@ private fun ContenidoSolicitud(
     alCambiarOtrosAnimales: (String) -> Unit,
     alCambiarHorario: (String) -> Unit,
     alCambiarMotivo: (String) -> Unit,
+    alPulsarAnadirFoto: () -> Unit,
+    alQuitarFoto: (String) -> Unit,
     alPulsarEnviar: () -> Unit
 ) {
     // Scaffold + BarraSuperior: la barra superior se encarga del margen de la barra de estado
@@ -205,6 +227,16 @@ private fun ContenidoSolicitud(
                             ultimo = true
                         )
 
+                        // Opcional: no cuenta para la validación del envío
+                        FotosHogar(
+                            rutas = estado.rutasFotosHogar,
+                            anadiendo = estado.anadiendoFoto,
+                            habilitado = !estado.enviando,
+                            error = estado.errorFotos,
+                            alPulsarAnadir = alPulsarAnadirFoto,
+                            alQuitar = alQuitarFoto
+                        )
+
                         // Error del envío (sin conexión, ya pendiente...), justo encima del botón
                         if (estado.errorEnvio != null) {
                             Text(
@@ -254,6 +286,8 @@ private fun VistaPrevia(estado: EstadoFormularioSolicitud) {
             alCambiarOtrosAnimales = {},
             alCambiarHorario = {},
             alCambiarMotivo = {},
+            alPulsarAnadirFoto = {},
+            alQuitarFoto = {},
             alPulsarEnviar = {}
         )
     }
@@ -328,7 +362,8 @@ private fun VistaPreviaSolicitudEditar() {
             experienciaPrevia = "He tenido perro durante diez años",
             otrosAnimales = "Un gato",
             horario = "Teletrabajo por las mañanas",
-            motivo = "Queremos darle un hogar"
+            motivo = "Queremos darle un hogar",
+            rutasFotosHogar = listOf("salon.jpg", "terraza.jpg")
         )
     )
 }

@@ -169,6 +169,12 @@
     <string name="visitas_dialogo_aceptar">Aceptar</string>
     <string name="visitas_dialogo_cancelar">Cancelar</string>
 
+    <!-- Código QR de la reserva de visita (F7-02) -->
+    <string name="mis_visitas_boton_ver_qr">Ver código QR</string>
+    <string name="visitas_qr_dialogo_titulo">Código QR de la reserva</string>
+    <string name="visitas_qr_dialogo_instruccion">Muestra este código al llegar a la protectora para validar tu reserva</string>
+    <string name="visitas_qr_dialogo_cerrar">Cerrar</string>
+
     <!-- Pantalla de Inicio -->
     <string name="inicio_titulo">PetWorld</string>
     <string name="inicio_subtitulo">Encuentra a tu nuevo compañero o descubre productos para tu mascota</string>

@@ -18,6 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -38,6 +41,7 @@ import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
+import com.ucam.petworldapplication.ui.visitas.componentes.DialogoCodigoQr
 import com.ucam.petworldapplication.ui.visitas.componentes.TarjetaVisita
 import java.util.Date
 
@@ -50,13 +54,23 @@ fun PantallaMisVisitas(
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
+    var idVisitaParaQr by rememberSaveable { mutableStateOf<String?>(null) }
+
     ContenidoMisVisitas(
         estado = estado,
         alVolver = alVolver,
         alPulsarAnimal = alPulsarAnimal,
         alExplorarAnimales = alExplorarAnimales,
+        alVerQr = { elemento -> idVisitaParaQr = elemento.visita.id },
         alReintentar = viewModel::cargarVisitas
     )
+
+    idVisitaParaQr?.let { id ->
+        DialogoCodigoQr(
+            idVisita = id,
+            alCerrar = { idVisitaParaQr = null }
+        )
+    }
 }
 
 @Composable
@@ -65,6 +79,7 @@ private fun ContenidoMisVisitas(
     alVolver: () -> Unit,
     alPulsarAnimal: (String) -> Unit,
     alExplorarAnimales: () -> Unit,
+    alVerQr: (VisitaConDetalles) -> Unit,
     alReintentar: () -> Unit
 ) {
     Scaffold(
@@ -107,14 +122,18 @@ private fun ContenidoMisVisitas(
                                 titulo = R.string.mis_visitas_proximas,
                                 vacia = R.string.mis_visitas_sin_proximas,
                                 visitas = estado.proximas,
-                                alPulsarAnimal = alPulsarAnimal
+                                esProxima = true,
+                                alPulsarAnimal = alPulsarAnimal,
+                                alVerQr = alVerQr
                             )
                             if (estado.anteriores.isNotEmpty()) {
                                 seccionVisitas(
                                     titulo = R.string.mis_visitas_anteriores,
                                     vacia = null,
                                     visitas = estado.anteriores,
-                                    alPulsarAnimal = alPulsarAnimal
+                                    esProxima = false,
+                                    alPulsarAnimal = alPulsarAnimal,
+                                    alVerQr = alVerQr
                                 )
                             }
                         }
@@ -129,7 +148,9 @@ private fun LazyListScope.seccionVisitas(
     @StringRes titulo: Int,
     @StringRes vacia: Int?,
     visitas: List<VisitaConDetalles>,
-    alPulsarAnimal: (String) -> Unit
+    esProxima: Boolean,
+    alPulsarAnimal: (String) -> Unit,
+    alVerQr: (VisitaConDetalles) -> Unit
 ) {
     item(key = "titulo_$titulo") {
         Text(
@@ -153,7 +174,14 @@ private fun LazyListScope.seccionVisitas(
     items(visitas, key = { it.visita.id }) { elemento ->
         TarjetaVisita(
             elemento = elemento,
-            alPulsar = { alPulsarAnimal(elemento.visita.idAnimal) }
+            alPulsar = { alPulsarAnimal(elemento.visita.idAnimal) },
+            acciones = if (esProxima) {
+                {
+                    TextButton(onClick = { alVerQr(elemento) }) {
+                        Text(stringResource(R.string.mis_visitas_boton_ver_qr))
+                    }
+                }
+            } else null
         )
     }
 }
@@ -206,6 +234,7 @@ private fun VistaPrevia(estado: EstadoMisVisitas) {
             alVolver = {},
             alPulsarAnimal = {},
             alExplorarAnimales = {},
+            alVerQr = {},
             alReintentar = {}
         )
     }

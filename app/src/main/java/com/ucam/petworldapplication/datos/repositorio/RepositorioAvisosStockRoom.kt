@@ -2,7 +2,9 @@ package com.ucam.petworldapplication.datos.repositorio
 
 import com.ucam.petworldapplication.datos.local.dao.DaoAvisoStock
 import com.ucam.petworldapplication.datos.local.entidades.EntidadAvisoStock
+import com.ucam.petworldapplication.datos.local.entidades.aAvisoStock
 import com.ucam.petworldapplication.datos.local.usarRoom
+import com.ucam.petworldapplication.datos.modelo.AvisoStock
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
@@ -35,16 +37,16 @@ class RepositorioAvisosStockRoom @Inject constructor(
         }
     }
 
-    override suspend fun obtenerMisAvisos(): List<EntidadAvisoStock> {
+    override suspend fun obtenerMisAvisos(): List<AvisoStock> {
         val idUsuario = repositorioAcceso.idUsuarioActual.first() ?: return emptyList()
         return usarRoom(ETIQUETA_LOG, "obtener mis avisos de stock") {
-            daoAvisoStock.obtenerPorUsuario(idUsuario)
+            daoAvisoStock.obtenerPorUsuario(idUsuario).map { it.aAvisoStock() }
         } ?: emptyList()
     }
 
-    override suspend fun obtenerTodosLosAvisos(): List<EntidadAvisoStock> {
+    override suspend fun obtenerTodosLosAvisos(): List<AvisoStock> {
         return usarRoom(ETIQUETA_LOG, "obtener avisos de stock") {
-            daoAvisoStock.obtenerTodos()
+            daoAvisoStock.obtenerTodos().map { it.aAvisoStock() }
         } ?: emptyList()
     }
 

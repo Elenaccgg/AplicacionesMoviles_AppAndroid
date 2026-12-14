@@ -335,4 +335,10 @@
     <string name="solicitud_fotos_quitar">Quitar la foto %1$d</string>
     <string name="solicitud_error_foto">No se ha podido guardar la foto. Inténtalo de nuevo</string>
 
+    <!-- Aviso de cambio de estado de solicitud (F6-09) -->
+    <string name="notificacion_solicitud_aceptada_titulo">¡Solicitud aceptada!</string>
+    <string name="notificacion_solicitud_aceptada_texto">La protectora ha aceptado tu solicitud para adoptar a %1$s. Pronto se pondrá en contacto contigo.</string>
+    <string name="notificacion_solicitud_rechazada_titulo">Solicitud rechazada</string>
+    <string name="notificacion_solicitud_rechazada_texto">La protectora ha rechazado tu solicitud para adoptar a %1$s.</string>
+    <string name="notificacion_solicitud_animal_generico">este animal</string>
 </resources>

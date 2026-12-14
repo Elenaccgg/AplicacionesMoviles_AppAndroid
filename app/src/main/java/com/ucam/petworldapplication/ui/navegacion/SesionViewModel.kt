@@ -3,11 +3,14 @@ package com.ucam.petworldapplication.ui.navegacion
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAcceso
+import com.ucam.petworldapplication.tareas.ProgramadorAvisosSolicitudes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 // Los tres momentos posibles de la sesión al usar la app
@@ -20,7 +23,8 @@ sealed interface EstadoSesion {
 
 @HiltViewModel
 class SesionViewModel @Inject constructor(
-    private val repositorioAcceso: RepositorioAcceso
+    private val repositorioAcceso: RepositorioAcceso,
+    private val programadorAvisos: ProgramadorAvisosSolicitudes
 ) : ViewModel() {
 
     // Convierte el uid del repositorio (o null) en un estado que entiende la navegación
@@ -31,6 +35,18 @@ class SesionViewModel @Inject constructor(
             started = SharingStarted.Eagerly,
             initialValue = EstadoSesion.Comprobando
         )
+
+    // Avisos de cambio de estado de solicitud (F6-09): se programan mientras haya sesión
+    // (al iniciarla o al abrir la app con ella iniciada) y se cancelan al cerrarla
+    init {
+        viewModelScope.launch {
+            repositorioAcceso.idUsuarioActual
+                .distinctUntilChanged()
+                .collect { idUsuario ->
+                    if (idUsuario != null) programadorAvisos.programar() else programadorAvisos.cancelar()
+                }
+        }
+    }
 
     fun cerrarSesion() {
         repositorioAcceso.cerrarSesion()

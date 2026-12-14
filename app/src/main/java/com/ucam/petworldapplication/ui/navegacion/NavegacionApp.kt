@@ -35,6 +35,8 @@ fun NavegacionApp(
     haySesion: Boolean,
     alCerrarSesion: () -> Unit,
     modifier: Modifier = Modifier,
+    abrirMisSolicitudes: Boolean = false,
+    alAbrirMisSolicitudes: () -> Unit = {},
     navController: NavHostController = rememberNavController()
 ) {
     // El grafo de inicio se decide una sola vez, al abrir la app. Si cambiara
@@ -52,6 +54,15 @@ fun NavegacionApp(
             navController.irAlGrafoDeAcceso()
         }
     }
+    // Al pulsar un aviso de solicitud (F6-09) se va a «Mis solicitudes», encima de Inicio:
+    // así Atrás lleva a Inicio. Solo con sesión; si no, se queda en el login
+    LaunchedEffect(abrirMisSolicitudes, haySesion) {
+        if (abrirMisSolicitudes && haySesion) {
+            navController.navigate(RutaMisSolicitudes) { launchSingleTop = true }
+            alAbrirMisSolicitudes()
+        }
+    }
+
     val entradaActual by navController.currentBackStackEntryAsState()
     val destinoActual = entradaActual?.destination
 

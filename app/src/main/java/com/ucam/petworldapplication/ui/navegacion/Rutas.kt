@@ -45,3 +45,5 @@ data object RutaAjustes
 data object RutaMisSolicitudes
 @Serializable
 data object RutaMisVisitas
+@Serializable
+data object RutaMisFavoritos

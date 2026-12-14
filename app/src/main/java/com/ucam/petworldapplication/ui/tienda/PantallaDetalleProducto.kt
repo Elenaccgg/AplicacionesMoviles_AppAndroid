@@ -59,6 +59,7 @@ fun PantallaDetalleProducto(
     viewModel: DetalleProductoViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val esFavorito by viewModel.esFavorito.collectAsStateWithLifecycle()
 
     var solicitarPermisoNotificaciones by remember { mutableStateOf(false) }
 
@@ -106,7 +107,9 @@ fun PantallaDetalleProducto(
                             } else {
                                 solicitarPermisoNotificaciones = true
                             }
-                        }
+                        },
+                        esFavorito = esFavorito,
+                        alCambiarFavorito = viewModel::marcarFavorito
                     )
             }
         }
@@ -117,7 +120,9 @@ fun PantallaDetalleProducto(
 private fun ContenidoDetalleProducto(
     producto: Producto,
     suscritoAvisoStock: Boolean = false,
-    alAlternarAvisoStock: () -> Unit = {}
+    alAlternarAvisoStock: () -> Unit = {},
+    esFavorito: Boolean,
+    alCambiarFavorito: (Boolean) -> Unit
 ) {
     val claseVentana = currentWindowAdaptiveInfo().windowSizeClass
     val esPantallaAncha = claseVentana.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
@@ -151,7 +156,9 @@ private fun ContenidoDetalleProducto(
                 AccionesProducto(
                     producto = producto,
                     suscritoAvisoStock = suscritoAvisoStock,
-                    alAlternarAvisoStock = alAlternarAvisoStock
+                    alAlternarAvisoStock = alAlternarAvisoStock,
+                    esFavorito = esFavorito,
+                    alCambiarFavorito = alCambiarFavorito
                 )
             }
         }
@@ -178,7 +185,9 @@ private fun ContenidoDetalleProducto(
                 AccionesProducto(
                     producto = producto,
                     suscritoAvisoStock = suscritoAvisoStock,
-                    alAlternarAvisoStock = alAlternarAvisoStock
+                    alAlternarAvisoStock = alAlternarAvisoStock,
+                    esFavorito = esFavorito,
+                    alCambiarFavorito = alCambiarFavorito
                 )
             }
         }
@@ -223,7 +232,11 @@ private val productoEjemplo = Producto(
 @Composable
 private fun VistaPreviaDetalleProducto() {
     PetWorldApplicationTheme {
-        ContenidoDetalleProducto(producto = productoEjemplo)
+        ContenidoDetalleProducto(
+            producto = productoEjemplo,
+            esFavorito = false,
+            alCambiarFavorito = {}
+        )
     }
 }
 
@@ -235,7 +248,9 @@ private fun VistaPreviaDetalleProductoAgotado() {
         // Sin tipo de animal, para ver también "Todos los animales"
         ContenidoDetalleProducto(
             producto = productoEjemplo.copy(stock = 0, tipoAnimal = null),
-            suscritoAvisoStock = false
+            suscritoAvisoStock = false,
+            esFavorito = true,
+            alCambiarFavorito = {}
         )
     }
 }
@@ -246,7 +261,9 @@ private fun VistaPreviaDetalleProductoAgotadoSuscrito() {
     PetWorldApplicationTheme {
         ContenidoDetalleProducto(
             producto = productoEjemplo.copy(stock = 0, tipoAnimal = null),
-            suscritoAvisoStock = true
+            suscritoAvisoStock = true,
+            esFavorito = true,
+            alCambiarFavorito = {}
         )
     }
 }

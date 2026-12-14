@@ -16,7 +16,10 @@ interface RepositorioAvisosStock {
     /** Elimina la suscripción del usuario actual al aviso de stock de un producto. */
     suspend fun desuscribirse(idProducto: String)
 
-    /** Devuelve todas las suscripciones registradas en el móvil (para el Worker de comprobación). */
+    /** Devuelve las suscripciones del usuario con sesión iniciada (para el Worker de comprobación). */
+    suspend fun obtenerMisAvisos(): List<EntidadAvisoStock>
+
+    /** Devuelve todas las suscripciones registradas en el móvil. */
     suspend fun obtenerTodosLosAvisos(): List<EntidadAvisoStock>
 
     /** Borra la suscripción del producto especificado para un usuario (tras notificarlo). */

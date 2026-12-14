@@ -5,7 +5,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAvisosStock
@@ -30,8 +32,10 @@ class DetalleProductoViewModel @Inject constructor(
     @param:ApplicationContext private val contexto: Context
 ) : ViewModel() {
 
+    // El id llega en la ruta: la Tienda navega a RutaDetalleProducto(idProducto)
     private val idProducto = savedStateHandle.toRoute<RutaDetalleProducto>().idProducto
 
+    // Solo el ViewModel puede cambiar el estado; la pantalla solo lo lee
     private val _estado = MutableStateFlow<EstadoDetalleProducto>(EstadoDetalleProducto.Cargando)
     val estado: StateFlow<EstadoDetalleProducto> = _estado.asStateFlow()
 
@@ -39,6 +43,7 @@ class DetalleProductoViewModel @Inject constructor(
         cargarProducto()
     }
 
+    // Pública para que el botón "Reintentar" de la pantalla pueda llamarla
     fun cargarProducto() {
         _estado.value = EstadoDetalleProducto.Cargando
         viewModelScope.launch {
@@ -51,6 +56,8 @@ class DetalleProductoViewModel @Inject constructor(
                     )
                 }
                 .onFailure { error ->
+                    // El repositorio lanza NoSuchElementException si el producto no existe;
+                    // cualquier otro fallo (sin conexión y sin caché...) es un error con reintentar
                     _estado.value = if (error is NoSuchElementException) {
                         EstadoDetalleProducto.NoEncontrado
                     } else {
@@ -75,10 +82,16 @@ class DetalleProductoViewModel @Inject constructor(
                 _estado.update {
                     if (it is EstadoDetalleProducto.Exito) it.copy(suscritoAvisoStock = true) else it
                 }
-                // Encolar comprobación periódica con WorkManager (F6-08)
+                // Encolar comprobación periódica con WorkManager (F6-08) con restricción de red conectada
+                val restricciones = Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
+
                 val peticionTrabajo = PeriodicWorkRequestBuilder<WorkerComprobadorStock>(
                     15, TimeUnit.MINUTES
-                ).build()
+                )
+                    .setConstraints(restricciones)
+                    .build()
 
                 WorkManager.getInstance(contexto).enqueueUniquePeriodicWork(
                     WorkerComprobadorStock.NOMBRE_TRABAJO_PERIODICO,

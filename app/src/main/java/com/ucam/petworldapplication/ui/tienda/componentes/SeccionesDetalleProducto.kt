@@ -29,6 +29,7 @@ import com.ucam.petworldapplication.ui.tienda.formatearPrecio
  */
 @Composable
 fun InfoPrincipalProducto(producto: Producto, modifier: Modifier = Modifier) {
+    // <= 0 y no == 0, igual que en TarjetaProducto: un stock negativo también es agotado
     val agotado = producto.stock <= 0
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -51,6 +52,7 @@ fun InfoPrincipalProducto(producto: Producto, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.primary
         )
 
+        // Aviso grande solo si está agotado: así se distingue claramente
         if (agotado) {
             Surface(
                 color = MaterialTheme.colorScheme.errorContainer,
@@ -94,6 +96,8 @@ private fun EtiquetaDisponibilidad(agotado: Boolean) {
 
 /**
  * Bloques de "Descripción" y "Características".
+ * El modelo Producto no tiene un campo de características, así que se montan
+ * con los datos que sí tiene: categoría, tipo de animal y unidades disponibles.
  */
 @Composable
 fun SeccionesDetalleProducto(producto: Producto, modifier: Modifier = Modifier) {
@@ -116,6 +120,7 @@ fun SeccionesDetalleProducto(producto: Producto, modifier: Modifier = Modifier) 
                 valor = stringResource(producto.categoria.etiqueta())
             )
 
+            // tipoAnimal es null cuando el producto sirve para cualquier animal
             FilaCaracteristica(
                 etiqueta = stringResource(R.string.detalle_producto_tipo_animal),
                 valor = producto.tipoAnimal?.let { stringResource(it.etiqueta()) }
@@ -147,6 +152,7 @@ private fun TituloSeccion(texto: String) {
     )
 }
 
+/** Una fila "etiqueta ...... valor", por ejemplo "Categoría ...... Juguetes". */
 @Composable
 private fun FilaCaracteristica(etiqueta: String, valor: String) {
     Row(
@@ -167,6 +173,7 @@ private fun FilaCaracteristica(etiqueta: String, valor: String) {
 
 /**
  * Botones de acción del producto:
+ * - Botón de favorito (F6-06).
  * - Botón "Avísame cuando haya stock" / "Te avisaremos cuando haya stock", solo si está agotado (F6-08).
  */
 @Composable
@@ -179,6 +186,8 @@ fun AccionesProducto(
     val agotado = producto.stock <= 0
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // F6-06: aquí irá el botón de favorito
+
         if (agotado) {
             if (suscritoAvisoStock) {
                 OutlinedButton(

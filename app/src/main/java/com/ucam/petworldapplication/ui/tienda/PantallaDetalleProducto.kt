@@ -99,7 +99,14 @@ fun PantallaDetalleProducto(
                     ContenidoDetalleProducto(
                         producto = estadoActual.producto,
                         suscritoAvisoStock = estadoActual.suscritoAvisoStock,
-                        alAlternarAvisoStock = { solicitarPermisoNotificaciones = true }
+                        alAlternarAvisoStock = {
+                            // Al desuscribirse no hace falta pedir permiso; solo se solicita al suscribirse
+                            if (estadoActual.suscritoAvisoStock) {
+                                viewModel.alternarSuscripcionStock()
+                            } else {
+                                solicitarPermisoNotificaciones = true
+                            }
+                        }
                     )
             }
         }
@@ -116,6 +123,7 @@ private fun ContenidoDetalleProducto(
     val esPantallaAncha = claseVentana.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
     if (esPantallaAncha) {
+        // Pantalla ancha (tablet o móvil en horizontal): 2 columnas
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -148,6 +156,7 @@ private fun ContenidoDetalleProducto(
             }
         }
     } else {
+        // Móvil en vertical: 1 columna con scroll
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -176,6 +185,7 @@ private fun ContenidoDetalleProducto(
     }
 }
 
+/** Imagen del producto. Si está agotado se ve atenuada, igual que en la tarjeta de la Tienda. */
 @Composable
 private fun ImagenProducto(producto: Producto, modifier: Modifier = Modifier) {
     val agotado = producto.stock <= 0
@@ -195,6 +205,7 @@ private fun ImagenProducto(producto: Producto, modifier: Modifier = Modifier) {
 
 // ---------- Previews ----------
 
+// Mismos datos que producto-01 de docs/datos
 private val productoEjemplo = Producto(
     id = "producto-01",
     nombre = "Pienso adulto para perro",
@@ -221,6 +232,7 @@ private fun VistaPreviaDetalleProducto() {
 @Composable
 private fun VistaPreviaDetalleProductoAgotado() {
     PetWorldApplicationTheme {
+        // Sin tipo de animal, para ver también "Todos los animales"
         ContenidoDetalleProducto(
             producto = productoEjemplo.copy(stock = 0, tipoAnimal = null),
             suscritoAvisoStock = false

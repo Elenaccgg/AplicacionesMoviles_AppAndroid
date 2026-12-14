@@ -35,6 +35,13 @@ class RepositorioAvisosStockRoom @Inject constructor(
         }
     }
 
+    override suspend fun obtenerMisAvisos(): List<EntidadAvisoStock> {
+        val idUsuario = repositorioAcceso.idUsuarioActual.first() ?: return emptyList()
+        return usarRoom(ETIQUETA_LOG, "obtener mis avisos de stock") {
+            daoAvisoStock.obtenerPorUsuario(idUsuario)
+        } ?: emptyList()
+    }
+
     override suspend fun obtenerTodosLosAvisos(): List<EntidadAvisoStock> {
         return usarRoom(ETIQUETA_LOG, "obtener avisos de stock") {
             daoAvisoStock.obtenerTodos()

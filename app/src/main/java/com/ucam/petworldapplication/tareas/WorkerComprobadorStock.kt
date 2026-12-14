@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
-import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.notificaciones.NotificadorPetWorld
@@ -23,7 +22,8 @@ class WorkerComprobadorStock @AssistedInject constructor(
     @Assisted private val contexto: Context,
     @Assisted workerParams: WorkerParameters,
     private val repositorioAvisosStock: RepositorioAvisosStock,
-    private val repositorioProductos: RepositorioProductos
+    private val repositorioProductos: RepositorioProductos,
+    private val programadorAvisoStock: ProgramadorAvisoStock
 ) : CoroutineWorker(contexto, workerParams) {
 
     override suspend fun doWork(): Result {
@@ -31,8 +31,10 @@ class WorkerComprobadorStock @AssistedInject constructor(
             // Solo se leen y comprueban los avisos del usuario con sesión iniciada
             val avisos = repositorioAvisosStock.obtenerMisAvisos()
             if (avisos.isEmpty()) {
-                // Si no quedan suscripciones activas, se cancela la tarea periódica para ahorrar recursos
-                WorkManager.getInstance(contexto).cancelUniqueWork(NOMBRE_TRABAJO_PERIODICO)
+                // Solo se cancela la tarea si no queda ningún aviso en el móvil de ninguna cuenta
+                if (!repositorioAvisosStock.quedanAvisos()) {
+                    programadorAvisoStock.cancelarComprobacionPeriodica()
+                }
                 return Result.success()
             }
 

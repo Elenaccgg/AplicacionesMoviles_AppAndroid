@@ -19,6 +19,9 @@ interface RepositorioAvisosStock {
     /** Devuelve las suscripciones del usuario con sesión iniciada (para el Worker de comprobación). */
     suspend fun obtenerMisAvisos(): List<AvisoStock>
 
+    /** true si queda algún aviso guardado en el móvil, de cualquier cuenta. */
+    suspend fun quedanAvisos(): Boolean
+
     /** Borra la suscripción del producto especificado para un usuario (tras notificarlo). */
     suspend fun eliminarAviso(idUsuario: String, idProducto: String)
 }

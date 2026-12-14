@@ -44,6 +44,12 @@ class RepositorioAvisosStockRoom @Inject constructor(
         } ?: emptyList()
     }
 
+    // Si Room falla, se supone que sí quedan: así no se cancela el trabajo por error
+    override suspend fun quedanAvisos(): Boolean =
+        usarRoom(ETIQUETA_LOG, "comprobar si quedan avisos de stock") {
+            daoAvisoStock.quedanAvisos()
+        } ?: true
+
     override suspend fun eliminarAviso(idUsuario: String, idProducto: String) {
         usarRoom(ETIQUETA_LOG, "eliminar aviso tras notificar") {
             daoAvisoStock.borrar(idUsuario, idProducto)

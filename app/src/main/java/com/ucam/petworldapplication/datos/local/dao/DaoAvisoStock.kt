@@ -24,4 +24,8 @@ interface DaoAvisoStock {
 
     @Query("SELECT * FROM avisos_stock WHERE idUsuario = :idUsuario")
     suspend fun obtenerPorUsuario(idUsuario: String): List<EntidadAvisoStock>
+
+    // true si queda algún aviso en el móvil, de cualquier cuenta
+    @Query("SELECT EXISTS(SELECT 1 FROM avisos_stock)")
+    suspend fun quedanAvisos(): Boolean
 }

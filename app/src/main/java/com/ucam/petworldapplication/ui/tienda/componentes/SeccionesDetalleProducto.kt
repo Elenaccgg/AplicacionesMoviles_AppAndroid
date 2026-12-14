@@ -3,30 +3,32 @@ package com.ucam.petworldapplication.ui.tienda.componentes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.Producto
+import com.ucam.petworldapplication.ui.componentes.BotonPrincipal
 import com.ucam.petworldapplication.ui.componentes.etiqueta
 import com.ucam.petworldapplication.ui.tienda.formatearPrecio
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 
 /**
  * Nombre, precio y disponibilidad del producto.
@@ -177,15 +179,17 @@ private fun FilaCaracteristica(etiqueta: String, valor: String) {
 }
 
 /**
- * Botones del producto:
+ * Botones de acción del producto:
  * - Botón de favorito (F6-06).
- * - Botón "Avísame cuando haya stock", solo si está agotado (F6-08).
+ * - Botón "Avísame cuando haya stock" / "Te avisaremos cuando haya stock", solo si está agotado (F6-08).
  */
 @Composable
 fun AccionesProducto(
     producto: Producto,
-    esFavorito: Boolean,
-    alCambiarFavorito: (Boolean) -> Unit,
+    suscritoAvisoStock: Boolean = false,
+    alAlternarAvisoStock: () -> Unit = {},
+    esFavorito: Boolean = false,
+    alCambiarFavorito: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val agotado = producto.stock <= 0
@@ -194,7 +198,21 @@ fun AccionesProducto(
         BotonFavorito(esFavorito = esFavorito, alCambiarFavorito = alCambiarFavorito)
 
         if (agotado) {
-            // F6-08: aquí irá el botón "Avísame cuando haya stock"
+            if (suscritoAvisoStock) {
+                OutlinedButton(
+                    onClick = alAlternarAvisoStock,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
+                ) {
+                    Text(stringResource(R.string.producto_boton_suscrito_stock))
+                }
+            } else {
+                BotonPrincipal(
+                    texto = stringResource(R.string.producto_boton_avisar_stock),
+                    alPulsar = alAlternarAvisoStock
+                )
+            }
         }
     }
 }

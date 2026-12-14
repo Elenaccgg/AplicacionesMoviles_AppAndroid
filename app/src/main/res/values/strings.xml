@@ -264,6 +264,12 @@
     <string name="notificacion_canal_visitas_descripcion">Recordatorios de tus próximas visitas reservadas a protectoras</string>
     <string name="notificacion_prueba_titulo">Notificación de prueba</string>
     <string name="notificacion_prueba_mensaje">Las notificaciones locales de PetWorld están funcionando correctamente.</string>
+    <string name="notificacion_stock_titulo">¡%1$s vuelve a tener stock!</string>
+    <string name="notificacion_stock_mensaje">El producto %1$s ya está disponible en la tienda.</string>
+
+    <!-- Avisos de stock (F6-08) -->
+    <string name="producto_boton_avisar_stock">Avísame cuando haya stock</string>
+    <string name="producto_boton_suscrito_stock">Te avisaremos cuando haya stock</string>
 
     <!-- Mis solicitudes -->
     <string name="perfil_boton_mis_solicitudes">Mis solicitudes</string>

@@ -48,6 +48,7 @@ fun PantallaPerfil(
     alAbrirAjustes: () -> Unit,
     alAbrirMisSolicitudes: () -> Unit,
     alAbrirMisVisitas: () -> Unit,
+    alAbrirMisFavoritos: () -> Unit,
     viewModel: PerfilViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -62,7 +63,8 @@ fun PantallaPerfil(
         alCambiarFoto = { mostrarSelectorFoto = true },
         alAbrirAjustes = alAbrirAjustes,
         alAbrirMisSolicitudes = alAbrirMisSolicitudes,
-        alAbrirMisVisitas = alAbrirMisVisitas
+        alAbrirMisVisitas = alAbrirMisVisitas,
+        alAbrirMisFavoritos = alAbrirMisFavoritos
     )
 
     // Está siempre en la pantalla para recibir la foto al volver de la cámara o la galería.
@@ -85,7 +87,8 @@ private fun ContenidoPerfil(
     alCambiarFoto: () -> Unit,
     alAbrirAjustes: () -> Unit,
     alAbrirMisSolicitudes: () -> Unit,
-    alAbrirMisVisitas: () -> Unit
+    alAbrirMisVisitas: () -> Unit,
+    alAbrirMisFavoritos: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -179,7 +182,12 @@ private fun ContenidoPerfil(
                 Text(stringResource(R.string.perfil_boton_mis_visitas))
             }
 
-            // Aquí irá «Mis favoritos» (F6-06)
+            OutlinedButton(
+                onClick = alAbrirMisFavoritos,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.perfil_boton_mis_favoritos))
+            }
         }
     }
 }
@@ -232,7 +240,8 @@ private fun VistaPreviaPerfil() {
             alCambiarFoto = {},
             alAbrirAjustes = {},
             alAbrirMisSolicitudes = {},
-            alAbrirMisVisitas = {}
+            alAbrirMisVisitas = {},
+            alAbrirMisFavoritos = {}
         )
     }
 }

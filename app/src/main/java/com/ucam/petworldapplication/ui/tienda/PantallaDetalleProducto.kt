@@ -55,6 +55,7 @@ fun PantallaDetalleProducto(
     viewModel: DetalleProductoViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val esFavorito by viewModel.esFavorito.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -80,14 +81,22 @@ fun PantallaDetalleProducto(
                     MensajeVacio(stringResource(R.string.detalle_producto_no_encontrado))
 
                 is EstadoDetalleProducto.Exito ->
-                    ContenidoDetalleProducto(producto = estadoActual.producto)
+                    ContenidoDetalleProducto(
+                        producto = estadoActual.producto,
+                        esFavorito = esFavorito,
+                        alCambiarFavorito = viewModel::marcarFavorito
+                    )
             }
         }
     }
 }
 
 @Composable
-private fun ContenidoDetalleProducto(producto: Producto) {
+private fun ContenidoDetalleProducto(
+    producto: Producto,
+    esFavorito: Boolean,
+    alCambiarFavorito: (Boolean) -> Unit
+) {
     val claseVentana = currentWindowAdaptiveInfo().windowSizeClass
     val esPantallaAncha = claseVentana.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
@@ -117,7 +126,11 @@ private fun ContenidoDetalleProducto(producto: Producto) {
             ) {
                 InfoPrincipalProducto(producto = producto)
                 SeccionesDetalleProducto(producto = producto)
-                AccionesProducto(producto = producto)
+                AccionesProducto(
+                    producto = producto,
+                    esFavorito = esFavorito,
+                    alCambiarFavorito = alCambiarFavorito
+                )
             }
         }
     } else {
@@ -140,7 +153,11 @@ private fun ContenidoDetalleProducto(producto: Producto) {
             ) {
                 InfoPrincipalProducto(producto = producto)
                 SeccionesDetalleProducto(producto = producto)
-                AccionesProducto(producto = producto)
+                AccionesProducto(
+                    producto = producto,
+                    esFavorito = esFavorito,
+                    alCambiarFavorito = alCambiarFavorito
+                )
             }
         }
     }
@@ -184,7 +201,11 @@ private val productoEjemplo = Producto(
 @Composable
 private fun VistaPreviaDetalleProducto() {
     PetWorldApplicationTheme {
-        ContenidoDetalleProducto(producto = productoEjemplo)
+        ContenidoDetalleProducto(
+            producto = productoEjemplo,
+            esFavorito = false,
+            alCambiarFavorito = {}
+        )
     }
 }
 
@@ -194,6 +215,10 @@ private fun VistaPreviaDetalleProducto() {
 private fun VistaPreviaDetalleProductoAgotado() {
     PetWorldApplicationTheme {
         // Sin tipo de animal, para ver también "Todos los animales"
-        ContenidoDetalleProducto(producto = productoEjemplo.copy(stock = 0, tipoAnimal = null))
+        ContenidoDetalleProducto(
+            producto = productoEjemplo,
+            esFavorito = true,
+            alCambiarFavorito = {}
+        )
     }
 }

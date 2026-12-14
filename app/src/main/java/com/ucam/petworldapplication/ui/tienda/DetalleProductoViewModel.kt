@@ -8,8 +8,10 @@ import com.ucam.petworldapplication.datos.repositorio.RepositorioProductos
 import com.ucam.petworldapplication.ui.navegacion.RutaDetalleProducto
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -25,6 +27,18 @@ class DetalleProductoViewModel @Inject constructor(
     // Solo el ViewModel puede cambiar el estado; la pantalla solo lo lee
     private val _estado = MutableStateFlow<EstadoDetalleProducto>(EstadoDetalleProducto.Cargando)
     val estado: StateFlow<EstadoDetalleProducto> = _estado.asStateFlow()
+
+    // F6-06: true si el producto es favorito del usuario con sesión iniciada.
+    // Va aparte del estado porque cambia solo (al pulsar el corazón) sin recargar el producto.
+    // stateIn convierte el Flow del repositorio en un StateFlow que la pantalla puede leer
+    val esFavorito: StateFlow<Boolean> = repositorioProductos.observarEsFavorito(idProducto)
+        .stateIn(
+            scope = viewModelScope,
+            // Deja de escuchar a Room 5 s después de salir de la pantalla.
+            // Los 5 s evitan reiniciarlo al girar el móvil
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = false
+        )
 
     init {
         cargarProducto()
@@ -47,6 +61,14 @@ class DetalleProductoViewModel @Inject constructor(
                         EstadoDetalleProducto.Error
                     }
                 }
+        }
+    }
+
+    // F6-06: recibe el valor nuevo (true = marcar, false = desmarcar).
+    // No hace falta actualizar esFavorito a mano: Room avisa del cambio y se actualiza solo
+    fun marcarFavorito(esFavorito: Boolean) {
+        viewModelScope.launch {
+            repositorioProductos.marcarFavorito(idProducto, esFavorito)
         }
     }
 }

@@ -234,6 +234,20 @@
         <item quantity="other">%d unidades</item>
     </plurals>
 
+    <!-- Favoritos (F6-06) -->
+    <string name="favoritos_anadir">Añadir a favoritos</string>
+    <string name="favoritos_quitar">Quitar de favoritos</string>
+    <string name="favoritos_estado_marcado">En tus favoritos</string>
+    <string name="favoritos_estado_no_marcado">No está en tus favoritos</string>
+
+    <!-- Mis favoritos (F6-06) -->
+    <string name="perfil_boton_mis_favoritos">Mis favoritos</string>
+    <string name="mis_favoritos_titulo">Mis favoritos</string>
+    <string name="mis_favoritos_cargando">Cargando tus favoritos</string>
+    <string name="mis_favoritos_error">No se han podido cargar tus favoritos</string>
+    <string name="mis_favoritos_vacio">Todavía no tienes productos favoritos. Pulsa el corazón en la ficha de un producto para guardarlo aquí</string>
+    <string name="mis_favoritos_ir_tienda">Ir a la tienda</string>
+
     <!-- Categorías de producto -->
     <string name="categoria_alimentacion">Alimentación</string>
     <string name="categoria_juguetes">Juguetes</string>
@@ -291,6 +305,7 @@
     <string name="mis_solicitudes_error_no_modificable">Esa solicitud ya no está pendiente y no se puede cancelar</string>
     <string name="mis_solicitudes_error_sin_conexion">No hay conexión. Comprueba tu conexión e inténtalo de nuevo</string>
     <string name="mis_solicitudes_error_cancelar">No se ha podido cancelar la solicitud. Inténtalo de nuevo</string>
+
     <!-- Mis visitas (F5-12) -->
     <string name="perfil_boton_mis_visitas">Mis visitas</string>
     <string name="mis_visitas_titulo">Mis visitas</string>

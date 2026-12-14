@@ -147,7 +147,7 @@ Cada área de `ui/` contiene sus pantallas, sus ViewModels y sus estados. Las co
 
 ## 🧭 Navegación
 
-La app tiene **14 destinos** en Navigation Compose con rutas tipadas, organizados en dos grafos: `GrafoAcceso` (login y registro) y `GrafoPrincipal` (el resto). Si hay sesión iniciada, la app arranca directamente en Inicio. Al cerrar sesión se limpia la pila de navegación.
+La app tiene **15 destinos** en Navigation Compose con rutas tipadas, organizados en dos grafos: `GrafoAcceso` (login y registro) y `GrafoPrincipal` (el resto). Si hay sesión iniciada, la app arranca directamente en Inicio. Al cerrar sesión se limpia la pila de navegación.
 
 | Pantalla | Ruta | Propósito | Parámetros |
 |---|---|---|---|
@@ -165,6 +165,7 @@ La app tiene **14 destinos** en Navigation Compose con rutas tipadas, organizado
 | Ajustes | `RutaAjustes` | Notificaciones, tema y cerrar sesión | — |
 | Mis solicitudes | `RutaMisSolicitudes` | Solicitudes enviadas y su estado; desde aquí se editan o cancelan | — |
 | Mis visitas | `RutaMisVisitas` | Visitas próximas y anteriores; desde aquí se modifican, anulan o se ve su QR | — |
+| Mis favoritos | `RutaMisFavoritos` | Productos marcados como favoritos; desde aquí se abren o se quitan | — |
 
 **Recorrido de adopción:** la pestaña Adopciones abre el mapa de protectoras; al pulsar una protectora se abren sus animales, y desde ahí la ficha de cada animal. La pestaña sigue marcada en todas esas pantallas.
 
@@ -229,6 +230,7 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 | `cache_animales` | `EntidadCacheAnimal` | Copia de los animales descargados de Firestore, para ver el catálogo sin conexión. No lleva `idUsuario` porque el catálogo es igual para todos | F3-09 |
 | `cache_productos` | `EntidadCacheProducto` | Copia de los productos descargados de Firestore, para ver la tienda sin conexión. No lleva `idUsuario` porque la tienda es igual para todos | F6-02 |
 | `borradores_solicitud` | `EntidadBorradorSolicitud` | Respuestas del cuestionario de solicitud a medio rellenar. La clave es `idUsuario` + `idAnimal`: como mucho un borrador por animal y por cuenta | F5-03 |
+| `productos_favoritos` | `EntidadProductoFavorito` | Productos que cada usuario ha marcado como favoritos. La clave es `idUsuario` + `idProducto`: cada cuenta tiene los suyos y no se repiten. Solo guarda el id; los datos salen de `cache_productos` | F6-06 |
 
 - `datos/local/basedatos`: `BaseDatosPetWorld` (tablas y versión) y `Conversores` (guardan la lista de fotos y los enums como texto).
 - `datos/local/entidades`: una entidad por tabla, con sus funciones para pasarla al modelo de la app y al revés.
@@ -245,6 +247,10 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 - `SolicitudViewModel` recupera el borrador al abrir el cuestionario, lo guarda medio segundo después de cada cambio y al salir de la pantalla, y lo borra cuando la solicitud se envía con éxito. Si se vacían todas las respuestas, el borrador se borra.
 - Solo se usa al **crear** una solicitud: al editarla (F5-06), las respuestas salen de Firestore.
 - Las fotos del hogar (F5-04) pueden guardarse en `rutasFotosHogar`, que ya existe en el modelo y en la tabla.
+**Productos favoritos (F6-06).** Los favoritos se guardan solo en Room, con el `idUsuario` de la sesión, así que dos cuentas en el mismo móvil no los comparten. Se exponen como `Flow`: el botón del detalle y la lista de «Mis favoritos» se actualizan solos al marcar o desmarcar, sin recargar.
+- `datos/local/dao/DaoProductoFavorito`: marca, desmarca y consulta favoritos. La lista junta `productos_favoritos` con `cache_productos` (`JOIN`), así que los datos del producto nunca se quedan desactualizados y, si un producto se quita de la tienda, desaparece también de favoritos.
+- `datos/repositorio/RepositorioProductos`: `observarEsFavorito`, `marcarFavorito` y `observarFavoritos`. Añade el `idUsuario` de la sesión y, al cambiar de cuenta, pasa a mirar los favoritos de la nueva (`flatMapLatest`).
+- `DetalleProductoViewModel` expone `esFavorito` para el botón del detalle, y `MisFavoritosViewModel` escucha la lista: al quitar un favorito, desaparece solo.
 
 **Cómo añadir una tabla:**
 1. Crea la entidad en `entidades` y su DAO en `dao`. Si guarda datos de un usuario, añade `idUsuario` y filtra por él en las consultas.
@@ -316,6 +322,7 @@ Solo se borran los documentos de `protectoras`, `animales` y `productos` cuyos i
 - Si se elimina un elemento de un JSON, su documento **no** se borra de Firestore, ni con `npm run cargar` ni con `npm run limpiar:confirmado` (los dos leen los ids de los JSON): hay que borrarlo a mano desde la consola.
 - La clave de administrador se salta las reglas de seguridad; por eso los scripts pueden escribir y borrar aunque las reglas solo permitan leer el catálogo.
 - El aviso ``The `credentials` option is deprecated`` que aparece al ejecutarlos viene de una librería interna de Firebase y no afecta al resultado.
+
 ## ⚙️ Decisiones técnicas
 
 - **Notificaciones con WorkManager** en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes. Las notificaciones se envían de forma segura a través de `NotificadorPetWorld` comprobando el permiso `POST_NOTIFICATIONS` en tiempo de uso (Android 13+). `PetWorldApp` implementa `Configuration.Provider` para inyectar dependencias Hilt en los `Worker`s mediante `HiltWorkerFactory`.

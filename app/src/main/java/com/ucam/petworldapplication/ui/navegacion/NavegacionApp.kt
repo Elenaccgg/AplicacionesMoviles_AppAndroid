@@ -28,6 +28,7 @@ import com.ucam.petworldapplication.ui.tienda.PantallaDetalleProducto
 import com.ucam.petworldapplication.ui.tienda.PantallaTienda
 import com.ucam.petworldapplication.ui.visitas.PantallaMisVisitas
 import com.ucam.petworldapplication.ui.visitas.PantallaReservarVisita
+import com.ucam.petworldapplication.ui.tienda.PantallaMisFavoritos
 
 @Composable
 fun NavegacionApp(
@@ -164,7 +165,8 @@ fun NavegacionApp(
                     PantallaPerfil(
                         alAbrirAjustes = { navController.navigate(RutaAjustes) },
                         alAbrirMisSolicitudes = { navController.navigate(RutaMisSolicitudes) },
-                        alAbrirMisVisitas = { navController.navigate(RutaMisVisitas) }
+                        alAbrirMisVisitas = { navController.navigate(RutaMisVisitas) },
+                        alAbrirMisFavoritos = { navController.navigate(RutaMisFavoritos) }
                     )
                 }
                 composable<RutaMisVisitas> {
@@ -187,6 +189,16 @@ fun NavegacionApp(
                                 )
                             )
                         }
+                    )
+                }
+                composable<RutaMisFavoritos> {
+                    PantallaMisFavoritos(
+                        alVolver = { navController.popBackStack() },
+                        alPulsarProducto = { id ->
+                            navController.navigate(RutaDetalleProducto(idProducto = id))
+                        },
+                        // Cambia a la pestaña Tienda igual que si se pulsara en la barra
+                        alIrATienda = { navController.irADestinoPrincipal(DestinoPrincipal.TIENDA) }
                     )
                 }
                 composable<RutaAjustes> {

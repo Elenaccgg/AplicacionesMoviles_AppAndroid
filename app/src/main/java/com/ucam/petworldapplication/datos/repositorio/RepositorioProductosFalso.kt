@@ -3,6 +3,10 @@ package com.ucam.petworldapplication.datos.repositorio
 import com.ucam.petworldapplication.datos.modelo.CategoriaProducto
 import com.ucam.petworldapplication.datos.modelo.Especie
 import com.ucam.petworldapplication.datos.modelo.Producto
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 /**
@@ -67,4 +71,17 @@ class RepositorioProductosFalso @Inject constructor() : RepositorioProductos {
             Result.failure(NoSuchElementException("No existe el producto $idProducto"))
         }
     }
+
+    // Favoritos en memoria: se pierden al cerrar la app (solo es para pruebas y previews)
+    private val idsFavoritos = MutableStateFlow<Set<String>>(emptySet())
+
+    override fun observarEsFavorito(idProducto: String): Flow<Boolean> =
+        idsFavoritos.map { idProducto in it }
+
+    override suspend fun marcarFavorito(idProducto: String, esFavorito: Boolean) {
+        idsFavoritos.update { ids -> if (esFavorito) ids + idProducto else ids - idProducto }
+    }
+
+    override fun observarFavoritos(): Flow<List<Producto>> =
+        idsFavoritos.map { ids -> productos.filter { it.id in ids } }
 }

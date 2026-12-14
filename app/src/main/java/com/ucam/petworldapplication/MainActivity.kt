@@ -1,5 +1,7 @@
 package com.ucam.petworldapplication
 
+import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,6 +12,8 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ucam.petworldapplication.datos.preferencias.PreferenciaTema
@@ -30,9 +34,19 @@ class MainActivity : ComponentActivity() {
     // El tema hace falta desde el principio y en toda la app, como la sesión
     private val temaViewModel: TemaViewModel by viewModels()
 
+    // true si la app se ha abierto desde un aviso de solicitud (F6-09) y todavía
+    // no se ha ido a «Mis solicitudes». Es un estado de Compose para que la navegación
+    // se entere también si llega un aviso con la app ya abierta (onNewIntent)
+    private var abrirMisSolicitudes by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        // Solo la primera vez: si se gira la pantalla, no se vuelve a abrir «Mis solicitudes»
+        if (savedInstanceState == null) {
+            abrirMisSolicitudes = intent.abreMisSolicitudes()
+        }
 
         // La Splash se mantiene mientras no se sepa si hay sesión ni qué tema hay guardado.
         // Asi nunca se ve el login un instante antes de ir a Inicio, ni la app
@@ -71,10 +85,33 @@ class MainActivity : ComponentActivity() {
                 if (estadoSesion != EstadoSesion.Comprobando) {
                     NavegacionApp(
                         haySesion = estadoSesion == EstadoSesion.Iniciada,
-                        alCerrarSesion = sesionViewModel::cerrarSesion
+                        alCerrarSesion = sesionViewModel::cerrarSesion,
+                        abrirMisSolicitudes = abrirMisSolicitudes,
+                        alAbrirMisSolicitudes = { abrirMisSolicitudes = false }
                     )
                 }
             }
         }
+    }
+
+    // Si la app ya estaba abierta y se pulsa un aviso, llega aquí en vez de a onCreate
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.abreMisSolicitudes()) abrirMisSolicitudes = true
+    }
+
+    private fun Intent.abreMisSolicitudes(): Boolean =
+        getStringExtra(EXTRA_DESTINO) == DESTINO_MIS_SOLICITUDES
+
+    companion object {
+        private const val EXTRA_DESTINO = "destino"
+        private const val DESTINO_MIS_SOLICITUDES = "mis_solicitudes"
+
+        /** Intent que abre la app en «Mis solicitudes». Lo usa el aviso de estado (F6-09). */
+        fun intentMisSolicitudes(contexto: Context): Intent =
+            Intent(contexto, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                putExtra(EXTRA_DESTINO, DESTINO_MIS_SOLICITUDES)
+            }
     }
 }

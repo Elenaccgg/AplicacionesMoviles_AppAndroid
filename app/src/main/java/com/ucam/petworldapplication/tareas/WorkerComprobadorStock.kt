@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.notificaciones.NotificadorPetWorld
@@ -29,7 +30,11 @@ class WorkerComprobadorStock @AssistedInject constructor(
         return try {
             // Solo se leen y comprueban los avisos del usuario con sesión iniciada
             val avisos = repositorioAvisosStock.obtenerMisAvisos()
-            if (avisos.isEmpty()) return Result.success()
+            if (avisos.isEmpty()) {
+                // Si no quedan suscripciones activas, se cancela la tarea periódica para ahorrar recursos
+                WorkManager.getInstance(contexto).cancelUniqueWork(NOMBRE_TRABAJO_PERIODICO)
+                return Result.success()
+            }
 
             // Obtener identificadores de producto sin repeticiones para no consultar Firestore dos veces
             val idsProductos = avisos.map { it.idProducto }.distinct()

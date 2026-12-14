@@ -24,7 +24,4 @@ interface DaoAvisoStock {
 
     @Query("SELECT * FROM avisos_stock WHERE idUsuario = :idUsuario")
     suspend fun obtenerPorUsuario(idUsuario: String): List<EntidadAvisoStock>
-
-    @Query("SELECT * FROM avisos_stock")
-    suspend fun obtenerTodos(): List<EntidadAvisoStock>
 }

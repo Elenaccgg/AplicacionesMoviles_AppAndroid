@@ -44,12 +44,6 @@ class RepositorioAvisosStockRoom @Inject constructor(
         } ?: emptyList()
     }
 
-    override suspend fun obtenerTodosLosAvisos(): List<AvisoStock> {
-        return usarRoom(ETIQUETA_LOG, "obtener avisos de stock") {
-            daoAvisoStock.obtenerTodos().map { it.aAvisoStock() }
-        } ?: emptyList()
-    }
-
     override suspend fun eliminarAviso(idUsuario: String, idProducto: String) {
         usarRoom(ETIQUETA_LOG, "eliminar aviso tras notificar") {
             daoAvisoStock.borrar(idUsuario, idProducto)

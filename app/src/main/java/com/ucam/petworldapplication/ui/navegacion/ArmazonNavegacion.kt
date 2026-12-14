@@ -59,7 +59,12 @@ enum class DestinoPrincipal(
     ),
     PERFIL(
         RutaPerfil, R.string.destino_perfil, R.drawable.ic_perfil,
-        rutasRelacionadas = listOf(RutaAjustes::class, RutaMisSolicitudes::class, RutaMisVisitas::class)
+        rutasRelacionadas = listOf(
+            RutaAjustes::class,
+            RutaMisSolicitudes::class,
+            RutaMisVisitas::class,
+            RutaMisFavoritos::class
+        )
     )
 }
 

@@ -19,6 +19,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -39,6 +42,7 @@ import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
 import com.ucam.petworldapplication.ui.componentes.MensajeVacio
+import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import com.ucam.petworldapplication.ui.tienda.componentes.AccionesProducto
 import com.ucam.petworldapplication.ui.tienda.componentes.InfoPrincipalProducto
@@ -55,6 +59,19 @@ fun PantallaDetalleProducto(
     viewModel: DetalleProductoViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val esFavorito by viewModel.esFavorito.collectAsStateWithLifecycle()
+
+    var solicitarPermisoNotificaciones by remember { mutableStateOf(false) }
+
+    SolicitadorPermisoNotificaciones(
+        solicitar = solicitarPermisoNotificaciones,
+        alResponderPermiso = { concedido ->
+            solicitarPermisoNotificaciones = false
+            if (concedido) {
+                viewModel.alternarSuscripcionStock()
+            }
+        }
+    )
 
     Scaffold(
         topBar = {
@@ -80,14 +97,33 @@ fun PantallaDetalleProducto(
                     MensajeVacio(stringResource(R.string.detalle_producto_no_encontrado))
 
                 is EstadoDetalleProducto.Exito ->
-                    ContenidoDetalleProducto(producto = estadoActual.producto)
+                    ContenidoDetalleProducto(
+                        producto = estadoActual.producto,
+                        suscritoAvisoStock = estadoActual.suscritoAvisoStock,
+                        alAlternarAvisoStock = {
+                            // Al desuscribirse no hace falta pedir permiso; solo se solicita al suscribirse
+                            if (estadoActual.suscritoAvisoStock) {
+                                viewModel.alternarSuscripcionStock()
+                            } else {
+                                solicitarPermisoNotificaciones = true
+                            }
+                        },
+                        esFavorito = esFavorito,
+                        alCambiarFavorito = viewModel::marcarFavorito
+                    )
             }
         }
     }
 }
 
 @Composable
-private fun ContenidoDetalleProducto(producto: Producto) {
+private fun ContenidoDetalleProducto(
+    producto: Producto,
+    suscritoAvisoStock: Boolean = false,
+    alAlternarAvisoStock: () -> Unit = {},
+    esFavorito: Boolean,
+    alCambiarFavorito: (Boolean) -> Unit
+) {
     val claseVentana = currentWindowAdaptiveInfo().windowSizeClass
     val esPantallaAncha = claseVentana.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
@@ -117,7 +153,13 @@ private fun ContenidoDetalleProducto(producto: Producto) {
             ) {
                 InfoPrincipalProducto(producto = producto)
                 SeccionesDetalleProducto(producto = producto)
-                AccionesProducto(producto = producto)
+                AccionesProducto(
+                    producto = producto,
+                    suscritoAvisoStock = suscritoAvisoStock,
+                    alAlternarAvisoStock = alAlternarAvisoStock,
+                    esFavorito = esFavorito,
+                    alCambiarFavorito = alCambiarFavorito
+                )
             }
         }
     } else {
@@ -140,7 +182,13 @@ private fun ContenidoDetalleProducto(producto: Producto) {
             ) {
                 InfoPrincipalProducto(producto = producto)
                 SeccionesDetalleProducto(producto = producto)
-                AccionesProducto(producto = producto)
+                AccionesProducto(
+                    producto = producto,
+                    suscritoAvisoStock = suscritoAvisoStock,
+                    alAlternarAvisoStock = alAlternarAvisoStock,
+                    esFavorito = esFavorito,
+                    alCambiarFavorito = alCambiarFavorito
+                )
             }
         }
     }
@@ -184,7 +232,11 @@ private val productoEjemplo = Producto(
 @Composable
 private fun VistaPreviaDetalleProducto() {
     PetWorldApplicationTheme {
-        ContenidoDetalleProducto(producto = productoEjemplo)
+        ContenidoDetalleProducto(
+            producto = productoEjemplo,
+            esFavorito = false,
+            alCambiarFavorito = {}
+        )
     }
 }
 
@@ -194,6 +246,24 @@ private fun VistaPreviaDetalleProducto() {
 private fun VistaPreviaDetalleProductoAgotado() {
     PetWorldApplicationTheme {
         // Sin tipo de animal, para ver también "Todos los animales"
-        ContenidoDetalleProducto(producto = productoEjemplo.copy(stock = 0, tipoAnimal = null))
+        ContenidoDetalleProducto(
+            producto = productoEjemplo.copy(stock = 0, tipoAnimal = null),
+            suscritoAvisoStock = false,
+            esFavorito = true,
+            alCambiarFavorito = {}
+        )
+    }
+}
+
+@Preview(name = "Agotado suscrito", showBackground = true)
+@Composable
+private fun VistaPreviaDetalleProductoAgotadoSuscrito() {
+    PetWorldApplicationTheme {
+        ContenidoDetalleProducto(
+            producto = productoEjemplo.copy(stock = 0, tipoAnimal = null),
+            suscritoAvisoStock = true,
+            esFavorito = true,
+            alCambiarFavorito = {}
+        )
     }
 }

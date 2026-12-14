@@ -38,10 +38,13 @@ fun PantallaTienda(
     viewModel: TiendaViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val idsFavoritos by viewModel.idsFavoritos.collectAsStateWithLifecycle()
 
     ContenidoTienda(
         estado = estado,
+        idsFavoritos = idsFavoritos,
         alPulsarProducto = alPulsarProducto,
+        alCambiarFavorito = viewModel::marcarFavorito,
         alPulsarReintentar = viewModel::cargarProductos
     )
 }
@@ -50,7 +53,9 @@ fun PantallaTienda(
 @Composable
 private fun ContenidoTienda(
     estado: EstadoTienda,
+    idsFavoritos: Set<String>,
     alPulsarProducto: (String) -> Unit,
+    alCambiarFavorito: (idProducto: String, esFavorito: Boolean) -> Unit,
     alPulsarReintentar: () -> Unit
 ) {
     // Es una pestaña, así que la barra superior no lleva flecha de volver
@@ -71,7 +76,12 @@ private fun ContenidoTienda(
                     if (estado.productos.isEmpty()) {
                         MensajeVacio(stringResource(R.string.tienda_vacio))
                     } else {
-                        CuadriculaProductos(estado.productos, alPulsarProducto)
+                        CuadriculaProductos(
+                            productos = estado.productos,
+                            idsFavoritos = idsFavoritos,
+                            alPulsarProducto = alPulsarProducto,
+                            alCambiarFavorito = alCambiarFavorito
+                        )
                     }
             }
         }
@@ -81,7 +91,9 @@ private fun ContenidoTienda(
 @Composable
 private fun CuadriculaProductos(
     productos: List<Producto>,
-    alPulsarProducto: (String) -> Unit
+    idsFavoritos: Set<String>,
+    alPulsarProducto: (String) -> Unit,
+    alCambiarFavorito: (idProducto: String, esFavorito: Boolean) -> Unit
 ) {
     // Adaptive: tantas columnas como quepan con al menos 160 dp cada una
     // (2 en móvil, más en horizontal o en tablet), igual que el catálogo de animales
@@ -96,7 +108,11 @@ private fun CuadriculaProductos(
         items(productos, key = { it.id }) { producto ->
             TarjetaProducto(
                 producto = producto,
-                alPulsar = { alPulsarProducto(producto.id) }
+                // in: ¿está el id de este producto entre los favoritos?
+                esFavorito = producto.id in idsFavoritos,
+                alPulsar = { alPulsarProducto(producto.id) },
+                // La tarjeta solo dice true o false; aquí se añade de qué producto es
+                alCambiarFavorito = { esFavorito -> alCambiarFavorito(producto.id, esFavorito) }
             )
         }
     }
@@ -120,7 +136,11 @@ private fun VistaPrevia(estado: EstadoTienda) {
     PetWorldApplicationTheme {
         ContenidoTienda(
             estado = estado,
+            // El producto "1" sale marcado, para ver los dos corazones en la vista previa
+            idsFavoritos = setOf("1"),
             alPulsarProducto = {},
+            // _ significa «este parámetro no lo uso»: no hace nada con los dos que recibe
+            alCambiarFavorito = { _, _ -> },
             alPulsarReintentar = {}
         )
     }

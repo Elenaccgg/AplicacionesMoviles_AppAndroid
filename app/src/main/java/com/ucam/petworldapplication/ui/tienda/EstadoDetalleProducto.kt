@@ -12,5 +12,8 @@ sealed interface EstadoDetalleProducto {
     data object NoEncontrado : EstadoDetalleProducto
 
     /** El producto ya cargado, también si está agotado (stock = 0). */
-    data class Exito(val producto: Producto) : EstadoDetalleProducto
+    data class Exito(
+        val producto: Producto,
+        val suscritoAvisoStock: Boolean = false
+    ) : EstadoDetalleProducto
 }

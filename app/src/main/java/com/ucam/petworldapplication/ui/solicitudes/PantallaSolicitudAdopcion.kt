@@ -37,6 +37,7 @@ import com.ucam.petworldapplication.ui.componentes.BotonPrincipal
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
 import com.ucam.petworldapplication.ui.componentes.SelectorFoto
+import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
 import com.ucam.petworldapplication.ui.solicitudes.componentes.CabeceraAnimal
 import com.ucam.petworldapplication.ui.solicitudes.componentes.CampoTexto
 import com.ucam.petworldapplication.ui.solicitudes.componentes.FotosHogar
@@ -81,6 +82,14 @@ fun PantallaSolicitudAdopcion(
         alCerrar = { mostrarSelectorFoto = false },
         crearUriCamara = viewModel::crearUriParaCamara,
         alElegirFoto = viewModel::alAnadirFoto
+    )
+
+    // Tras enviar una solicitud nueva se pide el permiso de notificaciones (F6-09), para
+    // poder avisar cuando la protectora responda. Si ya se tiene, no se muestra nada,
+    // y si se deniega, la solicitud se ha enviado igual
+    SolicitadorPermisoNotificaciones(
+        solicitar = estado.solicitudEnviada && !estado.esEdicion,
+        alResponderPermiso = {}
     )
 
     // La solicitud (o sus cambios) ya está en Firestore: al aceptar se vuelve atrás

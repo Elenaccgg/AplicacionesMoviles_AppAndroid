@@ -8,6 +8,8 @@ import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimalesFirestore
 import com.ucam.petworldapplication.datos.repositorio.RepositorioBorradores
 import com.ucam.petworldapplication.datos.repositorio.RepositorioBorradoresRoom
+import com.ucam.petworldapplication.datos.repositorio.RepositorioEstadosSolicitudes
+import com.ucam.petworldapplication.datos.repositorio.RepositorioEstadosSolicitudesDataStore
 import com.ucam.petworldapplication.datos.repositorio.RepositorioFotoPerfil
 import com.ucam.petworldapplication.datos.repositorio.RepositorioFotoPerfilDataStore
 import com.ucam.petworldapplication.datos.repositorio.RepositorioFotosHogar
@@ -52,6 +54,13 @@ abstract class ModuloRepositorios {
     abstract fun vincularRepositorioSolicitudes(
         implementacion: RepositorioSolicitudesFirestore
     ): RepositorioSolicitudes
+
+    // Cuando se pida un RepositorioEstadosSolicitudes, Hilt entrega el que usa DataStore (F6-09)
+    @Binds
+    @Singleton
+    abstract fun vincularRepositorioEstadosSolicitudes(
+        implementacion: RepositorioEstadosSolicitudesDataStore
+    ): RepositorioEstadosSolicitudes
 
     // Cuando se pida un RepositorioVisitas, Hilt entrega el que guarda en Firestore
     @Binds

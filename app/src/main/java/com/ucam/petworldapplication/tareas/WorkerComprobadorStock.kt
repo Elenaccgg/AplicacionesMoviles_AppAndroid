@@ -22,14 +22,21 @@ class WorkerComprobadorStock @AssistedInject constructor(
     @Assisted private val contexto: Context,
     @Assisted workerParams: WorkerParameters,
     private val repositorioAvisosStock: RepositorioAvisosStock,
-    private val repositorioProductos: RepositorioProductos
+    private val repositorioProductos: RepositorioProductos,
+    private val programadorAvisoStock: ProgramadorAvisoStock
 ) : CoroutineWorker(contexto, workerParams) {
 
     override suspend fun doWork(): Result {
         return try {
             // Solo se leen y comprueban los avisos del usuario con sesión iniciada
             val avisos = repositorioAvisosStock.obtenerMisAvisos()
-            if (avisos.isEmpty()) return Result.success()
+            if (avisos.isEmpty()) {
+                // Solo se cancela la tarea si no queda ningún aviso en el móvil de ninguna cuenta
+                if (!repositorioAvisosStock.quedanAvisos()) {
+                    programadorAvisoStock.cancelarComprobacionPeriodica()
+                }
+                return Result.success()
+            }
 
             // Obtener identificadores de producto sin repeticiones para no consultar Firestore dos veces
             val idsProductos = avisos.map { it.idProducto }.distinct()

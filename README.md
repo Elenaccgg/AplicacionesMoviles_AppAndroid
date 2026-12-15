@@ -14,7 +14,7 @@ Práctica final de la asignatura **Aplicaciones para dispositivos móviles** · 
 | Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Mapa · Ficha del animal · Inicio · Reserva de visitas · Notificaciones · CI |
 | María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Diseño · Filtros de adopción · Solicitudes de adopción · Mis visitas · Tablet |
 
-Manuel Tijeras ([@mtijeras](https://github.com/mtijeras)) formó parte del equipo al principio, con los modelos de datos y datos de ejemplo y la primera versión del catálogo de una protectora. Después dejó el grupo y sus tareas se repartieron entre los tres.
+Manuel Tijeras ([@mtijeras](https://github.com/mtijeras)) formaba parte del equipo y fue el que hizo los modelos de datos y datos de ejemplo y la primera versión del catálogo de una protectora. Después dejó el grupo y sus tareas se repartieron entre los tres.
 
 ## 🐾 Sobre la app
 
@@ -171,6 +171,12 @@ La app tiene **15 destinos** en Navigation Compose con rutas tipadas, organizado
 
 **Diseño adaptativo:** en móvil se usa una barra inferior (Inicio, Adopciones, Tienda, Perfil); en pantallas anchas, un `NavigationRail` lateral y vista lista-detalle.
 
+**Vista lista-detalle (F7-01):** «Animales de una protectora» y la Tienda usan `ui/componentes/ListaConDetalle`, que envuelve `NavigableListDetailPaneScaffold` de Material 3 adaptive.
+- En ventanas expandidas (tablet en horizontal) se ven la lista y el detalle a la vez; si no hay nada elegido, el detalle lo indica.
+- En ventanas compactas y medianas se ve un panel cada vez: lista → detalle, y Atrás vuelve a la lista.
+- El elemento elegido se conserva al girar la pantalla.
+- La ficha del animal y el detalle del producto siguen teniendo su ruta propia (`RutaDetalleAnimal`, `RutaDetalleProducto`) para abrirlos desde Inicio, Mis solicitudes, Mis visitas y Mis favoritos. Sus ViewModels reciben el id por inyección asistida (`@AssistedInject`), así sirven en los dos casos.
+
 ## 🗄️ Datos
 
 | Almacén | Qué guarda |
@@ -248,7 +254,7 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 - `SolicitudViewModel` recupera el borrador al abrir el cuestionario, lo guarda medio segundo después de cada cambio y al salir de la pantalla, y lo borra cuando la solicitud se envía con éxito. Si se vacían todas las respuestas, el borrador se borra.
 - Solo se usa al **crear** una solicitud: al editarla (F5-06), las respuestas salen de Firestore.
 - Las fotos del hogar (F5-04) pueden guardarse en `rutasFotosHogar`, que ya existe en el modelo y en la tabla.
-**Productos favoritos (F6-06).** Los favoritos se guardan solo en Room, con el `idUsuario` de la sesión, así que dos cuentas en el mismo móvil no los comparten. Se exponen como `Flow`: el botón del detalle y la lista de «Mis favoritos» se actualizan solos al marcar o desmarcar, sin recargar.
+  **Productos favoritos (F6-06).** Los favoritos se guardan solo en Room, con el `idUsuario` de la sesión, así que dos cuentas en el mismo móvil no los comparten. Se exponen como `Flow`: el botón del detalle y la lista de «Mis favoritos» se actualizan solos al marcar o desmarcar, sin recargar.
 - `datos/local/dao/DaoProductoFavorito`: marca, desmarca y consulta favoritos. La lista junta `productos_favoritos` con `cache_productos` (`JOIN`), así que los datos del producto nunca se quedan desactualizados y, si un producto se quita de la tienda, desaparece también de favoritos.
 - `datos/repositorio/RepositorioProductos`: `observarEsFavorito`, `marcarFavorito` y `observarFavoritos`. Añade el `idUsuario` de la sesión y, al cambiar de cuenta, pasa a mirar los favoritos de la nueva (`flatMapLatest`).
 - `DetalleProductoViewModel` expone `esFavorito` para el botón del detalle, y `MisFavoritosViewModel` escucha la lista: al quitar un favorito, desaparece solo.
@@ -346,8 +352,8 @@ Solo se borran los documentos de `protectoras`, `animales` y `productos` cuyos i
 
 - [x] **Fase 1 · Base del proyecto:** Hilt, Navigation Compose con rutas vacías, tema Material 3 y estructura de paquetes.
 - [x] **Fase 2 · Autenticación:** Firebase Auth, Login, Registro, sesión persistente, cierre de sesión, perfil básico y ajustes con modo oscuro.
-- [ ] **Fase 3 · Catálogo de adopción:** datos en Firestore, listado con filtros, detalle de animal y caché en Room.
-- [ ] **Fase 4 · Mapa:** protectoras en el mapa, permiso de ubicación, distancia y "Cómo llegar".
+- [x] **Fase 3 · Catálogo de adopción:** datos en Firestore, listado con filtros, detalle de animal y caché en Room.
+- [x] **Fase 4 · Mapa:** protectoras en el mapa, permiso de ubicación, distancia y "Cómo llegar".
 - [ ] **Fase 5 · Solicitudes y visitas:** cuestionario con borrador, fotos del hogar, reserva de visitas y perfil.
 - [ ] **Fase 6 · Tienda y notificaciones:** catálogo, detalle, favoritos, aviso de stock, workers y ajustes.
 - [ ] **Fase 7 · Acabado:** diseño adaptativo en tablet, QR de la visita, pruebas y documentación.
@@ -401,4 +407,4 @@ Antes de empezar a programar, lee las normas del equipo en [CONTRIBUTING.md](CON
 
 ## 📄 Documentación
 
-La memoria de la práctica está disponible en [docs/](docs/).
+La memoria de la práctica estará disponible en [docs/](docs/).

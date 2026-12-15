@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
@@ -14,10 +15,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.ui.acceso.PantallaLogin
 import com.ucam.petworldapplication.ui.acceso.PantallaRegistro
 import com.ucam.petworldapplication.ui.adopciones.PantallaAnimalesProtectora
 import com.ucam.petworldapplication.ui.adopciones.PantallaDetalleAnimal
+import com.ucam.petworldapplication.ui.componentes.ListaConDetalle
+import com.ucam.petworldapplication.ui.componentes.PanelSinSeleccion
 import com.ucam.petworldapplication.ui.inicio.PantallaInicio
 import com.ucam.petworldapplication.ui.perfil.PantallaAjustes
 import com.ucam.petworldapplication.ui.perfil.PantallaPerfil
@@ -63,6 +67,18 @@ fun NavegacionApp(
         }
     }
 
+    // Acciones de la ficha del animal. Se usan en dos sitios: en su propia pantalla
+    // (RutaDetalleAnimal) y en el panel de detalle junto a la lista (F7-01)
+    val abrirSolicitud: (String) -> Unit = { id ->
+        navController.navigate(RutaSolicitudAdopcion(idAnimal = id))
+    }
+    val abrirReservaVisita: (String) -> Unit = { id ->
+        navController.navigate(RutaReservarVisita(idAnimal = id))
+    }
+    val abrirProtectoraEnMapa: (String) -> Unit = { id ->
+        navController.navigate(RutaMapaProtectoras(idProtectora = id))
+    }
+
     val entradaActual by navController.currentBackStackEntryAsState()
     val destinoActual = entradaActual?.destination
 
@@ -103,36 +119,42 @@ fun NavegacionApp(
                         alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) }
                     )
                 }
+                // F7-01: lista de animales y ficha. En tablet en horizontal se ven a la vez;
+                // en móvil, primero la lista y al pulsar un animal, su ficha
                 composable<RutaAnimalesProtectora> {
-                    PantallaAnimalesProtectora(
-                        alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) },
-                        alVolver = { navController.popBackStack() }
-                    )
-                }
-                composable<RutaDetalleAnimal> {
-                    PantallaDetalleAnimal(
-                        alVolver = { navController.popBackStack() },
-                        alSolicitarAdopcion = { id ->
-                            navController.navigate(
-                                RutaSolicitudAdopcion(
-                                    idAnimal = id
-                                )
+                    ListaConDetalle(
+                        sinSeleccion = {
+                            PanelSinSeleccion(
+                                icono = R.drawable.ic_adopciones,
+                                titulo = stringResource(R.string.lista_detalle_animal_titulo),
+                                texto = stringResource(R.string.lista_detalle_animal_texto)
                             )
                         },
-                        alReservarVisita = { id ->
-                            navController.navigate(
-                                RutaReservarVisita(
-                                    idAnimal = id
-                                )
+                        lista = { alElegirAnimal ->
+                            PantallaAnimalesProtectora(
+                                alPulsarAnimal = alElegirAnimal,
+                                alVolver = { navController.popBackStack() }
                             )
                         },
-                        alVerProtectora = { id ->
-                            navController.navigate(
-                                RutaMapaProtectoras(
-                                    idProtectora = id
-                                )
+                        detalle = { idAnimal, alVolverALaLista ->
+                            PantallaDetalleAnimal(
+                                idAnimal = idAnimal,
+                                alVolver = alVolverALaLista,
+                                alSolicitarAdopcion = abrirSolicitud,
+                                alReservarVisita = abrirReservaVisita,
+                                alVerProtectora = abrirProtectoraEnMapa
                             )
                         }
+                    )
+                }
+                // La ficha como pantalla propia: se abre desde Inicio, Mis solicitudes y Mis visitas
+                composable<RutaDetalleAnimal> { entrada ->
+                    PantallaDetalleAnimal(
+                        idAnimal = entrada.toRoute<RutaDetalleAnimal>().idAnimal,
+                        alVolver = { navController.popBackStack() },
+                        alSolicitarAdopcion = abrirSolicitud,
+                        alReservarVisita = abrirReservaVisita,
+                        alVerProtectora = abrirProtectoraEnMapa
                     )
                 }
                 composable<RutaMapaProtectoras> { entrada ->
@@ -156,19 +178,31 @@ fun NavegacionApp(
                         alTerminar = { navController.popBackStack() }
                     )
                 }
+                // F7-01: Tienda y detalle del producto, igual que los animales
                 composable<RutaTienda> {
-                    PantallaTienda(
-                        alPulsarProducto = { id ->
-                            navController.navigate(
-                                RutaDetalleProducto(
-                                    idProducto = id
-                                )
+                    ListaConDetalle(
+                        sinSeleccion = {
+                            PanelSinSeleccion(
+                                icono = R.drawable.ic_tienda,
+                                titulo = stringResource(R.string.lista_detalle_producto_titulo),
+                                texto = stringResource(R.string.lista_detalle_producto_texto)
+                            )
+                        },
+                        lista = { alElegirProducto ->
+                            PantallaTienda(alPulsarProducto = alElegirProducto)
+                        },
+                        detalle = { idProducto, alVolverALaLista ->
+                            PantallaDetalleProducto(
+                                idProducto = idProducto,
+                                alVolver = alVolverALaLista
                             )
                         }
                     )
                 }
-                composable<RutaDetalleProducto> {
+                // El detalle como pantalla propia: se abre desde «Mis favoritos»
+                composable<RutaDetalleProducto> { entrada ->
                     PantallaDetalleProducto(
+                        idProducto = entrada.toRoute<RutaDetalleProducto>().idProducto,
                         alVolver = { navController.popBackStack() }
                     )
                 }

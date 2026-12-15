@@ -1,13 +1,13 @@
 package com.ucam.petworldapplication.ui.tienda
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAvisosStock
 import com.ucam.petworldapplication.datos.repositorio.RepositorioProductos
 import com.ucam.petworldapplication.tareas.ProgramadorAvisoStock
-import com.ucam.petworldapplication.ui.navegacion.RutaDetalleProducto
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,18 +16,25 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class DetalleProductoViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+/**
+ * El idProducto llega al crear el ViewModel (inyección asistida, F7-01) y no de la ruta:
+ * así el mismo detalle sirve como pantalla propia (RutaDetalleProducto, desde «Mis favoritos»)
+ * y como panel de detalle junto a la Tienda en pantallas anchas.
+ */
+@HiltViewModel(assistedFactory = DetalleProductoViewModel.Fabrica::class)
+class DetalleProductoViewModel @AssistedInject constructor(
+    @Assisted private val idProducto: String,
     private val repositorioProductos: RepositorioProductos,
     private val repositorioAvisosStock: RepositorioAvisosStock,
     private val programadorAvisoStock: ProgramadorAvisoStock
 ) : ViewModel() {
 
-    // El id llega en la ruta: la Tienda navega a RutaDetalleProducto(idProducto)
-    private val idProducto = savedStateHandle.toRoute<RutaDetalleProducto>().idProducto
+    // Hilt crea la implementación: la pantalla la usa para pasar el idProducto
+    @AssistedFactory
+    interface Fabrica {
+        fun crear(idProducto: String): DetalleProductoViewModel
+    }
 
     // Solo el ViewModel puede cambiar el estado; la pantalla solo lo lee
     private val _estado = MutableStateFlow<EstadoDetalleProducto>(EstadoDetalleProducto.Cargando)

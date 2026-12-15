@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.ui.componentes.LogoPetWorld
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
 @Composable
@@ -83,7 +84,7 @@ private fun ContenidoRegistro(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .imePadding()
-                .padding(start = 24.dp, end = 24.dp, top = 140.dp, bottom = 48.dp),
+                .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // En pantallas anchas el formulario no pasa de 480 dp y queda centrado
@@ -93,6 +94,12 @@ private fun ContenidoRegistro(
                     .fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // F7-11: logotipo de PetWorld encima del formulario
+                LogoPetWorld(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(bottom = 8.dp)
+                )
                 Text(
                     text = stringResource(R.string.registro_titulo),
                     style = MaterialTheme.typography.headlineMedium

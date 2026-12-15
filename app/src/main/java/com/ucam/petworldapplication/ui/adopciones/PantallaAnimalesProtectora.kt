@@ -53,6 +53,9 @@ import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 fun PantallaAnimalesProtectora(
     alPulsarAnimal: (idAnimal: String) -> Unit,
     alVolver: () -> Unit,
+    // F7-10: animal abierto al lado (solo en dos paneles) y si la lista va en tarjetas compactas
+    idAnimalElegido: String? = null,
+    listaCompacta: Boolean = false,
     viewModel: AnimalesProtectoraViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -60,6 +63,8 @@ fun PantallaAnimalesProtectora(
     ContenidoAnimalesProtectora(
         estado = estado,
         alPulsarAnimal = alPulsarAnimal,
+        idAnimalElegido = idAnimalElegido,
+        listaCompacta = listaCompacta,
         alPulsarReintentar = viewModel::cargarAnimales,
         alVolver = alVolver,
         accionesFiltros = AccionesFiltros(
@@ -85,7 +90,9 @@ private fun ContenidoAnimalesProtectora(
     alPulsarAnimal: (String) -> Unit,
     alPulsarReintentar: () -> Unit,
     alVolver: () -> Unit,
-    accionesFiltros: AccionesFiltros
+    accionesFiltros: AccionesFiltros,
+    idAnimalElegido: String? = null,
+    listaCompacta: Boolean = false
 ) {
     // Scaffold + BarraSuperior: la barra superior se encarga del margen de la barra de estado
     Scaffold(
@@ -111,7 +118,13 @@ private fun ContenidoAnimalesProtectora(
                     if (estado.protectoraSinAnimales) {
                         MensajeVacio(stringResource(R.string.animales_protectora_vacio))
                     } else {
-                        CuadriculaAnimales(estado, alPulsarAnimal, accionesFiltros)
+                        CuadriculaAnimales(
+                            estado = estado,
+                            alPulsarAnimal = alPulsarAnimal,
+                            accionesFiltros = accionesFiltros,
+                            idAnimalElegido = idAnimalElegido,
+                            listaCompacta = listaCompacta
+                        )
                     }
             }
         }
@@ -122,14 +135,17 @@ private fun ContenidoAnimalesProtectora(
 private fun CuadriculaAnimales(
     estado: EstadoAnimalesProtectora.Exito,
     alPulsarAnimal: (String) -> Unit,
-    accionesFiltros: AccionesFiltros
+    accionesFiltros: AccionesFiltros,
+    idAnimalElegido: String?,
+    listaCompacta: Boolean
 ) {
-    // Adaptive: tantas columnas como quepan con al menos 160 dp cada una
+    // Adaptive: tantas columnas como quepan con al menos 160 dp cada una.
+    // Compacta (F7-10): una columna de tarjetas en fila, más juntas
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 160.dp),
+        columns = if (listaCompacta) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 160.dp),
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (listaCompacta) 8.dp else 16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         // Los filtros ocupan toda la fila y se desplazan junto con los animales
@@ -146,7 +162,9 @@ private fun CuadriculaAnimales(
             items(estado.animales, key = { it.id }) { animal ->
                 TarjetaAnimal(
                     animal = animal,
-                    alPulsar = { alPulsarAnimal(animal.id) }
+                    alPulsar = { alPulsarAnimal(animal.id) },
+                    seleccionada = animal.id == idAnimalElegido,
+                    compacta = listaCompacta
                 )
             }
         }

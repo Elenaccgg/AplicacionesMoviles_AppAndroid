@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -16,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,10 +29,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.window.core.layout.WindowSizeClass
 import coil3.compose.AsyncImage
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.CategoriaProducto
@@ -49,14 +49,20 @@ import com.ucam.petworldapplication.ui.tienda.componentes.InfoPrincipalProducto
 import com.ucam.petworldapplication.ui.tienda.componentes.SeccionesDetalleProducto
 
 /**
- * Ficha de un producto de la Tienda.
- * No recibe el idProducto: lo lee DetalleProductoViewModel de la ruta.
+ * Ficha de un producto de la Tienda. Se usa como pantalla propia (RutaDetalleProducto,
+ * desde «Mis favoritos») y, en pantallas anchas, como panel de detalle junto a la Tienda (F7-01).
+ * [alVolver] es null cuando la lista se ve al lado: entonces no hay flecha de volver.
  */
 @Composable
 fun PantallaDetalleProducto(
-    alVolver: () -> Unit,
+    idProducto: String,
+    alVolver: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    viewModel: DetalleProductoViewModel = hiltViewModel()
+    // key = idProducto: cada producto tiene su propio ViewModel, aunque se elijan varios seguidos
+    viewModel: DetalleProductoViewModel =
+        hiltViewModel<DetalleProductoViewModel, DetalleProductoViewModel.Fabrica>(key = idProducto) { fabrica ->
+            fabrica.crear(idProducto)
+        }
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val esFavorito by viewModel.esFavorito.collectAsStateWithLifecycle()
@@ -124,75 +130,81 @@ private fun ContenidoDetalleProducto(
     esFavorito: Boolean,
     alCambiarFavorito: (Boolean) -> Unit
 ) {
-    val claseVentana = currentWindowAdaptiveInfo().windowSizeClass
-    val esPantallaAncha = claseVentana.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    // F7-01: se mira el ancho disponible y no el de la ventana. Así, cuando la ficha va en
+    // el panel de detalle junto a la lista (tablet en horizontal), solo usa 2 columnas si caben
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val esPantallaAncha = maxWidth >= ANCHO_DOS_COLUMNAS
 
-    if (esPantallaAncha) {
-        // Pantalla ancha (tablet o móvil en horizontal): 2 columnas
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
-            Box(
+        if (esPantallaAncha) {
+            // Pantalla ancha (tablet o móvil en horizontal): 2 columnas
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                ImagenProducto(producto = producto)
-            }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    ImagenProducto(producto = producto)
+                }
 
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    InfoPrincipalProducto(producto = producto)
+                    SeccionesDetalleProducto(producto = producto)
+                    AccionesProducto(
+                        producto = producto,
+                        suscritoAvisoStock = suscritoAvisoStock,
+                        alAlternarAvisoStock = alAlternarAvisoStock,
+                        esFavorito = esFavorito,
+                        alCambiarFavorito = alCambiarFavorito
+                    )
+                }
+            }
+        } else {
+            // Móvil en vertical: 1 columna con scroll
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState()),
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                InfoPrincipalProducto(producto = producto)
-                SeccionesDetalleProducto(producto = producto)
-                AccionesProducto(
+                ImagenProducto(
                     producto = producto,
-                    suscritoAvisoStock = suscritoAvisoStock,
-                    alAlternarAvisoStock = alAlternarAvisoStock,
-                    esFavorito = esFavorito,
-                    alCambiarFavorito = alCambiarFavorito
+                    modifier = Modifier.padding(horizontal = 20.dp)
                 )
-            }
-        }
-    } else {
-        // Móvil en vertical: 1 columna con scroll
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            ImagenProducto(
-                producto = producto,
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
 
-            Column(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                InfoPrincipalProducto(producto = producto)
-                SeccionesDetalleProducto(producto = producto)
-                AccionesProducto(
-                    producto = producto,
-                    suscritoAvisoStock = suscritoAvisoStock,
-                    alAlternarAvisoStock = alAlternarAvisoStock,
-                    esFavorito = esFavorito,
-                    alCambiarFavorito = alCambiarFavorito
-                )
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    InfoPrincipalProducto(producto = producto)
+                    SeccionesDetalleProducto(producto = producto)
+                    AccionesProducto(
+                        producto = producto,
+                        suscritoAvisoStock = suscritoAvisoStock,
+                        alAlternarAvisoStock = alAlternarAvisoStock,
+                        esFavorito = esFavorito,
+                        alCambiarFavorito = alCambiarFavorito
+                    )
+                }
             }
         }
     }
 }
+
+// A partir de este ancho, la ficha se reparte en 2 columnas (el mismo límite que una ventana mediana)
+private val ANCHO_DOS_COLUMNAS: Dp = 600.dp
 
 /** Imagen del producto. Si está agotado se ve atenuada, igual que en la tarjeta de la Tienda. */
 @Composable

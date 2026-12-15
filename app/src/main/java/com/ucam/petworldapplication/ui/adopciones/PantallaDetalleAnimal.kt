@@ -3,6 +3,7 @@ package com.ucam.petworldapplication.ui.adopciones
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -11,17 +12,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.window.core.layout.WindowSizeClass
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.Animal
 import com.ucam.petworldapplication.datos.modelo.Especie
@@ -39,14 +39,24 @@ import com.ucam.petworldapplication.ui.componentes.MensajeError
 import com.ucam.petworldapplication.ui.componentes.MensajeVacio
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
+/**
+ * Ficha de un animal. Se usa como pantalla propia (RutaDetalleAnimal) y, en pantallas
+ * anchas, como panel de detalle junto a los animales de una protectora (F7-01).
+ * [alVolver] es null cuando la lista se ve al lado: entonces no hay flecha de volver.
+ */
 @Composable
 fun PantallaDetalleAnimal(
-    alVolver: () -> Unit,
+    idAnimal: String,
+    alVolver: (() -> Unit)?,
     alSolicitarAdopcion: (idAnimal: String) -> Unit,
     alReservarVisita: (idAnimal: String) -> Unit,
     alVerProtectora: (idProtectora: String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DetalleAnimalViewModel = hiltViewModel()
+    // key = idAnimal: cada animal tiene su propio ViewModel, aunque se elijan varios seguidos
+    viewModel: DetalleAnimalViewModel =
+        hiltViewModel<DetalleAnimalViewModel, DetalleAnimalViewModel.Fabrica>(key = idAnimal) { fabrica ->
+            fabrica.crear(idAnimal)
+        }
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
@@ -94,74 +104,80 @@ private fun ContenidoDetalleAnimal(
     alReservarVisita: (String) -> Unit,
     alVerProtectora: (String) -> Unit
 ) {
-    val claseVentana = currentWindowAdaptiveInfo().windowSizeClass
-    val esPantallaAncha = claseVentana.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    // F7-01: se mira el ancho disponible y no el de la ventana. Así, cuando la ficha va en
+    // el panel de detalle junto a la lista (tablet en horizontal), solo usa 2 columnas si caben
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val esPantallaAncha = maxWidth >= ANCHO_DOS_COLUMNAS
 
-    if (esPantallaAncha) {
-        // Modo Pantalla Ancha / Tablet (2 columnas)
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
-            Box(
+        if (esPantallaAncha) {
+            // Modo Pantalla Ancha / Tablet (2 columnas)
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CarruselFotos(fotos = animal.fotos, nombre = animal.nombre)
+                }
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    InfoPrincipalAnimal(animal = animal)
+                    SeccionesDetalle(animal = animal)
+                    if (protectora != null) {
+                        TarjetaProtectoraDetalle(protectora = protectora, alVerProtectora = alVerProtectora)
+                    }
+                    AccionesAdopcion(
+                        animal = animal,
+                        alSolicitarAdopcion = alSolicitarAdopcion,
+                        alReservarVisita = alReservarVisita
+                    )
+                }
+            }
+        } else {
+            // Modo Móvil Vertical (1 columna con scroll)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 CarruselFotos(fotos = animal.fotos, nombre = animal.nombre)
-            }
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                InfoPrincipalAnimal(animal = animal)
-                SeccionesDetalle(animal = animal)
-                if (protectora != null) {
-                    TarjetaProtectoraDetalle(protectora = protectora, alVerProtectora = alVerProtectora)
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    InfoPrincipalAnimal(animal = animal)
+                    SeccionesDetalle(animal = animal)
+                    if (protectora != null) {
+                        TarjetaProtectoraDetalle(protectora = protectora, alVerProtectora = alVerProtectora)
+                    }
+                    AccionesAdopcion(
+                        animal = animal,
+                        alSolicitarAdopcion = alSolicitarAdopcion,
+                        alReservarVisita = alReservarVisita
+                    )
                 }
-                AccionesAdopcion(
-                    animal = animal,
-                    alSolicitarAdopcion = alSolicitarAdopcion,
-                    alReservarVisita = alReservarVisita
-                )
-            }
-        }
-    } else {
-        // Modo Móvil Vertical (1 columna con scroll)
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            CarruselFotos(fotos = animal.fotos, nombre = animal.nombre)
-
-            Column(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                InfoPrincipalAnimal(animal = animal)
-                SeccionesDetalle(animal = animal)
-                if (protectora != null) {
-                    TarjetaProtectoraDetalle(protectora = protectora, alVerProtectora = alVerProtectora)
-                }
-                AccionesAdopcion(
-                    animal = animal,
-                    alSolicitarAdopcion = alSolicitarAdopcion,
-                    alReservarVisita = alReservarVisita
-                )
             }
         }
     }
 }
+
+// A partir de este ancho, la ficha se reparte en 2 columnas (el mismo límite que una ventana mediana)
+private val ANCHO_DOS_COLUMNAS: Dp = 600.dp
 
 // ---------- Previews ----------
 

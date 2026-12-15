@@ -341,4 +341,11 @@
     <string name="notificacion_solicitud_rechazada_titulo">Solicitud rechazada</string>
     <string name="notificacion_solicitud_rechazada_texto">La protectora ha rechazado tu solicitud para adoptar a %1$s.</string>
     <string name="notificacion_solicitud_animal_generico">este animal</string>
+
+    <!-- Vista lista-detalle en pantallas anchas (F7-01) -->
+    <string name="lista_detalle_animal_titulo">Encuentra a tu compañero</string>
+    <string name="lista_detalle_animal_texto">Elige un animal de la lista para ver su ficha, conocer su historia y solicitar su adopción</string>
+    <string name="lista_detalle_producto_titulo">Todo para tu mascota</string>
+    <string name="lista_detalle_producto_texto">Elige un producto de la lista para ver sus detalles, guardarlo en favoritos o pedir que te avisemos cuando haya stock</string>
+
 </resources>

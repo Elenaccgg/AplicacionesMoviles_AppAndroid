@@ -47,6 +47,9 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     // Navegación adaptativa: barra inferior o rail lateral según el ancho de la ventana
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
+    // Lista y detalle a la vez en pantallas anchas (F7-01)
+    implementation(libs.androidx.adaptive.layout)
+    implementation(libs.androidx.adaptive.navigation)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)

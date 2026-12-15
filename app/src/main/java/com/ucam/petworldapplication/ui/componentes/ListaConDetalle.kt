@@ -24,7 +24,9 @@ import kotlinx.coroutines.launch
  * así que no se pierde al girar la pantalla.
  *
  * @param sinSeleccion lo que se ve en el detalle antes de elegir nada (normalmente, PanelSinSeleccion).
- * @param lista la pantalla de la lista. Recibe la función que hay que llamar al elegir un elemento.
+ * @param lista la pantalla de la lista. Recibe la función que hay que llamar al elegir un elemento,
+ * el id del elemento elegido (solo si el detalle se ve al lado; si no, null) y si la lista debe
+ * ser compacta, para no repetir la foto grande que ya sale en el detalle (F7-10).
  * @param detalle la pantalla del detalle del elemento con ese id. Recibe la acción de su flecha
  * de volver, o null cuando la lista se ve al lado y la flecha sobra.
  */
@@ -32,7 +34,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ListaConDetalle(
     sinSeleccion: @Composable () -> Unit,
-    lista: @Composable (alElegir: (id: String) -> Unit) -> Unit,
+    lista: @Composable (alElegir: (id: String) -> Unit, idElegido: String?, compacta: Boolean) -> Unit,
     detalle: @Composable (id: String, alVolver: (() -> Unit)?) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -45,18 +47,28 @@ fun ListaConDetalle(
         navegador.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Expanded &&
                 navegador.scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Expanded
 
+    // F7-10: con los dos paneles a la vista, la lista resalta el elemento abierto y pasa a
+    // tarjetas compactas. En un panel cada vez la lista no cambia
+    val idElegido = navegador.currentDestination?.contentKey
+    val idResaltado = if (dosPaneles) idElegido else null
+    val listaCompacta = dosPaneles && idElegido != null
+
     // Navigable...: también se encarga del botón Atrás del sistema
     // (en un panel cada vez, Atrás vuelve del detalle a la lista)
     NavigableListDetailPaneScaffold(
         navigator = navegador,
         listPane = {
             AnimatedPane {
-                lista { id ->
-                    // navigateTo es suspend: cambia de panel con animación
-                    alcance.launch {
-                        navegador.navigateTo(ListDetailPaneScaffoldRole.Detail, id)
-                    }
-                }
+                lista(
+                    { id ->
+                        // navigateTo es suspend: cambia de panel con animación
+                        alcance.launch {
+                            navegador.navigateTo(ListDetailPaneScaffoldRole.Detail, id)
+                        }
+                    },
+                    idResaltado,
+                    listaCompacta
+                )
             }
         },
         detailPane = {

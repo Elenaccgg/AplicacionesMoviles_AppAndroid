@@ -130,10 +130,12 @@ fun NavegacionApp(
                                 texto = stringResource(R.string.lista_detalle_animal_texto)
                             )
                         },
-                        lista = { alElegirAnimal ->
+                        lista = { alElegirAnimal, idElegido, compacta ->
                             PantallaAnimalesProtectora(
                                 alPulsarAnimal = alElegirAnimal,
-                                alVolver = { navController.popBackStack() }
+                                alVolver = { navController.popBackStack() },
+                                idAnimalElegido = idElegido,
+                                listaCompacta = compacta
                             )
                         },
                         detalle = { idAnimal, alVolverALaLista ->
@@ -188,8 +190,12 @@ fun NavegacionApp(
                                 texto = stringResource(R.string.lista_detalle_producto_texto)
                             )
                         },
-                        lista = { alElegirProducto ->
-                            PantallaTienda(alPulsarProducto = alElegirProducto)
+                        lista = { alElegirProducto, idElegido, compacta ->
+                            PantallaTienda(
+                                alPulsarProducto = alElegirProducto,
+                                idProductoElegido = idElegido,
+                                listaCompacta = compacta
+                            )
                         },
                         detalle = { idProducto, alVolverALaLista ->
                             PantallaDetalleProducto(

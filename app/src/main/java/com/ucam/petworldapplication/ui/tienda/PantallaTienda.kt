@@ -35,6 +35,9 @@ import com.ucam.petworldapplication.ui.tienda.componentes.TarjetaProducto
 @Composable
 fun PantallaTienda(
     alPulsarProducto: (idProducto: String) -> Unit,
+    // F7-10: producto abierto al lado (solo en dos paneles) y si la lista va en tarjetas compactas
+    idProductoElegido: String? = null,
+    listaCompacta: Boolean = false,
     viewModel: TiendaViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -45,7 +48,9 @@ fun PantallaTienda(
         idsFavoritos = idsFavoritos,
         alPulsarProducto = alPulsarProducto,
         alCambiarFavorito = viewModel::marcarFavorito,
-        alPulsarReintentar = viewModel::cargarProductos
+        alPulsarReintentar = viewModel::cargarProductos,
+        idProductoElegido = idProductoElegido,
+        listaCompacta = listaCompacta
     )
 }
 
@@ -56,7 +61,9 @@ private fun ContenidoTienda(
     idsFavoritos: Set<String>,
     alPulsarProducto: (String) -> Unit,
     alCambiarFavorito: (idProducto: String, esFavorito: Boolean) -> Unit,
-    alPulsarReintentar: () -> Unit
+    alPulsarReintentar: () -> Unit,
+    idProductoElegido: String? = null,
+    listaCompacta: Boolean = false
 ) {
     // Es una pestaña, así que la barra superior no lleva flecha de volver
     Scaffold(
@@ -80,7 +87,9 @@ private fun ContenidoTienda(
                             productos = estado.productos,
                             idsFavoritos = idsFavoritos,
                             alPulsarProducto = alPulsarProducto,
-                            alCambiarFavorito = alCambiarFavorito
+                            alCambiarFavorito = alCambiarFavorito,
+                            idProductoElegido = idProductoElegido,
+                            listaCompacta = listaCompacta
                         )
                     }
             }
@@ -93,15 +102,18 @@ private fun CuadriculaProductos(
     productos: List<Producto>,
     idsFavoritos: Set<String>,
     alPulsarProducto: (String) -> Unit,
-    alCambiarFavorito: (idProducto: String, esFavorito: Boolean) -> Unit
+    alCambiarFavorito: (idProducto: String, esFavorito: Boolean) -> Unit,
+    idProductoElegido: String?,
+    listaCompacta: Boolean
 ) {
     // Adaptive: tantas columnas como quepan con al menos 160 dp cada una
-    // (2 en móvil, más en horizontal o en tablet), igual que el catálogo de animales
+    // (2 en móvil, más en horizontal o en tablet), igual que el catálogo de animales.
+    // Compacta (F7-10): una columna de tarjetas en fila, más juntas
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 160.dp),
+        columns = if (listaCompacta) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 160.dp),
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (listaCompacta) 8.dp else 16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         // key = id: Compose identifica cada tarjeta y no se confunde si la lista cambia
@@ -112,7 +124,9 @@ private fun CuadriculaProductos(
                 esFavorito = producto.id in idsFavoritos,
                 alPulsar = { alPulsarProducto(producto.id) },
                 // La tarjeta solo dice true o false; aquí se añade de qué producto es
-                alCambiarFavorito = { esFavorito -> alCambiarFavorito(producto.id, esFavorito) }
+                alCambiarFavorito = { esFavorito -> alCambiarFavorito(producto.id, esFavorito) },
+                seleccionada = producto.id == idProductoElegido,
+                compacta = listaCompacta
             )
         }
     }

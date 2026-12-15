@@ -341,4 +341,23 @@
     <string name="notificacion_solicitud_rechazada_titulo">Solicitud rechazada</string>
     <string name="notificacion_solicitud_rechazada_texto">La protectora ha rechazado tu solicitud para adoptar a %1$s.</string>
     <string name="notificacion_solicitud_animal_generico">este animal</string>
+
+    <!-- Modificar y anular visitas (F5-08) -->
+    <string name="visitas_modificar_titulo">Modificar visita</string>
+    <string name="visitas_boton_guardar_cambios">Guardar cambios</string>
+    <string name="visitas_modificada_titulo">Visita modificada</string>
+    <string name="visitas_modificada_texto">Hemos guardado la nueva fecha y hora de tu visita.</string>
+    <string name="visitas_cargando_visita">Cargando tu visita</string>
+    <string name="visitas_error_cargar_visita">No se ha podido cargar la visita. Inténtalo de nuevo</string>
+    <string name="visitas_error_no_modificable">Esta visita ya no se puede modificar: ya ha pasado o está anulada</string>
+    <string name="visitas_error_guardar_cambios">No se han podido guardar los cambios. Inténtalo de nuevo</string>
+    <string name="mis_visitas_boton_modificar">Modificar</string>
+    <string name="mis_visitas_boton_anular">Anular</string>
+    <string name="mis_visitas_anular_titulo">¿Anular la visita?</string>
+    <string name="mis_visitas_anular_texto">La protectora dejará de esperarte. La visita seguirá en tu lista como anulada y no se puede deshacer.</string>
+    <string name="mis_visitas_anular_confirmar">Anular visita</string>
+    <string name="mis_visitas_anular_cancelar">Volver</string>
+    <string name="mis_visitas_anulada">Visita anulada</string>
+    <string name="mis_visitas_error_anular">No se ha podido anular la visita. Inténtalo de nuevo</string>
+
 </resources>

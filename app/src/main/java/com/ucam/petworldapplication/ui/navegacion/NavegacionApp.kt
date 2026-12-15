@@ -184,7 +184,10 @@ fun NavegacionApp(
                     PantallaMisVisitas(
                         alVolver = { navController.popBackStack() },
                         alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) },
-                        alExplorarAnimales = { navController.navigate(RutaMapaProtectoras()) }
+                        alExplorarAnimales = { navController.navigate(RutaMapaProtectoras()) },
+                        alModificarVisita = { idAnimal, idVisita ->
+                            navController.navigate(RutaReservarVisita(idAnimal = idAnimal, idVisita = idVisita))
+                        }
                     )
                 }
                 composable<RutaMisSolicitudes> {

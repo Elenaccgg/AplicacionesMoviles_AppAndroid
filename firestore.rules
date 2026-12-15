@@ -46,14 +46,25 @@ service cloud.firestore {
                          .hasOnly(['respuestas', 'estado']);
     }
 
-    // Visitas a protectoras (F5-07): cada usuario solo lee las suyas
-    // y solo puede crearlas a su nombre y como programadas
+    // Visitas a protectoras (F5-07 y F5-08): cada usuario solo lee las suyas
+    // y solo puede crearlas a su nombre y como programadas.
+    // Puede cambiar la fecha y hora o anularlas mientras sigan programadas y no hayan
+    // pasado; la nueva fecha tampoco puede ser pasada. Nadie las borra
     match /visitas/{idVisita} {
       allow read: if request.auth != null
                   && resource.data.idUsuario == request.auth.uid;
       allow create: if request.auth != null
                     && request.resource.data.idUsuario == request.auth.uid
                     && request.resource.data.estado == 'PROGRAMADA';
+      allow update: if request.auth != null
+                    && resource.data.idUsuario == request.auth.uid
+                    && resource.data.estado == 'PROGRAMADA'
+                    && resource.data.fechaHora > request.time
+                    && request.resource.data.estado in ['PROGRAMADA', 'CANCELADA']
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['fechaHora', 'estado'])
+                    && (request.resource.data.estado == 'CANCELADA'
+                        || request.resource.data.fechaHora > request.time);
     }
   }
 }

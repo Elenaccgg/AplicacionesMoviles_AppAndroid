@@ -2,9 +2,11 @@ package com.ucam.petworldapplication.ui.visitas
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.EstadoVisita
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
 import com.ucam.petworldapplication.datos.repositorio.RepositorioVisitas
+import com.ucam.petworldapplication.datos.repositorio.ResultadoCambioVisita
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -24,14 +26,64 @@ class MisVisitasViewModel @Inject constructor(
     private val _estado = MutableStateFlow<EstadoMisVisitas>(EstadoMisVisitas.Cargando)
     val estado: StateFlow<EstadoMisVisitas> = _estado.asStateFlow()
 
-    // Se carga cada vez que se abre la pantalla, así se ven los cambios hechos desde otra pantalla
+    // F5-08: true mientras se anula una visita, para desactivar los botones y no anular dos veces
+    private val _anulando = MutableStateFlow(false)
+    val anulando: StateFlow<Boolean> = _anulando.asStateFlow()
+
+    // F5-08: mensaje corto para la Snackbar tras anular (o al fallar). null si no hay ninguno
+    private val _mensaje = MutableStateFlow<Int?>(null)
+    val mensaje: StateFlow<Int?> = _mensaje.asStateFlow()
+
     init {
         cargarVisitas()
     }
 
     // Pública para que el botón "Reintentar" de la pantalla pueda llamarla
     fun cargarVisitas() {
-        _estado.value = EstadoMisVisitas.Cargando
+        cargar(mostrarCargando = true)
+    }
+
+    /**
+     * Vuelve a leer las visitas sin quitar la lista de la pantalla (F5-08).
+     * La pantalla la llama al volver a ella, por ejemplo después de modificar una visita.
+     * Si todavía no hay lista (cargando o error), no hace nada.
+     */
+    fun refrescar() {
+        if (_estado.value is EstadoMisVisitas.Exito) {
+            cargar(mostrarCargando = false)
+        }
+    }
+
+    /** Anula la visita (F5-08). Al terminar, recarga la lista para que salga como anulada. */
+    fun anularVisita(idVisita: String) {
+        if (_anulando.value) return
+        _anulando.value = true
+        viewModelScope.launch {
+            val resultado = repositorioVisitas.anularVisita(idVisita)
+            // F6-10 (#97): cuando exista el recordatorio, aquí habrá que cancelarlo
+            _anulando.value = false
+            _mensaje.value = when (resultado) {
+                ResultadoCambioVisita.Hecho -> R.string.mis_visitas_anulada
+                ResultadoCambioVisita.NoModificable -> R.string.visitas_error_no_modificable
+                ResultadoCambioVisita.SinConexion -> R.string.visitas_error_sin_conexion
+                ResultadoCambioVisita.Error -> R.string.mis_visitas_error_anular
+            }
+            // Si se ha anulado (o ya no se podía), la lista ha cambiado: se recarga
+            if (resultado == ResultadoCambioVisita.Hecho || resultado == ResultadoCambioVisita.NoModificable) {
+                cargar(mostrarCargando = false)
+            }
+        }
+    }
+
+    // La pantalla la llama cuando la Snackbar ya ha mostrado el mensaje
+    fun mensajeMostrado() {
+        _mensaje.value = null
+    }
+
+    private fun cargar(mostrarCargando: Boolean) {
+        if (mostrarCargando) {
+            _estado.value = EstadoMisVisitas.Cargando
+        }
         viewModelScope.launch {
             repositorioVisitas.obtenerMisVisitas()
                 .onSuccess { visitas ->
@@ -55,7 +107,12 @@ class MisVisitasViewModel @Inject constructor(
                     }
                     _estado.value = separarProximasYAnteriores(conDetalles)
                 }
-                .onFailure { _estado.value = EstadoMisVisitas.Error }
+                .onFailure {
+                    // Al refrescar se deja la lista que ya había; solo se avisa del error en la carga normal
+                    if (mostrarCargando) {
+                        _estado.value = EstadoMisVisitas.Error
+                    }
+                }
         }
     }
 

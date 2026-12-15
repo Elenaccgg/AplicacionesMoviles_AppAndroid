@@ -281,9 +281,16 @@ private fun NavHostController.irAlGrafoPrincipal() {
     }
 }
 
-/** Al cerrar sesión: vuelve al login y borra toda la app de la pila. */
+/**
+ * Al cerrar sesión: vuelve al login, borra toda la app de la pila y vacía
+ * la pila guardada de cada pestaña, para que la siguiente cuenta empiece de cero.
+ */
 private fun NavHostController.irAlGrafoDeAcceso() {
     navigate(GrafoAcceso) {
         popUpTo(GrafoPrincipal) { inclusive = true }
     }
+    // Inicio no hace falta: nunca se guarda, porque es el destino del popUpTo
+    clearBackStack<RutaMapaProtectoras>()
+    clearBackStack<RutaTienda>()
+    clearBackStack<RutaPerfil>()
 }

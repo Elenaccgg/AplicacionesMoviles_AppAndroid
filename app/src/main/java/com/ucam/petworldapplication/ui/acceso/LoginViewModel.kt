@@ -16,8 +16,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-        private val repositorioAcceso: RepositorioAcceso
+    private val repositorioAcceso: RepositorioAcceso
 ) : ViewModel() {
+
     private val _estado = MutableStateFlow(EstadoLogin())
     val estado: StateFlow<EstadoLogin> = _estado.asStateFlow()
 
@@ -68,6 +69,84 @@ class LoginViewModel @Inject constructor(
                     _estado.update { it.copy(cargando = false, sesionIniciada = true) }
 
                 is ResultadoAcceso.Error -> mostrarError(resultado.tipo)
+            }
+        }
+    }
+
+    // ---------- Recuperación de contraseña (F2-06) ----------
+
+    fun abrirDialogoRecuperacion() {
+        _estado.update {
+            it.copy(
+                mostrarDialogoRecuperacion = true,
+                correoRecuperacion = it.correo.trim(),
+                errorCorreoRecuperacion = null,
+                recuperacionEnviada = false
+            )
+        }
+    }
+
+    fun cerrarDialogoRecuperacion() {
+        _estado.update {
+            it.copy(
+                mostrarDialogoRecuperacion = false,
+                enviandoRecuperacion = false,
+                recuperacionEnviada = false
+            )
+        }
+    }
+
+    fun alCambiarCorreoRecuperacion(correo: String) {
+        _estado.update {
+            it.copy(
+                correoRecuperacion = correo,
+                errorCorreoRecuperacion = null
+            )
+        }
+    }
+
+    fun enviarCorreoRecuperacion() {
+        val actual = _estado.value
+        if (actual.enviandoRecuperacion) return
+
+        val correo = actual.correoRecuperacion.trim()
+        val error = when {
+            correo.isBlank() -> R.string.login_error_correo_vacio
+            !esCorreoValido(correo) -> R.string.login_error_correo_no_valido
+            else -> null
+        }
+
+        if (error != null) {
+            _estado.update { it.copy(errorCorreoRecuperacion = error) }
+            return
+        }
+
+        _estado.update { it.copy(enviandoRecuperacion = true, errorCorreoRecuperacion = null) }
+
+        viewModelScope.launch {
+            when (val resultado = repositorioAcceso.enviarCorreoRecuperacion(correo)) {
+                is ResultadoAcceso.Exito -> {
+                    _estado.update {
+                        it.copy(
+                            enviandoRecuperacion = false,
+                            recuperacionEnviada = true
+                        )
+                    }
+                }
+                is ResultadoAcceso.Error -> {
+                    val idError = when (resultado.tipo) {
+                        ErrorAcceso.SIN_CONEXION -> R.string.login_error_sin_conexion
+                        ErrorAcceso.DEMASIADOS_INTENTOS -> R.string.login_error_demasiados_intentos
+                        ErrorAcceso.CORREO_NO_VALIDO -> R.string.login_error_correo_no_valido
+                        else -> R.string.login_error_desconocido
+                    }
+                    _estado.update {
+                        it.copy(
+                            enviandoRecuperacion = false,
+                            errorCorreoRecuperacion = idError
+                        )
+                    }
+                }
             }
         }
     }

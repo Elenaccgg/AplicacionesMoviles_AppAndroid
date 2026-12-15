@@ -3,9 +3,11 @@
 
     <style name="Theme.PetWorldApplication" parent="android:Theme.Material.Light.NoActionBar" />
 
-    <!-- Pantalla de carga al abrir la app (F2-04): se muestra mientras se comprueba la sesión -->
+    <!-- Pantalla de carga al abrir la app (F2-04): se muestra mientras se comprueba la sesión.
+         Muestra el logotipo de PetWorld (ic_launcher_foreground, F7-11) -->
     <style name="Theme.PetWorldApplication.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@android:color/white</item>
+        <!-- F7-11: fondo aguamarina, el mismo que el icono de la app -->
+        <item name="windowSplashScreenBackground">@color/petworld_aguamarina</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <!-- Tema al que se cambia cuando desaparece la Splash -->
         <item name="postSplashScreenTheme">@style/Theme.PetWorldApplication</item>

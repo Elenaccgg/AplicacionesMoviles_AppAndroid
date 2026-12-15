@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PetWorldApplication</string>
+    <string name="app_name">PetWorld</string>
     <string name="destino_inicio">Inicio</string>
     <string name="destino_adopciones">Adopciones</string>
     <string name="destino_tienda">Tienda</string>

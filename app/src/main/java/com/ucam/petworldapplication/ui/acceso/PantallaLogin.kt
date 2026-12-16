@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.ui.acceso.componentes.DialogoRecuperarContrasena
 import com.ucam.petworldapplication.ui.componentes.LogoPetWorld
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
@@ -62,8 +63,18 @@ fun PantallaLogin(
         alCambiarCorreo = viewModel::alCambiarCorreo,
         alCambiarContrasena = viewModel::alCambiarContrasena,
         alPulsarEntrar = viewModel::iniciarSesion,
+        alAbrirRecuperacion = viewModel::abrirDialogoRecuperacion,
         alIrARegistro = alIrARegistro
     )
+
+    if (estado.mostrarDialogoRecuperacion) {
+        DialogoRecuperarContrasena(
+            estado = estado,
+            alCambiarCorreo = viewModel::alCambiarCorreoRecuperacion,
+            alConfirmar = viewModel::enviarCorreoRecuperacion,
+            alCerrar = viewModel::cerrarDialogoRecuperacion
+        )
+    }
 }
 
 @Composable
@@ -72,6 +83,7 @@ private fun ContenidoLogin(
     alCambiarCorreo: (String) -> Unit,
     alCambiarContrasena: (String) -> Unit,
     alPulsarEntrar: () -> Unit,
+    alAbrirRecuperacion: () -> Unit,
     alIrARegistro: () -> Unit
 ) {
     val gestorFoco = LocalFocusManager.current
@@ -146,6 +158,15 @@ private fun ContenidoLogin(
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                // Enlace "¿No recuerdas tu contraseña?" (F2-06)
+                TextButton(
+                    onClick = alAbrirRecuperacion,
+                    enabled = !estado.cargando,
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text(stringResource(R.string.login_olvide_contrasena))
+                }
+
                 // liveRegion hace que TalkBack lea el error en cuanto aparece
                 estado.errorGeneral?.let { idError ->
                     Text(
@@ -210,6 +231,7 @@ private fun VistaPreviaLogin() {
             alCambiarCorreo = {},
             alCambiarContrasena = {},
             alPulsarEntrar = {},
+            alAbrirRecuperacion = {},
             alIrARegistro = {}
         )
     }
@@ -228,6 +250,7 @@ private fun VistaPreviaLoginCargando() {
             alCambiarCorreo = {},
             alCambiarContrasena = {},
             alPulsarEntrar = {},
+            alAbrirRecuperacion = {},
             alIrARegistro = {}
         )
     }

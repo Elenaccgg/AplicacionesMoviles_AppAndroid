@@ -8,11 +8,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -140,7 +138,8 @@ private fun ContenidoInicio(
                 SeccionRecomendados(
                     estado = estado,
                     alPulsarAnimal = acciones.alPulsarAnimal,
-                    alPulsarReintentar = alPulsarReintentar
+                    alPulsarReintentar = alPulsarReintentar,
+                    alVerAdopciones = acciones.alAbrirAdopciones
                 )
 
                 if (estado.productosDestacados.isNotEmpty()) {
@@ -313,17 +312,25 @@ private fun TarjetaProximaVisita(visita: ProximaVisita, alPulsar: () -> Unit) {
     }
 }
 
-/** «Animales recomendados»: título y cuadrícula, o la carga, el error o el estado vacío. */
+/**
+ * «Animales recomendados»: título con el enlace «Ver protectoras» y una fila que se desliza
+ * en horizontal, igual que la de productos. O la carga, el error o el estado vacío.
+ */
 @Composable
 private fun SeccionRecomendados(
     estado: EstadoInicio,
     alPulsarAnimal: (String) -> Unit,
-    alPulsarReintentar: () -> Unit
+    alPulsarReintentar: () -> Unit,
+    alVerAdopciones: () -> Unit
 ) {
     val descripcionCarga = stringResource(R.string.inicio_cargando)
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TituloSeccion(R.string.inicio_seccion_destacados)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CabeceraSeccion(
+            titulo = R.string.inicio_seccion_destacados,
+            textoEnlace = R.string.inicio_ver_protectoras,
+            alPulsarEnlace = alVerAdopciones
+        )
 
         when {
             estado.cargando -> Box(
@@ -344,38 +351,24 @@ private fun SeccionRecomendados(
             estado.recomendados.isEmpty() ->
                 MensajeVacio(mensaje = stringResource(R.string.inicio_sin_destacados))
 
-            else -> CuadriculaRecomendados(estado.recomendados, alPulsarAnimal)
+            else -> FilaRecomendados(estado.recomendados, alPulsarAnimal)
         }
     }
 }
 
-/**
- * Los animales en filas, con tantas columnas como quepan (al menos 160 dp cada una).
- * No es una LazyVerticalGrid porque va dentro de una pantalla que ya se desplaza entera
- * y son pocos animales.
- */
+/** Los animales en una fila que se desliza en horizontal, con el mismo ancho que los productos. */
 @Composable
-private fun CuadriculaRecomendados(animales: List<Animal>, alPulsarAnimal: (String) -> Unit) {
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val separacion = 16.dp
-        val columnas = ((maxWidth + separacion) / (160.dp + separacion)).toInt().coerceAtLeast(1)
-
-        Column(verticalArrangement = Arrangement.spacedBy(separacion)) {
-            animales.chunked(columnas).forEach { fila ->
-                Row(horizontalArrangement = Arrangement.spacedBy(separacion)) {
-                    fila.forEach { animal ->
-                        TarjetaAnimal(
-                            animal = animal,
-                            alPulsar = { alPulsarAnimal(animal.id) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    // Huecos vacíos para que la última fila no estire sus tarjetas
-                    repeat(columnas - fila.size) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                }
-            }
+private fun FilaRecomendados(animales: List<Animal>, alPulsarAnimal: (String) -> Unit) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 4.dp)
+    ) {
+        items(animales, key = { it.id }) { animal ->
+            TarjetaAnimal(
+                animal = animal,
+                alPulsar = { alPulsarAnimal(animal.id) },
+                modifier = Modifier.width(160.dp)
+            )
         }
     }
 }
@@ -390,15 +383,11 @@ private fun SeccionProductos(
     alVerTienda: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            TituloSeccion(R.string.inicio_seccion_productos, modifier = Modifier.weight(1f))
-            TextButton(onClick = alVerTienda) {
-                Text(stringResource(R.string.inicio_ver_tienda))
-            }
-        }
+        CabeceraSeccion(
+            titulo = R.string.inicio_seccion_productos,
+            textoEnlace = R.string.inicio_ver_tienda,
+            alPulsarEnlace = alVerTienda
+        )
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 4.dp)
@@ -416,15 +405,30 @@ private fun SeccionProductos(
     }
 }
 
-// Título de sección. TalkBack lo anuncia como encabezado y permite saltar de una a otra
+// Título de sección con un enlace a la derecha («Ver tienda», «Ver protectoras»).
+// TalkBack anuncia el título como encabezado y permite saltar de una sección a otra
 @Composable
-private fun TituloSeccion(@StringRes texto: Int, modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(texto),
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.semantics { heading() }
-    )
+private fun CabeceraSeccion(
+    @StringRes titulo: Int,
+    @StringRes textoEnlace: Int,
+    alPulsarEnlace: () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = stringResource(titulo),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { heading() }
+        )
+        TextButton(onClick = alPulsarEnlace) {
+            Text(stringResource(textoEnlace))
+        }
+    }
 }
 
 private fun formatearFechaHora(fechaHora: Timestamp): String =

@@ -150,7 +150,8 @@ private fun ContenidoDetalleProducto(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    contentAlignment = Alignment.Center
+                    // Arriba y no centrada: así la foto empieza a la altura del nombre (F7-12)
+                    contentAlignment = Alignment.TopCenter
                 ) {
                     ImagenProducto(producto = producto)
                 }

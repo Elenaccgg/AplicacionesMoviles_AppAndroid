@@ -395,5 +395,6 @@
     <string name="mis_solicitudes_vacio_titulo">Tu nuevo compañero te espera</string>
     <string name="mis_visitas_vacio_titulo">Conócelos en persona</string>
     <string name="mis_favoritos_vacio_titulo">Guarda lo que te guste</string>
+    <string name="inicio_ver_protectoras">Ver protectoras</string>
 
 </resources>

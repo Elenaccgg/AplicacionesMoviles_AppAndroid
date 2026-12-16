@@ -4,9 +4,12 @@ import android.content.res.Configuration
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -20,6 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -60,13 +67,13 @@ fun DialogoRecuperarContrasena(
                 ) {
                     if (estado.enviandoRecuperacion) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
                             color = LocalContentColor.current
                         )
-                    } else {
-                        Text(stringResource(R.string.login_recuperar_boton_enviar))
+                        Spacer(Modifier.width(8.dp))
                     }
+                    Text(stringResource(R.string.login_recuperar_boton_enviar))
                 }
             },
             dismissButton = {
@@ -93,7 +100,13 @@ fun DialogoRecuperarContrasena(
                         supportingText = mensajeError(estado.errorCorreoRecuperacion),
                         singleLine = true,
                         enabled = !estado.enviandoRecuperacion,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Send
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onSend = { alConfirmar() }
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -104,7 +117,12 @@ fun DialogoRecuperarContrasena(
 
 private fun mensajeError(@StringRes idError: Int?): (@Composable () -> Unit)? {
     if (idError == null) return null
-    return { Text(stringResource(idError)) }
+    return {
+        Text(
+            text = stringResource(idError),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        )
+    }
 }
 
 @Preview(name = "Claro", showBackground = true)

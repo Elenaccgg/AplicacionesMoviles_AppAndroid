@@ -33,6 +33,7 @@ import com.ucam.petworldapplication.ui.tienda.PantallaTienda
 import com.ucam.petworldapplication.ui.visitas.PantallaMisVisitas
 import com.ucam.petworldapplication.ui.visitas.PantallaReservarVisita
 import com.ucam.petworldapplication.ui.tienda.PantallaMisFavoritos
+import com.ucam.petworldapplication.ui.inicio.AccionesInicio
 
 @Composable
 fun NavegacionApp(
@@ -116,7 +117,16 @@ fun NavegacionApp(
             navigation<GrafoPrincipal>(startDestination = RutaInicio) {
                 composable<RutaInicio> {
                     PantallaInicio(
-                        alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) }
+                        acciones = AccionesInicio(
+                            alPulsarAnimal = { id -> navController.navigate(RutaDetalleAnimal(idAnimal = id)) },
+                            alPulsarProducto = { id -> navController.navigate(RutaDetalleProducto(idProducto = id)) },
+                            // Adoptar y Tienda cambian de pestaña igual que la barra de navegación
+                            alAbrirAdopciones = { navController.irADestinoPrincipal(DestinoPrincipal.ADOPCIONES) },
+                            alAbrirTienda = { navController.irADestinoPrincipal(DestinoPrincipal.TIENDA) },
+                            alAbrirMisSolicitudes = { navController.navigate(RutaMisSolicitudes) },
+                            alAbrirMisFavoritos = { navController.navigate(RutaMisFavoritos) },
+                            alAbrirMisVisitas = { navController.navigate(RutaMisVisitas) }
+                        )
                     )
                 }
                 // F7-01: lista de animales y ficha. En tablet en horizontal se ven a la vez;

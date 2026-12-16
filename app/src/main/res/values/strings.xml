@@ -359,10 +359,33 @@
     <string name="mis_visitas_anular_cancelar">Volver</string>
     <string name="mis_visitas_anulada">Visita anulada</string>
     <string name="mis_visitas_error_anular">No se ha podido anular la visita. Inténtalo de nuevo</string>
+
     <!-- Vista lista-detalle en pantallas anchas (F7-01) -->
     <string name="lista_detalle_animal_titulo">Encuentra a tu compañero</string>
     <string name="lista_detalle_animal_texto">Elige un animal de la lista para ver su ficha, conocer su historia y solicitar su adopción</string>
     <string name="lista_detalle_producto_titulo">Todo para tu mascota</string>
     <string name="lista_detalle_producto_texto">Elige un producto de la lista para ver sus detalles, guardarlo en favoritos o pedir que te avisemos cuando haya stock</string>
+
+    <!-- Rediseño de pantallas (F7-12): Inicio -->
+    <string name="inicio_saludo">Hola, %1$s</string>
+    <string name="inicio_saludo_sin_nombre">Hola</string>
+    <string name="inicio_acceso_adoptar">Adoptar</string>
+    <string name="inicio_acceso_tienda">Tienda</string>
+    <string name="inicio_acceso_solicitudes">Solicitudes</string>
+    <string name="inicio_acceso_favoritos">Favoritos</string>
+    <string name="inicio_proxima_visita">Tu próxima visita</string>
+    <string name="inicio_seccion_productos">Productos destacados</string>
+    <string name="inicio_ver_tienda">Ver tienda</string>
+
+    <!-- Rediseño de pantallas (F7-12): Perfil -->
+    <string name="perfil_contador_solicitudes">Solicitudes</string>
+    <string name="perfil_contador_visitas">Próximas visitas</string>
+    <string name="perfil_contador_favoritos">Favoritos</string>
+    <string name="perfil_contador_sin_dato">Sin datos</string>
+
+    <!-- Rediseño de pantallas (F7-12): estados vacíos -->
+    <string name="mis_solicitudes_vacio_titulo">Tu nuevo compañero te espera</string>
+    <string name="mis_visitas_vacio_titulo">Conócelos en persona</string>
+    <string name="mis_favoritos_vacio_titulo">Guarda lo que te guste</string>
 
 </resources>

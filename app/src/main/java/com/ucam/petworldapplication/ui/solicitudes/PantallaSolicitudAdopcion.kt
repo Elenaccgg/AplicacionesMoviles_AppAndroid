@@ -261,7 +261,8 @@ private fun ContenidoSolicitud(
                                 else R.string.solicitud_boton_enviar
                             ),
                             alPulsar = alPulsarEnviar,
-                            cargando = estado.enviando
+                            cargando = estado.enviando,
+                            icono = if (estado.esEdicion) R.drawable.ic_hecho else R.drawable.ic_solicitudes
                         )
                     }
                 }

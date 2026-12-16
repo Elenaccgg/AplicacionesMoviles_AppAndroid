@@ -7,7 +7,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.ucam.petworldapplication.MainActivity
 import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.datos.modelo.EstadoVisita
 import com.ucam.petworldapplication.datos.notificaciones.NotificadorPetWorld
+import com.ucam.petworldapplication.datos.repositorio.RepositorioVisitas
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
@@ -19,12 +21,21 @@ import kotlinx.coroutines.CancellationException
 @HiltWorker
 class WorkerRecordatorioVisita @AssistedInject constructor(
     @Assisted private val contexto: Context,
-    @Assisted workerParams: WorkerParameters
+    @Assisted workerParams: WorkerParameters,
+    private val repositorioVisitas: RepositorioVisitas
 ) : CoroutineWorker(contexto, workerParams) {
 
     override suspend fun doWork(): Result {
         return try {
             val idVisita = inputData.getString(EXTRA_ID_VISITA) ?: return Result.success()
+
+            // Comprobación de seguridad: si la visita se anuló o pasó en el servidor, se descarta el aviso
+            val resultadoVisita = repositorioVisitas.obtenerVisita(idVisita)
+            val visita = resultadoVisita.getOrNull()
+            if (visita != null && (visita.estado == EstadoVisita.CANCELADA || visita.esPasada)) {
+                return Result.success()
+            }
+
             val nombreAnimal = inputData.getString(EXTRA_NOMBRE_ANIMAL)
                 ?: contexto.getString(R.string.notificacion_solicitud_animal_generico)
             val horaVisita = inputData.getString(EXTRA_HORA_VISITA).orEmpty()

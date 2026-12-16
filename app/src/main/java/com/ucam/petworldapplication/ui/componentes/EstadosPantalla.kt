@@ -1,15 +1,22 @@
 package com.ucam.petworldapplication.ui.componentes
 
 import android.content.res.Configuration
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -72,23 +79,76 @@ fun MensajeError(
     }
 }
 
-/** Mensaje centrado para cuando no hay nada que mostrar. */
+/**
+ * Estado vacío: la misma ilustración que el panel de la vista lista-detalle (un icono en un
+ * círculo con huellas alrededor), un título opcional, el [mensaje] y, si se pasa
+ * [alPulsarAccion], un botón que invita a hacer algo (por ejemplo, «Ir a la tienda»).
+ *
+ * Si la pantalla es baja (móvil en horizontal), se quita la ilustración para que quepan
+ * el texto y el botón, y se puede desplazar si aun así no cabe.
+ */
 @Composable
 fun MensajeVacio(
     mensaje: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    titulo: String? = null,
+    @DrawableRes icono: Int = R.drawable.ic_adopciones,
+    textoAccion: String? = null,
+    alPulsarAccion: (() -> Unit)? = null
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
+    BoxWithConstraints(
+        modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = mensaje,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center
-        )
+        // Dentro de una lista la altura no tiene límite: ahí no se puede desplazar por dentro
+        val alturaLimitada = constraints.hasBoundedHeight
+        val conIlustracion = !alturaLimitada || maxHeight >= 420.dp
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .then(if (alturaLimitada) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .widthIn(max = 400.dp)
+                .padding(24.dp)
+        ) {
+            if (conIlustracion) {
+                IlustracionHuellas(icono = icono, tamano = 150.dp)
+            }
+            // TalkBack lee el título y el texto juntos, de una vez
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .semantics(mergeDescendants = true) {}
+            ) {
+                if (titulo != null) {
+                    Text(
+                        text = titulo,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center
+                    )
+                }
+                Text(
+                    text = mensaje,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
+            if (textoAccion != null && alPulsarAccion != null) {
+                FilledTonalButton(
+                    onClick = alPulsarAccion,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .heightIn(min = 48.dp)
+                ) {
+                    Text(textoAccion)
+                }
+            }
+        }
     }
 }
 
@@ -109,6 +169,29 @@ private fun VistaPreviaMensajeError() {
 private fun VistaPreviaMensajeVacio() {
     PetWorldApplicationTheme {
         MensajeVacio(mensaje = "Esta protectora no tiene animales disponibles ahora mismo")
+    }
+}
+
+@Preview(name = "Vacío con título y botón", showBackground = true, heightDp = 600)
+@Preview(
+    name = "Vacío con título y botón (oscuro)",
+    showBackground = true,
+    heightDp = 600,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Preview(name = "Vacío en horizontal", showBackground = true, widthDp = 800, heightDp = 300)
+@Composable
+private fun VistaPreviaMensajeVacioConAccion() {
+    PetWorldApplicationTheme {
+        Surface {
+            MensajeVacio(
+                titulo = "Guarda lo que te guste",
+                mensaje = "Pulsa el corazón en la ficha de un producto para guardarlo aquí",
+                icono = R.drawable.ic_favorito_borde,
+                textoAccion = "Ir a la tienda",
+                alPulsarAccion = {}
+            )
+        }
     }
 }
 

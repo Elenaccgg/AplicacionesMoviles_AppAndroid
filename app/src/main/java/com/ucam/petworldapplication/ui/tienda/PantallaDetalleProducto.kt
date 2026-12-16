@@ -100,7 +100,10 @@ fun PantallaDetalleProducto(
                     )
 
                 EstadoDetalleProducto.NoEncontrado ->
-                    MensajeVacio(stringResource(R.string.detalle_producto_no_encontrado))
+                    MensajeVacio(
+                        mensaje = stringResource(R.string.detalle_producto_no_encontrado),
+                        icono = R.drawable.ic_tienda
+                    )
 
                 is EstadoDetalleProducto.Exito ->
                     ContenidoDetalleProducto(

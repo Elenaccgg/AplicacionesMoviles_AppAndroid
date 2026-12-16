@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,6 +36,7 @@ import com.ucam.petworldapplication.datos.modelo.Solicitud
 import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
+import com.ucam.petworldapplication.ui.componentes.MensajeVacio
 import com.ucam.petworldapplication.ui.solicitudes.componentes.TarjetaSolicitud
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
@@ -165,28 +165,16 @@ private fun ContenidoMisSolicitudes(
     }
 }
 
-/**
- * Lista vacía: invita a ir a Adopciones en lugar de dejar la pantalla en blanco.
- * No usa MensajeVacio porque ocupa toda la pantalla y dejaría el botón fuera.
- */
+/** Lista vacía: invita a ir a Adopciones en lugar de dejar la pantalla en blanco. */
 @Composable
 private fun SinSolicitudes(alExplorarAnimales: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.mis_solicitudes_vacio),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center
-        )
-        TextButton(onClick = alExplorarAnimales) {
-            Text(stringResource(R.string.mis_solicitudes_explorar))
-        }
-    }
+    MensajeVacio(
+        titulo = stringResource(R.string.mis_solicitudes_vacio_titulo),
+        mensaje = stringResource(R.string.mis_solicitudes_vacio),
+        icono = R.drawable.ic_solicitudes,
+        textoAccion = stringResource(R.string.mis_solicitudes_explorar),
+        alPulsarAccion = alExplorarAnimales
+    )
 }
 
 // ---------- Previews ----------

@@ -2,7 +2,6 @@ package com.ucam.petworldapplication.ui.navegacion
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +15,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -87,28 +87,32 @@ fun ArmazonNavegacion(
     val tipoNavegacion =
         if (mostrarNavegacion) calcularTipoNavegacion() else NavigationSuiteType.None
 
-    Row(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+    // Surface y no solo un fondo: además del color, da a los textos el color del tema
+    // (onBackground). Así ninguna pantalla sin Scaffold, como Ajustes, saca el texto en negro
+    // en tema oscuro
+    Surface(
+        color = MaterialTheme.colorScheme.background,
+        modifier = modifier.fillMaxSize()
     ) {
-        if (tipoNavegacion == NavigationSuiteType.NavigationRail) {
-            RailNavegacion(destinoActual, alPulsarDestino)
-        }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        ) {
-            Box(
+        Row(modifier = Modifier.fillMaxSize()) {
+            if (tipoNavegacion == NavigationSuiteType.NavigationRail) {
+                RailNavegacion(destinoActual, alPulsarDestino)
+            }
+            Column(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth()
+                    .fillMaxHeight()
             ) {
-                contenido()
-            }
-            if (tipoNavegacion == NavigationSuiteType.NavigationBar) {
-                BarraInferiorNavegacion(destinoActual, alPulsarDestino)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    contenido()
+                }
+                if (tipoNavegacion == NavigationSuiteType.NavigationBar) {
+                    BarraInferiorNavegacion(destinoActual, alPulsarDestino)
+                }
             }
         }
     }

@@ -123,9 +123,10 @@ fun NavegacionApp(
                             // Adoptar y Tienda cambian de pestaña igual que la barra de navegación
                             alAbrirAdopciones = { navController.irADestinoPrincipal(DestinoPrincipal.ADOPCIONES) },
                             alAbrirTienda = { navController.irADestinoPrincipal(DestinoPrincipal.TIENDA) },
-                            alAbrirMisSolicitudes = { navController.navigate(RutaMisSolicitudes) },
-                            alAbrirMisFavoritos = { navController.navigate(RutaMisFavoritos) },
-                            alAbrirMisVisitas = { navController.navigate(RutaMisVisitas) }
+                            // Son pantallas de la pestaña Perfil: se abren dentro de ella
+                            alAbrirMisSolicitudes = { navController.abrirEnPerfil(RutaMisSolicitudes) },
+                            alAbrirMisFavoritos = { navController.abrirEnPerfil(RutaMisFavoritos) },
+                            alAbrirMisVisitas = { navController.abrirEnPerfil(RutaMisVisitas) }
                         )
                     )
                 }
@@ -277,11 +278,31 @@ fun NavegacionApp(
 
 /** Cambia de pestaña sin acumular pantallas y recordando el estado de cada una. */
 private fun NavHostController.irADestinoPrincipal(destino: DestinoPrincipal) {
+    // Inicio es la base de la pila: para volver basta con quitar lo que tiene encima.
+    // No se usa navigate con restoreState porque, al ser también el destino del popUpTo,
+    // Navigation le asocia la pila que se acaba de guardar y la volvía a poner encima:
+    // desde «Mis solicitudes», pulsar Inicio no hacía nada (F7-12)
+    if (destino == DestinoPrincipal.INICIO) {
+        popBackStack(RutaInicio, inclusive = false, saveState = true)
+        return
+    }
     navigate(destino.ruta) {
         popUpTo(RutaInicio) { saveState = true }
         launchSingleTop = true
         restoreState = true
     }
+}
+
+/**
+ * Abre una pantalla de la pestaña Perfil (Mis solicitudes, Mis visitas, Mis favoritos) desde
+ * fuera de ella, por ejemplo desde los accesos rápidos del Inicio. Primero se cambia a Perfil
+ * y luego se abre la pantalla, así la barra marca la pestaña correcta y Atrás vuelve al Perfil.
+ * Se borra antes lo que Perfil tuviera guardado para no dejar debajo pantallas de otra vez.
+ */
+private fun NavHostController.abrirEnPerfil(ruta: Any) {
+    clearBackStack<RutaPerfil>()
+    irADestinoPrincipal(DestinoPrincipal.PERFIL)
+    navigate(ruta) { launchSingleTop = true }
 }
 
 /** Tras iniciar sesión: entra en la app y borra login/registro de la pila. */

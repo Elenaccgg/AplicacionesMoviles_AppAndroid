@@ -43,6 +43,14 @@
     <string name="login_ir_a_registro">¿No tienes cuenta? Crea una</string>
     <string name="login_cargando">Iniciando sesión</string>
 
+    <!-- Restablecimiento de contraseña (F2-06) -->
+    <string name="login_olvide_contrasena">¿No recuerdas tu contraseña?</string>
+    <string name="login_recuperar_titulo">Restablecer contraseña</string>
+    <string name="login_recuperar_subtitulo">Introduce tu correo y te enviaremos las instrucciones</string>
+    <string name="login_recuperar_confirmacion_titulo">Correo enviado</string>
+    <string name="login_recuperar_confirmacion_texto">Si existe una cuenta registrada con este correo, recibirás un enlace para cambiar tu contraseña.</string>
+    <string name="login_recuperar_boton_enviar">Enviar enlace</string>
+
     <!-- Animales de una protectora -->
     <string name="animales_protectora_titulo">Animales de la protectora</string>
     <string name="animales_protectora_cargando">Cargando animales</string>

@@ -10,6 +10,9 @@ interface RepositorioAcceso {
     // Inicia sesión con una cuenta ya registrada y crea su documento en "usuarios" si falta
     suspend fun iniciarSesion(correo: String, contrasena: String): ResultadoAcceso
 
+    // Envía un correo de restablecimiento de contraseña a [correo] (F2-06)
+    suspend fun enviarCorreoRecuperacion(correo: String): ResultadoAcceso
+
     // Identificador del usuario con sesión iniciada, o null si no hay sesión.
     // Emite un valor nuevo cada vez que se inicia o se cierra sesión
     val idUsuarioActual: Flow<String?>

@@ -70,6 +70,20 @@ class RepositorioAccesoFirebase @Inject constructor(
         return ResultadoAcceso.Exito
     }
 
+    override suspend fun enviarCorreoRecuperacion(correo: String): ResultadoAcceso {
+        return try {
+            auth.sendPasswordResetEmail(correo).await()
+            ResultadoAcceso.Exito
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: FirebaseAuthInvalidUserException) {
+            // Por privacidad, si el correo no existe se devuelve éxito genérico
+            ResultadoAcceso.Exito
+        } catch (e: Exception) {
+            ResultadoAcceso.Error(traducirErrorRecuperacion(e))
+        }
+    }
+
     // Firebase avisa con un AuthStateListener cada vez que cambia la sesión,
     // y también nada más registrarlo. callbackFlow convierte esos avisos en un Flow
     override val idUsuarioActual: Flow<String?> = callbackFlow {
@@ -163,7 +177,7 @@ class RepositorioAccesoFirebase @Inject constructor(
         else -> ErrorAcceso.DESCONOCIDO
     }
 
-    // Con la protección contra la enumeracion de correos, un correo que no existe y una
+    // Con la protección contra la enumeración de correos, un correo que no existe y una
     // contraseña incorrecta llegan como el mismo error. Si se desactivara, el correo que no
     // existe llegaría como InvalidUser: se trata igual para no revelar qué correos hay
     private fun traducirErrorLogin(e: Exception): ErrorAcceso = when (e) {
@@ -175,6 +189,12 @@ class RepositorioAccesoFirebase @Inject constructor(
         else -> ErrorAcceso.DESCONOCIDO
     }
 
+    private fun traducirErrorRecuperacion(e: Exception): ErrorAcceso = when (e) {
+        is FirebaseTooManyRequestsException -> ErrorAcceso.DEMASIADOS_INTENTOS
+        is FirebaseNetworkException -> ErrorAcceso.SIN_CONEXION
+        is FirebaseAuthInvalidCredentialsException -> ErrorAcceso.CORREO_NO_VALIDO
+        else -> ErrorAcceso.DESCONOCIDO
+    }
 
     // Al leer de Firestore sin conexión y sin copia en el móvil, llega UNAVAILABLE
     private fun traducirErrorPerfil(e: Exception): ErrorAcceso = when {
@@ -191,5 +211,3 @@ class RepositorioAccesoFirebase @Inject constructor(
         val TIEMPO_MAXIMO_ESCRITURA = 10.seconds
     }
 }
-
-

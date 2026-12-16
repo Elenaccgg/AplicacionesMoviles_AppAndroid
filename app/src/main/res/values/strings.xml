@@ -279,6 +279,10 @@
     <string name="producto_boton_avisar_stock">Avísame cuando haya stock</string>
     <string name="producto_boton_suscrito_stock">Te avisaremos cuando haya stock</string>
 
+    <!-- Recordatorios de visitas (F6-10) -->
+    <string name="notificacion_visita_titulo">Recordatorio de visita</string>
+    <string name="notificacion_visita_mensaje">Mañana tienes una visita para conocer a %1$s a las %2$s.</string>
+
     <!-- Mis solicitudes -->
     <string name="perfil_boton_mis_solicitudes">Mis solicitudes</string>
     <string name="mis_solicitudes_titulo">Mis solicitudes</string>

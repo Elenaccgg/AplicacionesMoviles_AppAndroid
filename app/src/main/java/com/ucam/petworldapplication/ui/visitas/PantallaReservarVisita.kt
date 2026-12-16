@@ -323,7 +323,8 @@ private fun FormularioVisita(
                     else R.string.visitas_boton_confirmar
                 ),
                 alPulsar = alConfirmar,
-                cargando = estado.enviando
+                cargando = estado.enviando,
+                icono = if (estado.esEdicion) R.drawable.ic_hecho else R.drawable.ic_visitas
             )
         }
     }

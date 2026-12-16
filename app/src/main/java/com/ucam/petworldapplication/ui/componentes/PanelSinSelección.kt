@@ -75,40 +75,47 @@ fun PanelSinSeleccion(
 }
 
 // El icono en un círculo aguamarina, con huellas alrededor como si hubiera pasado una mascota.
-// Es solo decoración: ningún icono lleva descripción para TalkBack
+// Es solo decoración: ningún icono lleva descripción para TalkBack.
+// También la usan los estados vacíos (MensajeVacio, F7-12), algo más pequeña: [tamano]
+// escala todo el dibujo a partir de los 180 dp originales
 @Composable
-private fun IlustracionHuellas(@DrawableRes icono: Int) {
-    Box(modifier = Modifier.size(180.dp)) {
+internal fun IlustracionHuellas(
+    @DrawableRes icono: Int,
+    modifier: Modifier = Modifier,
+    tamano: Dp = 180.dp
+) {
+    val escala = tamano / 180.dp
+    Box(modifier = modifier.size(tamano)) {
         Huella(
-            tamano = 26.dp,
+            tamano = 26.dp * escala,
             grados = -25f,
             color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f),
-            modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 12.dp)
+            modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp * escala, top = 12.dp * escala)
         )
         Huella(
-            tamano = 20.dp,
+            tamano = 20.dp * escala,
             grados = 20f,
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 4.dp, top = 30.dp)
+            modifier = Modifier.align(Alignment.TopEnd).padding(end = 4.dp * escala, top = 30.dp * escala)
         )
         Huella(
-            tamano = 18.dp,
+            tamano = 18.dp * escala,
             grados = -40f,
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 22.dp, bottom = 6.dp)
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 22.dp * escala, bottom = 6.dp * escala)
         )
         Huella(
-            tamano = 22.dp,
+            tamano = 22.dp * escala,
             grados = 30f,
             color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 18.dp)
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp * escala, bottom = 18.dp * escala)
         )
 
         // Círculo central con el icono de la sección (huella o bolsa de la tienda)
         Box(
             modifier = Modifier
                 .align(Alignment.Center)
-                .size(120.dp)
+                .size(120.dp * escala)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
@@ -117,7 +124,7 @@ private fun IlustracionHuellas(@DrawableRes icono: Int) {
                 painter = painterResource(icono),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(56.dp)
+                modifier = Modifier.size(56.dp * escala)
             )
         }
     }

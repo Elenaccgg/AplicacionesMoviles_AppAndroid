@@ -81,7 +81,10 @@ private fun ContenidoTienda(
                     )
                 is EstadoTienda.Exito ->
                     if (estado.productos.isEmpty()) {
-                        MensajeVacio(stringResource(R.string.tienda_vacio))
+                        MensajeVacio(
+                            mensaje = stringResource(R.string.tienda_vacio),
+                            icono = R.drawable.ic_tienda
+                        )
                     } else {
                         CuadriculaProductos(
                             productos = estado.productos,

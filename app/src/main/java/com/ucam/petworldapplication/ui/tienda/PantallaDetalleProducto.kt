@@ -100,7 +100,10 @@ fun PantallaDetalleProducto(
                     )
 
                 EstadoDetalleProducto.NoEncontrado ->
-                    MensajeVacio(stringResource(R.string.detalle_producto_no_encontrado))
+                    MensajeVacio(
+                        mensaje = stringResource(R.string.detalle_producto_no_encontrado),
+                        icono = R.drawable.ic_tienda
+                    )
 
                 is EstadoDetalleProducto.Exito ->
                     ContenidoDetalleProducto(
@@ -147,7 +150,8 @@ private fun ContenidoDetalleProducto(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    contentAlignment = Alignment.Center
+                    // Arriba y no centrada: así la foto empieza a la altura del nombre (F7-12)
+                    contentAlignment = Alignment.TopCenter
                 ) {
                     ImagenProducto(producto = producto)
                 }

@@ -10,16 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -30,6 +26,7 @@ import com.ucam.petworldapplication.datos.modelo.Producto
 import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
+import com.ucam.petworldapplication.ui.componentes.MensajeVacio
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import com.ucam.petworldapplication.ui.tienda.componentes.TarjetaFavorito
 
@@ -116,28 +113,16 @@ private fun ContenidoMisFavoritos(
     }
 }
 
-/**
- * Sin favoritos: explica cómo añadirlos e invita a ir a la Tienda.
- * No usa MensajeVacio porque ocupa toda la pantalla y dejaría el botón fuera (igual que «Mis visitas»).
- */
+/** Sin favoritos: explica cómo añadirlos e invita a ir a la Tienda. */
 @Composable
 private fun SinFavoritos(alIrATienda: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.mis_favoritos_vacio),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center
-        )
-        TextButton(onClick = alIrATienda) {
-            Text(stringResource(R.string.mis_favoritos_ir_tienda))
-        }
-    }
+    MensajeVacio(
+        titulo = stringResource(R.string.mis_favoritos_vacio_titulo),
+        mensaje = stringResource(R.string.mis_favoritos_vacio),
+        icono = R.drawable.ic_favorito_borde,
+        textoAccion = stringResource(R.string.mis_favoritos_ir_tienda),
+        alPulsarAccion = alIrATienda
+    )
 }
 
 // ---------- Previews ----------

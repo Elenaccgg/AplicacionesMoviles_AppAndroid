@@ -3,26 +3,33 @@ package com.ucam.petworldapplication.ui.tienda.componentes
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,18 +38,10 @@ import coil3.compose.AsyncImage
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.CategoriaProducto
 import com.ucam.petworldapplication.datos.modelo.Producto
+import com.ucam.petworldapplication.ui.componentes.IconoFavorito
 import com.ucam.petworldapplication.ui.componentes.etiqueta
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import com.ucam.petworldapplication.ui.tienda.formatearPrecio
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 
 /**
  * Tarjeta con la imagen, el nombre, la categoría, el precio y la disponibilidad de un producto.
@@ -89,7 +88,12 @@ fun TarjetaProducto(
                         .size(56.dp)
                         .clip(RoundedCornerShape(12.dp))
                 )
-                DatosProducto(producto = producto, agotado = agotado, modifier = Modifier.weight(1f))
+                DatosProducto(
+                    producto = producto,
+                    agotado = agotado,
+                    nombreSiempreDosLineas = false,
+                    modifier = Modifier.weight(1f)
+                )
                 // Sin el círculo de fondo: aquí no va encima de ninguna foto
                 BotonFavoritoTarjeta(esFavorito = esFavorito, alCambiarFavorito = alCambiarFavorito)
             }
@@ -115,7 +119,12 @@ fun TarjetaProducto(
                     BotonFavoritoTarjeta(esFavorito = esFavorito, alCambiarFavorito = alCambiarFavorito)
                 }
             }
-            DatosProducto(producto = producto, agotado = agotado, modifier = Modifier.padding(12.dp))
+            DatosProducto(
+                producto = producto,
+                agotado = agotado,
+                nombreSiempreDosLineas = true,
+                modifier = Modifier.padding(12.dp)
+            )
         }
     }
 }
@@ -132,12 +141,23 @@ private fun ImagenProducto(producto: Producto, agotado: Boolean, modifier: Modif
     )
 }
 
+/**
+ * Nombre, categoría, precio y disponibilidad.
+ * [nombreSiempreDosLineas] (F7-12): en la cuadrícula el nombre ocupa siempre dos líneas, aunque
+ * sea corto, para que todas las tarjetas de una fila midan lo mismo. En la fila compacta no hace falta.
+ */
 @Composable
-private fun DatosProducto(producto: Producto, agotado: Boolean, modifier: Modifier = Modifier) {
+private fun DatosProducto(
+    producto: Producto,
+    agotado: Boolean,
+    nombreSiempreDosLineas: Boolean,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier) {
         Text(
             text = producto.nombre,
             style = MaterialTheme.typography.titleMedium,
+            minLines = if (nombreSiempreDosLineas) 2 else 1,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
@@ -187,10 +207,9 @@ private fun BotonFavoritoTarjeta(
         onClick = { alCambiarFavorito(!esFavorito) },
         modifier = modifier.semantics { stateDescription = estadoTalkBack }
     ) {
-        Icon(
-            painter = painterResource(
-                if (esFavorito) R.drawable.ic_favorito else R.drawable.ic_favorito_borde
-            ),
+        // El corazón «late» al marcarlo (F7-12)
+        IconoFavorito(
+            esFavorito = esFavorito,
             contentDescription = stringResource(
                 if (esFavorito) R.string.favoritos_quitar else R.string.favoritos_anadir
             ),

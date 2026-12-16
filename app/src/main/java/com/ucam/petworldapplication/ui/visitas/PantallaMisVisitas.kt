@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -48,6 +47,7 @@ import com.ucam.petworldapplication.datos.modelo.Visita
 import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
+import com.ucam.petworldapplication.ui.componentes.MensajeVacio
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import com.ucam.petworldapplication.ui.visitas.componentes.DialogoCodigoQr
 import com.ucam.petworldapplication.ui.visitas.componentes.TarjetaVisita
@@ -278,28 +278,16 @@ private fun DialogoAnularVisita(alConfirmar: () -> Unit, alCancelar: () -> Unit)
     )
 }
 
-/**
- * Sin ninguna visita: invita a ir a Adopciones en lugar de dejar la pantalla en blanco.
- * No usa MensajeVacio porque ocupa toda la pantalla y dejaría el botón fuera.
- */
+/** Sin visitas: invita a buscar un animal para conocerlo en persona. */
 @Composable
 private fun SinVisitas(alExplorarAnimales: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.mis_visitas_vacio),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center
-        )
-        TextButton(onClick = alExplorarAnimales) {
-            Text(stringResource(R.string.mis_visitas_explorar))
-        }
-    }
+    MensajeVacio(
+        titulo = stringResource(R.string.mis_visitas_vacio_titulo),
+        mensaje = stringResource(R.string.mis_visitas_vacio),
+        icono = R.drawable.ic_visitas,
+        textoAccion = stringResource(R.string.mis_visitas_explorar),
+        alPulsarAccion = alExplorarAnimales
+    )
 }
 
 // ---------- Previews ----------

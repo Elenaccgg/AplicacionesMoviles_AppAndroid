@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -27,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.Producto
 import com.ucam.petworldapplication.ui.componentes.BotonPrincipal
+import com.ucam.petworldapplication.ui.componentes.IconoFavorito
 import com.ucam.petworldapplication.ui.componentes.etiqueta
 import com.ucam.petworldapplication.ui.tienda.formatearPrecio
 
@@ -205,12 +208,20 @@ fun AccionesProducto(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 48.dp)
                 ) {
+                    // Decoración: el texto ya dice que está activado
+                    Icon(
+                        painter = painterResource(R.drawable.ic_hecho),
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize)
+                    )
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.producto_boton_suscrito_stock))
                 }
             } else {
                 BotonPrincipal(
                     texto = stringResource(R.string.producto_boton_avisar_stock),
-                    alPulsar = alAlternarAvisoStock
+                    alPulsar = alAlternarAvisoStock,
+                    icono = R.drawable.ic_aviso
                 )
             }
         }
@@ -228,20 +239,18 @@ private fun BotonFavorito(esFavorito: Boolean, alCambiarFavorito: (Boolean) -> U
         if (esFavorito) R.string.favoritos_estado_marcado else R.string.favoritos_estado_no_marcado
     )
 
-    OutlinedButton(
+    // Tonal (relleno suave) para que tenga más presencia que un botón con solo borde (F7-12)
+    FilledTonalButton(
         // Se pasa el valor nuevo: lo contrario de lo que hay ahora
         onClick = { alCambiarFavorito(!esFavorito) },
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .semantics { stateDescription = estadoTalkBack }
     ) {
-        Icon(
-            painter = painterResource(
-                if (esFavorito) R.drawable.ic_favorito else R.drawable.ic_favorito_borde
-            ),
-            // null porque el texto del botón ya dice lo que hace: si no, TalkBack lo leería dos veces
-            contentDescription = null
-        )
+        // El corazón «late» al marcarlo.
+        // contentDescription null porque el texto del botón ya dice lo que hace: si no, TalkBack lo leería dos veces
+        IconoFavorito(esFavorito = esFavorito, contentDescription = null)
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         Text(
             text = stringResource(

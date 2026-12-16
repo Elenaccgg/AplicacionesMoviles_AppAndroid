@@ -11,5 +11,10 @@ data class EstadoPerfil(
     // Ruta de la foto de perfil en el móvil, o null si no tiene (se ve la imagen por defecto)
     val rutaFoto: String? = null,
     // Error al guardar la foto. Va aparte de "error" para no tapar el resto del perfil
-    @StringRes val errorFoto: Int? = null
+    @StringRes val errorFoto: Int? = null,
+    // Contadores de la cabecera (F7-12). null mientras cargan o si no se han podido leer:
+    // entonces se ve un guion, sin mensaje de error, porque no son imprescindibles
+    val numSolicitudes: Int? = null,
+    val numVisitasProximas: Int? = null,
+    val numFavoritos: Int? = null
 )

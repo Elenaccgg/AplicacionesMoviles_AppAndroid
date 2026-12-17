@@ -1,5 +1,7 @@
 package com.ucam.petworldapplication.ui.perfil
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,11 +17,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,18 +32,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ucam.petworldapplication.BuildConfig
 import com.ucam.petworldapplication.R
+import com.ucam.petworldapplication.datos.preferencias.TipoAviso
 import com.ucam.petworldapplication.datos.preferencias.esOscuro
 import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
-import com.ucam.petworldapplication.datos.preferencias.TipoAviso
 
 @Composable
 fun PantallaAjustes(
@@ -46,12 +54,35 @@ fun PantallaAjustes(
     viewModel: AjustesViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val contexto = LocalContext.current
+
+    // Si el móvil deja a PetWorld mostrar notificaciones. En Android 13+ es false si se
+    // ha denegado el permiso, y en cualquier versión si se han apagado en los ajustes del móvil
+    var notificacionesPermitidas by remember {
+        mutableStateOf(NotificationManagerCompat.from(contexto).areNotificationsEnabled())
+    }
+
+    // Se vuelve a comprobar cada vez que la pantalla vuelve a verse, por ejemplo al
+    // regresar de los ajustes del móvil después de activarlas
+    LifecycleResumeEffect(Unit) {
+        notificacionesPermitidas =
+            NotificationManagerCompat.from(contexto).areNotificationsEnabled()
+        onPauseOrDispose { }
+    }
 
     ContenidoAjustes(
         estado = estado,
         sistemaEnModoOscuro = isSystemInDarkTheme(),
         alCambiarModoOscuro = viewModel::cambiarModoOscuro,
         alCambiarAviso = viewModel::cambiarAviso,
+        notificacionesPermitidas = notificacionesPermitidas,
+        alAbrirAjustesNotificaciones = {
+            // Abre directamente la pantalla de notificaciones de PetWorld en los ajustes del móvil
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, contexto.packageName)
+            }
+            contexto.startActivity(intent)
+        },
         alProbarNotificacion = viewModel::lanzarNotificacionPrueba,
         alCerrarSesion = alCerrarSesion
     )
@@ -63,6 +94,8 @@ private fun ContenidoAjustes(
     sistemaEnModoOscuro: Boolean,
     alCambiarModoOscuro: (Boolean) -> Unit,
     alCambiarAviso: (TipoAviso, Boolean) -> Unit,
+    notificacionesPermitidas: Boolean,
+    alAbrirAjustesNotificaciones: () -> Unit,
     alProbarNotificacion: () -> Unit,
     alCerrarSesion: () -> Unit
 ) {
@@ -133,6 +166,10 @@ private fun ContenidoAjustes(
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary
             )
+
+            if (!notificacionesPermitidas) {
+                AvisoNotificacionesBloqueadas(alAbrirAjustes = alAbrirAjustesNotificaciones)
+            }
 
             FilaInterruptor(
                 titulo = stringResource(R.string.ajustes_aviso_stock),
@@ -208,6 +245,32 @@ private fun FilaInterruptor(
     }
 }
 
+// Aviso que aparece en la sección «Notificaciones» cuando el móvil no deja a PetWorld
+// mostrar notificaciones. El botón lleva a la pantalla del sistema donde se activan
+@Composable
+private fun AvisoNotificacionesBloqueadas(alAbrirAjustes: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.ajustes_notificaciones_bloqueadas),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+            TextButton(onClick = alAbrirAjustes) {
+                Text(stringResource(R.string.ajustes_boton_abrir_ajustes_notificaciones))
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun VistaPreviaAjustes() {
@@ -217,6 +280,8 @@ private fun VistaPreviaAjustes() {
             sistemaEnModoOscuro = false,
             alCambiarModoOscuro = {},
             alCambiarAviso = { _, _ -> },
+            notificacionesPermitidas = true,
+            alAbrirAjustesNotificaciones = {},
             alProbarNotificacion = {},
             alCerrarSesion = {}
         )

@@ -111,6 +111,8 @@
     <string name="ajustes_aviso_solicitudes_descripcion">Cuando una protectora acepte o rechace tu solicitud</string>
     <string name="ajustes_aviso_visitas">Recordatorios de visitas</string>
     <string name="ajustes_aviso_visitas_descripcion">El día antes de una visita que hayas reservado</string>
+    <string name="ajustes_notificaciones_bloqueadas">Las notificaciones de PetWorld están desactivadas en tu móvil, así que no te llegará ningún aviso aunque los actives aquí.</string>
+    <string name="ajustes_boton_abrir_ajustes_notificaciones">Abrir ajustes de notificaciones</string>
 
     <!-- Comunes -->
     <string name="comun_volver">Volver</string>

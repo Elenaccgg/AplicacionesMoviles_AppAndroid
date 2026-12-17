@@ -34,23 +34,21 @@ class MainActivity : ComponentActivity() {
     // El tema hace falta desde el principio y en toda la app, como la sesión
     private val temaViewModel: TemaViewModel by viewModels()
 
-    // true si la app se ha abierto desde un aviso de solicitud (F6-09) y todavía
-    // no se ha ido a «Mis solicitudes». Es un estado de Compose para que la navegación
-    // se entere también si llega un aviso con la app ya abierta (onNewIntent)
+    // true si la app se ha abierto desde un aviso de solicitud (F6-09) o visita (F6-10)
     private var abrirMisSolicitudes by mutableStateOf(false)
+    private var abrirMisVisitas by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        // Solo la primera vez: si se gira la pantalla, no se vuelve a abrir «Mis solicitudes»
+        // Solo la primera vez: si se gira la pantalla, no se vuelven a abrir las pantallas iniciales
         if (savedInstanceState == null) {
             abrirMisSolicitudes = intent.abreMisSolicitudes()
+            abrirMisVisitas = intent.abreMisVisitas()
         }
 
-        // La Splash se mantiene mientras no se sepa si hay sesión ni qué tema hay guardado.
-        // Asi nunca se ve el login un instante antes de ir a Inicio, ni la app
-        // en claro un instante antes de pasar a oscuro
+        // La Splash se mantiene mientras no se sepa si hay sesión ni qué tema hay guardado
         splash.setKeepOnScreenCondition {
             sesionViewModel.estadoSesion.value == EstadoSesion.Comprobando ||
                     temaViewModel.tema.value == null
@@ -87,7 +85,9 @@ class MainActivity : ComponentActivity() {
                         haySesion = estadoSesion == EstadoSesion.Iniciada,
                         alCerrarSesion = sesionViewModel::cerrarSesion,
                         abrirMisSolicitudes = abrirMisSolicitudes,
-                        alAbrirMisSolicitudes = { abrirMisSolicitudes = false }
+                        alAbrirMisSolicitudes = { abrirMisSolicitudes = false },
+                        abrirMisVisitas = abrirMisVisitas,
+                        alAbrirMisVisitas = { abrirMisVisitas = false }
                     )
                 }
             }
@@ -98,20 +98,32 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.abreMisSolicitudes()) abrirMisSolicitudes = true
+        if (intent.abreMisVisitas()) abrirMisVisitas = true
     }
 
     private fun Intent.abreMisSolicitudes(): Boolean =
         getStringExtra(EXTRA_DESTINO) == DESTINO_MIS_SOLICITUDES
 
+    private fun Intent.abreMisVisitas(): Boolean =
+        getStringExtra(EXTRA_DESTINO) == DESTINO_MIS_VISITAS
+
     companion object {
         private const val EXTRA_DESTINO = "destino"
         private const val DESTINO_MIS_SOLICITUDES = "mis_solicitudes"
+        private const val DESTINO_MIS_VISITAS = "mis_visitas"
 
         /** Intent que abre la app en «Mis solicitudes». Lo usa el aviso de estado (F6-09). */
         fun intentMisSolicitudes(contexto: Context): Intent =
             Intent(contexto, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 putExtra(EXTRA_DESTINO, DESTINO_MIS_SOLICITUDES)
+            }
+
+        /** Intent que abre la app en «Mis visitas». Lo usa el recordatorio de visita (F6-10). */
+        fun intentMisVisitas(contexto: Context): Intent =
+            Intent(contexto, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                putExtra(EXTRA_DESTINO, DESTINO_MIS_VISITAS)
             }
     }
 }

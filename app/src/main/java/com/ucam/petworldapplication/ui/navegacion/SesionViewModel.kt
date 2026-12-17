@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAcceso
 import com.ucam.petworldapplication.tareas.ProgramadorAvisosSolicitudes
+import com.ucam.petworldapplication.tareas.ProgramadorRecordatorioVisitas
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +25,8 @@ sealed interface EstadoSesion {
 @HiltViewModel
 class SesionViewModel @Inject constructor(
     private val repositorioAcceso: RepositorioAcceso,
-    private val programadorAvisos: ProgramadorAvisosSolicitudes
+    private val programadorAvisos: ProgramadorAvisosSolicitudes,
+    private val programadorRecordatorioVisitas: ProgramadorRecordatorioVisitas
 ) : ViewModel() {
 
     // Convierte el uid del repositorio (o null) en un estado que entiende la navegación
@@ -36,19 +38,25 @@ class SesionViewModel @Inject constructor(
             initialValue = EstadoSesion.Comprobando
         )
 
-    // Avisos de cambio de estado de solicitud (F6-09): se programan mientras haya sesión
-    // (al iniciarla o al abrir la app con ella iniciada) y se cancelan al cerrarla
+    // Avisos de cambio de estado de solicitud (F6-09) y recordatorios de visita (F6-10):
+    // se programan mientras haya sesión y se cancelan al cerrarla
     init {
         viewModelScope.launch {
             repositorioAcceso.idUsuarioActual
                 .distinctUntilChanged()
                 .collect { idUsuario ->
-                    if (idUsuario != null) programadorAvisos.programar() else programadorAvisos.cancelar()
+                    if (idUsuario != null) {
+                        programadorAvisos.programar()
+                    } else {
+                        programadorAvisos.cancelar()
+                        programadorRecordatorioVisitas.cancelarTodosLosRecordatorios()
+                    }
                 }
         }
     }
 
     fun cerrarSesion() {
+        programadorRecordatorioVisitas.cancelarTodosLosRecordatorios()
         repositorioAcceso.cerrarSesion()
     }
 }

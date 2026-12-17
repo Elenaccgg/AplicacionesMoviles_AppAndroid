@@ -12,6 +12,7 @@ import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
 import com.ucam.petworldapplication.datos.repositorio.RepositorioVisitas
 import com.ucam.petworldapplication.datos.repositorio.ResultadoCambioVisita
 import com.ucam.petworldapplication.datos.repositorio.ResultadoEnvioVisita
+import com.ucam.petworldapplication.tareas.ProgramadorRecordatorioVisitas
 import com.ucam.petworldapplication.ui.navegacion.RutaReservarVisita
 import com.ucam.petworldapplication.ui.solicitudes.CargaAnimal
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,7 +33,8 @@ import javax.inject.Inject
 class ReservarVisitaViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repositorioAnimales: RepositorioAnimales,
-    private val repositorioVisitas: RepositorioVisitas
+    private val repositorioVisitas: RepositorioVisitas,
+    private val programadorRecordatorioVisitas: ProgramadorRecordatorioVisitas
 ) : ViewModel() {
 
     private val ruta = savedStateHandle.toRoute<RutaReservarVisita>()
@@ -181,13 +183,13 @@ class ReservarVisitaViewModel @Inject constructor(
         val timestamp = Timestamp(localCalendar.time)
 
         if (idVisita != null) {
-            guardarCambios(idVisita, timestamp)
+            guardarCambios(idVisita, animal.nombre, timestamp)
         } else {
-            crearVisita(animal.id, animal.idProtectora, timestamp)
+            crearVisita(animal.id, animal.nombre, animal.idProtectora, timestamp)
         }
     }
 
-    private fun crearVisita(idAnimal: String, idProtectora: String, fechaHora: Timestamp) {
+    private fun crearVisita(idAnimal: String, nombreAnimal: String, idProtectora: String, fechaHora: Timestamp) {
         _estado.update { it.copy(enviando = true, errorEnvio = null) }
         viewModelScope.launch {
             val resultado = repositorioVisitas.crearVisita(
@@ -195,6 +197,13 @@ class ReservarVisitaViewModel @Inject constructor(
                 idProtectora = idProtectora, // Usa directamente idProtectora que viene en el animal
                 fechaHora = fechaHora
             )
+            if (resultado is ResultadoEnvioVisita.Creada) {
+                programadorRecordatorioVisitas.programarRecordatorio(
+                    idVisita = resultado.idVisita,
+                    nombreAnimal = nombreAnimal,
+                    fechaHora = fechaHora
+                )
+            }
             _estado.update {
                 when (resultado) {
                     is ResultadoEnvioVisita.Creada ->
@@ -209,11 +218,17 @@ class ReservarVisitaViewModel @Inject constructor(
     }
 
     // F5-08: si falla, la fecha y hora elegidas se quedan en el estado para volver a intentarlo
-    private fun guardarCambios(id: String, fechaHora: Timestamp) {
+    private fun guardarCambios(id: String, nombreAnimal: String, fechaHora: Timestamp) {
         _estado.update { it.copy(enviando = true, errorEnvio = null) }
         viewModelScope.launch {
             val resultado = repositorioVisitas.cambiarFechaHora(id, fechaHora)
-            // F6-10 (#97): cuando exista el recordatorio, aquí habrá que reprogramarlo
+            if (resultado == ResultadoCambioVisita.Hecho) {
+                programadorRecordatorioVisitas.programarRecordatorio(
+                    idVisita = id,
+                    nombreAnimal = nombreAnimal,
+                    fechaHora = fechaHora
+                )
+            }
             _estado.update {
                 when (resultado) {
                     ResultadoCambioVisita.Hecho ->

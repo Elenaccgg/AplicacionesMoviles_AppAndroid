@@ -22,6 +22,7 @@ import com.ucam.petworldapplication.ui.adopciones.PantallaAnimalesProtectora
 import com.ucam.petworldapplication.ui.adopciones.PantallaDetalleAnimal
 import com.ucam.petworldapplication.ui.componentes.ListaConDetalle
 import com.ucam.petworldapplication.ui.componentes.PanelSinSeleccion
+import com.ucam.petworldapplication.ui.inicio.AccionesInicio
 import com.ucam.petworldapplication.ui.inicio.PantallaInicio
 import com.ucam.petworldapplication.ui.perfil.PantallaAjustes
 import com.ucam.petworldapplication.ui.perfil.PantallaPerfil
@@ -29,11 +30,10 @@ import com.ucam.petworldapplication.ui.protectoras.PantallaMapaProtectoras
 import com.ucam.petworldapplication.ui.solicitudes.PantallaMisSolicitudes
 import com.ucam.petworldapplication.ui.solicitudes.PantallaSolicitudAdopcion
 import com.ucam.petworldapplication.ui.tienda.PantallaDetalleProducto
+import com.ucam.petworldapplication.ui.tienda.PantallaMisFavoritos
 import com.ucam.petworldapplication.ui.tienda.PantallaTienda
 import com.ucam.petworldapplication.ui.visitas.PantallaMisVisitas
 import com.ucam.petworldapplication.ui.visitas.PantallaReservarVisita
-import com.ucam.petworldapplication.ui.tienda.PantallaMisFavoritos
-import com.ucam.petworldapplication.ui.inicio.AccionesInicio
 
 @Composable
 fun NavegacionApp(
@@ -42,6 +42,8 @@ fun NavegacionApp(
     modifier: Modifier = Modifier,
     abrirMisSolicitudes: Boolean = false,
     alAbrirMisSolicitudes: () -> Unit = {},
+    abrirMisVisitas: Boolean = false,
+    alAbrirMisVisitas: () -> Unit = {},
     navController: NavHostController = rememberNavController()
 ) {
     // El grafo de inicio se decide una sola vez, al abrir la app. Si cambiara
@@ -63,8 +65,15 @@ fun NavegacionApp(
     // así Atrás lleva a Inicio. Solo con sesión; si no, se queda en el login
     LaunchedEffect(abrirMisSolicitudes, haySesion) {
         if (abrirMisSolicitudes && haySesion) {
-            navController.navigate(RutaMisSolicitudes) { launchSingleTop = true }
+            navController.abrirEnPerfil(RutaMisSolicitudes)
             alAbrirMisSolicitudes()
+        }
+    }
+    // Al pulsar un recordatorio de visita (F6-10) se va a «Mis visitas» dentro de Perfil:
+    LaunchedEffect(abrirMisVisitas, haySesion) {
+        if (abrirMisVisitas && haySesion) {
+            navController.abrirEnPerfil(RutaMisVisitas)
+            alAbrirMisVisitas()
         }
     }
 

@@ -7,6 +7,7 @@ import com.ucam.petworldapplication.datos.modelo.EstadoVisita
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
 import com.ucam.petworldapplication.datos.repositorio.RepositorioVisitas
 import com.ucam.petworldapplication.datos.repositorio.ResultadoCambioVisita
+import com.ucam.petworldapplication.tareas.ProgramadorRecordatorioVisitas
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -20,7 +21,8 @@ import javax.inject.Inject
 @HiltViewModel
 class MisVisitasViewModel @Inject constructor(
     private val repositorioVisitas: RepositorioVisitas,
-    private val repositorioAnimales: RepositorioAnimales
+    private val repositorioAnimales: RepositorioAnimales,
+    private val programadorRecordatorioVisitas: ProgramadorRecordatorioVisitas
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow<EstadoMisVisitas>(EstadoMisVisitas.Cargando)
@@ -60,7 +62,9 @@ class MisVisitasViewModel @Inject constructor(
         _anulando.value = true
         viewModelScope.launch {
             val resultado = repositorioVisitas.anularVisita(idVisita)
-            // F6-10 (#97): cuando exista el recordatorio, aquí habrá que cancelarlo
+            if (resultado == ResultadoCambioVisita.Hecho) {
+                programadorRecordatorioVisitas.cancelarRecordatorio(idVisita)
+            }
             _anulando.value = false
             _mensaje.value = when (resultado) {
                 ResultadoCambioVisita.Hecho -> R.string.mis_visitas_anulada

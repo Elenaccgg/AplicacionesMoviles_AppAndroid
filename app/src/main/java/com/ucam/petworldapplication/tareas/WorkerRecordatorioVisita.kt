@@ -15,7 +15,7 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
 
 /**
- * Worker de WorkManager que dispara un recordatorio local para la visita del día siguiente (F6-10).
+ * Worker de WorkManager que dispara un recordatorio local para la visita (F6-10).
  * Inyecta dependencias mediante HiltWorker.
  */
 @HiltWorker
@@ -38,6 +38,7 @@ class WorkerRecordatorioVisita @AssistedInject constructor(
 
             val nombreAnimal = inputData.getString(EXTRA_NOMBRE_ANIMAL)
                 ?: contexto.getString(R.string.notificacion_solicitud_animal_generico)
+            val fechaVisita = inputData.getString(EXTRA_FECHA_VISITA).orEmpty()
             val horaVisita = inputData.getString(EXTRA_HORA_VISITA).orEmpty()
 
             NotificadorPetWorld.mostrarNotificacion(
@@ -48,9 +49,10 @@ class WorkerRecordatorioVisita @AssistedInject constructor(
                 mensaje = contexto.getString(
                     R.string.notificacion_visita_mensaje,
                     nombreAnimal,
+                    fechaVisita,
                     horaVisita
                 ),
-                intentDestino = MainActivity.intentMisSolicitudes(contexto)
+                intentDestino = MainActivity.intentMisVisitas(contexto)
             )
 
             Result.success()
@@ -66,6 +68,7 @@ class WorkerRecordatorioVisita @AssistedInject constructor(
         const val ETIQUETA_LOG = "WorkerRecordatorioVisita"
         const val EXTRA_ID_VISITA = "extra_id_visita"
         const val EXTRA_NOMBRE_ANIMAL = "extra_nombre_animal"
+        const val EXTRA_FECHA_VISITA = "extra_fecha_visita"
         const val EXTRA_HORA_VISITA = "extra_hora_visita"
     }
 }

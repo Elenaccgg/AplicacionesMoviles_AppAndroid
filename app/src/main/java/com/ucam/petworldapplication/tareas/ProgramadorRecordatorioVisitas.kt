@@ -1,10 +1,8 @@
 package com.ucam.petworldapplication.tareas
 
 import android.content.Context
-import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
@@ -26,20 +24,18 @@ class ProgramadorRecordatorioVisitas @Inject constructor(
     private val workManager: WorkManager
         get() = WorkManager.getInstance(contexto)
 
-    private val conRed = Constraints.Builder()
-        .setRequiredNetworkType(NetworkType.CONNECTED)
-        .build()
-
     /**
-     * Programa un recordatorio único para el día antes de la visita (F6-10).
+     * Programa un recordatorio único para la visita (F6-10).
      * Si la fecha y hora modificada cambia, sustituye al recordatorio anterior.
      */
     fun programarRecordatorio(idVisita: String, nombreAnimal: String, fechaHora: Timestamp) {
         val horaFormateada = DateFormat.getTimeInstance(DateFormat.SHORT).format(fechaHora.toDate())
+        val fechaFormateada = DateFormat.getDateInstance(DateFormat.FULL).format(fechaHora.toDate())
 
         val datosEntrada: Data = workDataOf(
             WorkerRecordatorioVisita.EXTRA_ID_VISITA to idVisita,
             WorkerRecordatorioVisita.EXTRA_NOMBRE_ANIMAL to nombreAnimal,
+            WorkerRecordatorioVisita.EXTRA_FECHA_VISITA to fechaFormateada,
             WorkerRecordatorioVisita.EXTRA_HORA_VISITA to horaFormateada
         )
 
@@ -57,10 +53,11 @@ class ProgramadorRecordatorioVisitas @Inject constructor(
             return // Cita pasada: no se programa
         }
 
+        // Sin restricción de red para asegurar que el recordatorio salte puntualmente sin internet
         val peticion = OneTimeWorkRequestBuilder<WorkerRecordatorioVisita>()
+            .addTag(ETIQUETA_TRABAJO)
             .setInputData(datosEntrada)
             .setInitialDelay(retardoFinalMs, TimeUnit.MILLISECONDS)
-            .setConstraints(conRed)
             .build()
 
         workManager.enqueueUniqueWork(
@@ -77,9 +74,17 @@ class ProgramadorRecordatorioVisitas @Inject constructor(
         workManager.cancelUniqueWork(nombreUnicoVisita(idVisita))
     }
 
+    /**
+     * Cancela todos los recordatorios de visitas al cerrar sesión (F6-10).
+     */
+    fun cancelarTodosLosRecordatorios() {
+        workManager.cancelAllWorkByTag(ETIQUETA_TRABAJO)
+    }
+
     private fun nombreUnicoVisita(idVisita: String): String = "recordatorio_visita_$idVisita"
 
     private companion object {
+        const val ETIQUETA_TRABAJO = "recordatorio_visita"
         const val MILIS_24_HORAS = 24L * 60 * 60 * 1000
     }
 }

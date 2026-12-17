@@ -281,7 +281,7 @@
 
     <!-- Recordatorios de visitas (F6-10) -->
     <string name="notificacion_visita_titulo">Recordatorio de visita</string>
-    <string name="notificacion_visita_mensaje">Mañana tienes una visita para conocer a %1$s a las %2$s.</string>
+    <string name="notificacion_visita_mensaje">Tu visita para conocer a %1$s es el %2$s a las %3$s.</string>
 
     <!-- Mis solicitudes -->
     <string name="perfil_boton_mis_solicitudes">Mis solicitudes</string>

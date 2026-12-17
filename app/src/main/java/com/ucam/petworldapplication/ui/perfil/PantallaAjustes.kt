@@ -38,6 +38,7 @@ import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.preferencias.esOscuro
 import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
+import com.ucam.petworldapplication.datos.preferencias.TipoAviso
 
 @Composable
 fun PantallaAjustes(
@@ -50,6 +51,7 @@ fun PantallaAjustes(
         estado = estado,
         sistemaEnModoOscuro = isSystemInDarkTheme(),
         alCambiarModoOscuro = viewModel::cambiarModoOscuro,
+        alCambiarAviso = viewModel::cambiarAviso,
         alProbarNotificacion = viewModel::lanzarNotificacionPrueba,
         alCerrarSesion = alCerrarSesion
     )
@@ -60,6 +62,7 @@ private fun ContenidoAjustes(
     estado: EstadoAjustes,
     sistemaEnModoOscuro: Boolean,
     alCambiarModoOscuro: (Boolean) -> Unit,
+    alCambiarAviso: (TipoAviso, Boolean) -> Unit,
     alProbarNotificacion: () -> Unit,
     alCerrarSesion: () -> Unit
 ) {
@@ -104,37 +107,12 @@ private fun ContenidoAjustes(
                 color = MaterialTheme.colorScheme.primary
             )
 
-            // Toda la fila se puede pulsar, no solo el interruptor:
-            // es más cómodo y los lectores de pantalla la leen como un interruptor
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = modoOscuroActivado,
-                        role = Role.Switch,
-                        onValueChange = alCambiarModoOscuro
-                    )
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.ajustes_modo_oscuro),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        text = stringResource(R.string.ajustes_modo_oscuro_descripcion),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Spacer(modifier = Modifier.width(16.dp))
-                // onCheckedChange = null porque el toque ya lo recoge la fila entera
-                Switch(
-                    checked = modoOscuroActivado,
-                    onCheckedChange = null
-                )
-            }
+            FilaInterruptor(
+                titulo = stringResource(R.string.ajustes_modo_oscuro),
+                descripcion = stringResource(R.string.ajustes_modo_oscuro_descripcion),
+                activado = modoOscuroActivado,
+                alCambiar = alCambiarModoOscuro
+            )
 
             HorizontalDivider()
 
@@ -150,6 +128,35 @@ private fun ContenidoAjustes(
                 HorizontalDivider()
             }
 
+            Text(
+                text = stringResource(R.string.ajustes_seccion_notificaciones),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            FilaInterruptor(
+                titulo = stringResource(R.string.ajustes_aviso_stock),
+                descripcion = stringResource(R.string.ajustes_aviso_stock_descripcion),
+                activado = estado.avisosStock,
+                alCambiar = { activado -> alCambiarAviso(TipoAviso.STOCK, activado) }
+            )
+
+            FilaInterruptor(
+                titulo = stringResource(R.string.ajustes_aviso_solicitudes),
+                descripcion = stringResource(R.string.ajustes_aviso_solicitudes_descripcion),
+                activado = estado.avisosSolicitudes,
+                alCambiar = { activado -> alCambiarAviso(TipoAviso.SOLICITUDES, activado) }
+            )
+
+            FilaInterruptor(
+                titulo = stringResource(R.string.ajustes_aviso_visitas),
+                descripcion = stringResource(R.string.ajustes_aviso_visitas_descripcion),
+                activado = estado.recordatoriosVisitas,
+                alCambiar = { activado -> alCambiarAviso(TipoAviso.VISITAS, activado) }
+            )
+
+            HorizontalDivider()
+
             Button(
                 onClick = alCerrarSesion,
                 modifier = Modifier.fillMaxWidth()
@@ -157,6 +164,47 @@ private fun ContenidoAjustes(
                 Text(stringResource(R.string.ajustes_boton_cerrar_sesion))
             }
         }
+    }
+}
+
+// Fila con un título, una descripción y un interruptor. Toda la fila se puede pulsar,
+// y TalkBack la lee como un solo interruptor con su título, por ejemplo
+// «Avisos de stock, activado, interruptor»
+@Composable
+private fun FilaInterruptor(
+    titulo: String,
+    descripcion: String,
+    activado: Boolean,
+    alCambiar: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = activado,
+                role = Role.Switch,
+                onValueChange = alCambiar
+            )
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = titulo,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Text(
+                text = descripcion,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(modifier = Modifier.width(16.dp))
+        // onCheckedChange = null porque el toque ya lo recoge la fila entera
+        Switch(
+            checked = activado,
+            onCheckedChange = null
+        )
     }
 }
 
@@ -168,6 +216,7 @@ private fun VistaPreviaAjustes() {
             estado = EstadoAjustes(),
             sistemaEnModoOscuro = false,
             alCambiarModoOscuro = {},
+            alCambiarAviso = { _, _ -> },
             alProbarNotificacion = {},
             alCerrarSesion = {}
         )

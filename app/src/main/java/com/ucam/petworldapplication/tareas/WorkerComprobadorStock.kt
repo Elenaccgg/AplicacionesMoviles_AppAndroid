@@ -62,8 +62,14 @@ class WorkerComprobadorStock @AssistedInject constructor(
                             contexto = contexto,
                             idNotificacion = idProducto.hashCode(),
                             canalId = NotificadorPetWorld.CANAL_STOCK,
-                            titulo = contexto.getString(R.string.notificacion_stock_titulo, producto.nombre),
-                            mensaje = contexto.getString(R.string.notificacion_stock_mensaje, producto.nombre)
+                            titulo = contexto.getString(
+                                R.string.notificacion_stock_titulo,
+                                producto.nombre
+                            ),
+                            mensaje = contexto.getString(
+                                R.string.notificacion_stock_mensaje,
+                                producto.nombre
+                            )
                         )
                         // Borrar la suscripción para no notificar más de una vez
                         repositorioAvisosStock.eliminarAviso(idUsuario, idProducto)

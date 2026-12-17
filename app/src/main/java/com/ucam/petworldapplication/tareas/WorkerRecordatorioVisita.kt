@@ -9,6 +9,8 @@ import com.ucam.petworldapplication.MainActivity
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.EstadoVisita
 import com.ucam.petworldapplication.datos.notificaciones.NotificadorPetWorld
+import com.ucam.petworldapplication.datos.preferencias.RepositorioPreferencias
+import com.ucam.petworldapplication.datos.preferencias.TipoAviso
 import com.ucam.petworldapplication.datos.repositorio.RepositorioVisitas
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -22,11 +24,17 @@ import kotlinx.coroutines.CancellationException
 class WorkerRecordatorioVisita @AssistedInject constructor(
     @Assisted private val contexto: Context,
     @Assisted workerParams: WorkerParameters,
-    private val repositorioVisitas: RepositorioVisitas
+    private val repositorioVisitas: RepositorioVisitas,
+    private val repositorioPreferencias: RepositorioPreferencias
 ) : CoroutineWorker(contexto, workerParams) {
 
     override suspend fun doWork(): Result {
         return try {
+            // F6-11: si el usuario ha desactivado los recordatorios de visita en Ajustes, no se avisa
+            if (!repositorioPreferencias.estaAvisoActivado(TipoAviso.VISITAS)) {
+                return Result.success()
+            }
+
             val idVisita = inputData.getString(EXTRA_ID_VISITA) ?: return Result.success()
 
             // Comprobación de seguridad: si la visita se anuló o pasó en el servidor, se descarta el aviso

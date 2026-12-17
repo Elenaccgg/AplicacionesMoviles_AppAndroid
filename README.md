@@ -377,6 +377,7 @@ En `usuarios` no se usa `write`, porque incluye `delete`: se permiten solo `crea
 - **`fallbackToDestructiveMigration` en Room mientras estemos en desarrollo.** Al subir la versión de la base de datos, la del móvil se borra y se crea de nuevo, así que no hacen falta migraciones. Solo se pierden los datos locales del móvil de pruebas.
 - **Borrador guardado con retardo y al salir de la pantalla.** Guardar con cada letra escribiría en Room continuamente, así que se espera medio segundo sin cambios (`debounce`). Como al salir puede no haber pasado ese medio segundo, también se guarda en `onCleared`. Si Android cierra la app de golpe, `onCleared` no se ejecuta, pero lo escrito hasta medio segundo antes ya estaba guardado.
 - **Características del producto a partir de sus datos.** El modelo `Producto` no tiene un campo de características, así que la ficha las muestra con los datos que ya existen: categoría, tipo de animal («Todos los animales» si no tiene) y unidades disponibles. Así no hace falta cambiar Firestore, Room ni los datos de ejemplo.
+- **Sin copia de seguridad automática** (`allowBackup="false"`): los datos importantes están en Firestore, y los locales (borradores, fotos del hogar, favoritos) no deben copiarse fuera del móvil (F7-05).
 
 ## 📋 Estado del proyecto
 

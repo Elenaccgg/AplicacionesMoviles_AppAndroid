@@ -12,6 +12,8 @@ import com.ucam.petworldapplication.datos.repositorio.RepositorioProductos
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
+import com.ucam.petworldapplication.datos.preferencias.RepositorioPreferencias
+import com.ucam.petworldapplication.datos.preferencias.TipoAviso
 
 /**
  * Worker periódico de WorkManager que comprueba la reposición de stock de productos suscritos (F6-08).
@@ -23,11 +25,18 @@ class WorkerComprobadorStock @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val repositorioAvisosStock: RepositorioAvisosStock,
     private val repositorioProductos: RepositorioProductos,
-    private val programadorAvisoStock: ProgramadorAvisoStock
+    private val programadorAvisoStock: ProgramadorAvisoStock,
+    private val repositorioPreferencias: RepositorioPreferencias
 ) : CoroutineWorker(contexto, workerParams) {
 
     override suspend fun doWork(): Result {
         return try {
+            // F6-11: si el usuario ha desactivado los avisos de stock en Ajustes, no se comprueba nada.
+            // Las suscripciones se conservan: si los vuelve a activar, se avisará en la siguiente comprobación
+            if (!repositorioPreferencias.estaAvisoActivado(TipoAviso.STOCK)) {
+                return Result.success()
+            }
+
             // Solo se leen y comprueban los avisos del usuario con sesión iniciada
             val avisos = repositorioAvisosStock.obtenerMisAvisos()
             if (avisos.isEmpty()) {

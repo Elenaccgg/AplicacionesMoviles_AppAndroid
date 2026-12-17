@@ -51,7 +51,7 @@ import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Locale
-
+import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
 @Composable
 fun PantallaReservarVisita(
     alVolver: () -> Unit,
@@ -69,6 +69,14 @@ fun PantallaReservarVisita(
         alSeleccionarHora = viewModel::alSeleccionarHora,
         alConfirmar = viewModel::confirmarReserva,
         modifier = modifier
+    )
+
+    // Tras reservar una visita nueva se pide el permiso de notificaciones (F6-10), para
+    // poder enviar el recordatorio del día antes. Si ya se tiene, no se muestra nada,
+    // y si se deniega, la visita queda reservada igual (F7-05)
+    SolicitadorPermisoNotificaciones(
+        solicitar = estado.visitaGuardada && !estado.esEdicion,
+        alResponderPermiso = {}
     )
 
     if (estado.visitaGuardada) {

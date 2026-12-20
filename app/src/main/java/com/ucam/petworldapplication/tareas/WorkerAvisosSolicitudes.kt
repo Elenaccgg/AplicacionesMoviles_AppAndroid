@@ -10,6 +10,8 @@ import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.EstadoSolicitud
 import com.ucam.petworldapplication.datos.modelo.Solicitud
 import com.ucam.petworldapplication.datos.notificaciones.NotificadorPetWorld
+import com.ucam.petworldapplication.datos.preferencias.RepositorioPreferencias
+import com.ucam.petworldapplication.datos.preferencias.TipoAviso
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAcceso
 import com.ucam.petworldapplication.datos.repositorio.RepositorioAnimales
 import com.ucam.petworldapplication.datos.repositorio.RepositorioEstadosSolicitudes
@@ -36,7 +38,8 @@ class WorkerAvisosSolicitudes @AssistedInject constructor(
     private val repositorioAcceso: RepositorioAcceso,
     private val repositorioSolicitudes: RepositorioSolicitudes,
     private val repositorioAnimales: RepositorioAnimales,
-    private val repositorioEstados: RepositorioEstadosSolicitudes
+    private val repositorioEstados: RepositorioEstadosSolicitudes,
+    private val repositorioPreferencias: RepositorioPreferencias
 ) : CoroutineWorker(contexto, parametros) {
 
     // Result aquí es el de WorkManager: success (hecho), retry (volver a intentarlo más tarde)
@@ -63,7 +66,10 @@ class WorkerAvisosSolicitudes @AssistedInject constructor(
         // Si no, al iniciar sesión llegaría un aviso por cada solicitud antigua
         val conocidos = repositorioEstados.obtenerEstadosConocidos()
         if (conocidos == null) {
-            Log.i(ETIQUETA_LOG, "Primera comprobación: se guardan ${solicitudes.size} estados sin avisar")
+            Log.i(
+                ETIQUETA_LOG,
+                "Primera comprobación: se guardan ${solicitudes.size} estados sin avisar"
+            )
         } else {
             conocidos.forEach { (id, estado) -> Log.d(ETIQUETA_LOG, "Guardada $id · $estado") }
             val cambios = solicitudesConAviso(conocidos, solicitudes)
@@ -81,6 +87,10 @@ class WorkerAvisosSolicitudes @AssistedInject constructor(
     }
 
     private suspend fun avisar(solicitud: Solicitud) {
+        // F6-11: si el usuario ha desactivado estos avisos en Ajustes, no se notifica.
+        // doWork guarda los estados igualmente, así al reactivarlos no llegan avisos antiguos
+        if (!repositorioPreferencias.estaAvisoActivado(TipoAviso.SOLICITUDES)) return
+
         // Si no se puede leer el animal, el aviso sale sin su nombre
         val nombreAnimal = repositorioAnimales.obtenerAnimal(solicitud.idAnimal).getOrNull()?.nombre
             ?: contexto.getString(R.string.notificacion_solicitud_animal_generico)
@@ -103,8 +113,6 @@ class WorkerAvisosSolicitudes @AssistedInject constructor(
             // Al pulsar el aviso se abre «Mis solicitudes»
             intentDestino = MainActivity.intentMisSolicitudes(contexto)
         )
-        // Cuando exista el ajuste de notificaciones (F6-11, #103), aquí habrá que
-        // comprobar si el usuario ha desactivado los avisos de solicitudes
     }
 
     private companion object {

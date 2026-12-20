@@ -62,7 +62,7 @@ Las adopciones las gestionan siempre las protectoras. Los usuarios no publican a
 
 ### Tienda
 - Catálogo informativo con imagen, nombre, precio, categoría y disponibilidad.
-- Filtros por tipo de animal y categoría (alimentación, juguetes, accesorios, higiene).
+- Filtros combinables por tipo de animal y categoría (alimentación, juguetes, higiene, accesorios y salud), con «Limpiar filtros».
 - Detalle del producto con descripción y características.
 - Productos favoritos.
 - Botón "Avísame cuando haya stock" en los productos agotados.
@@ -282,15 +282,29 @@ Las fotos solo quedan en el móvil: no se suben a Firebase Storage.
 2. En el repositorio del área, inyecta `AlmacenFotos` y usa `crearUriParaCamara()` y `copiarAlAlmacenamientoInterno(uri)`, que devuelve la ruta de la copia.
 3. El ViewModel hace de puente entre los dos, igual que `PerfilViewModel`.
 
+### Panel de filtros
+
+Adopciones (F3-06) y Tienda (F6-04) comparten el panel de `ui/componentes/PanelFiltros.kt`:
+
+- `PanelFiltros`: panel plegable con el chip «Filtros (n)» y «Limpiar filtros». Recibe `numeroActivos`, `alLimpiar` y los grupos de chips como contenido. El plegado se guarda con `rememberSaveable`.
+- `GrupoFiltro`: un título y una fila de `FilterChip`, genérico para cualquier enum (`Especie`, `Tamano`, `CategoriaProducto`...).
+- `SinResultadosFiltros`: mensaje cuando hay datos pero ninguno cumple los filtros, con acceso a limpiarlos.
+
+**Cómo añadir filtros a otra pantalla:**
+1. Crea una data class con un `Set` por grupo y una función `cumple()`, como `FiltrosTienda`.
+2. En el ViewModel, une la carga y los filtros con `combine` y usa `alternar()` para marcar y desmarcar chips.
+3. En el estado, añade un booleano que distinga «no hay datos» de «ninguno cumple los filtros», como `tiendaSinProductos`.
+
 ### Notificaciones locales y WorkManager (F6-07)
 
 PetWorld registra tres canales de notificación en `NotificadorPetWorld` al arrancar en `PetWorldApp`: `canal_stock`, `canal_solicitudes` y `canal_visitas`.
 
 **Cómo añadir una nueva notificación local:**
 1. Crear una clase anotada con `@HiltWorker` que extienda de `CoroutineWorker(contexto, workerParams)` en `tareas/`.
-2. Invocar `NotificadorPetWorld.mostrarNotificacion(...)` especificando el canal correspondiente (`CANAL_STOCK`, `CANAL_SOLICITUDES` o `CANAL_VISITAS`).
-3. Solicitar el permiso `POST_NOTIFICATIONS` en tiempo de uso con `SolicitadorPermisoNotificaciones` (API 33+).
-4. Programar la tarea con `WorkManager.getInstance(contexto).enqueue(...)`.
+2. Antes de notificar, comprobar si el usuario tiene activado ese tipo de aviso en Ajustes con `RepositorioPreferencias.estaAvisoActivado(TipoAviso.X)` (F6-11). Si es un tipo nuevo, añadirlo a `TipoAviso` y poner su interruptor en `PantallaAjustes`.
+3. Invocar `NotificadorPetWorld.mostrarNotificacion(...)` especificando el canal correspondiente (`CANAL_STOCK`, `CANAL_SOLICITUDES` o `CANAL_VISITAS`).
+4. Solicitar el permiso `POST_NOTIFICATIONS` en tiempo de uso con `SolicitadorPermisoNotificaciones` (API 33+).
+5. Programar la tarea con `WorkManager.getInstance(contexto).enqueue(...)`.
 
 ### Datos de ejemplo en Firestore
 
@@ -373,11 +387,13 @@ En `usuarios` no se usa `write`, porque incluye `delete`: se permiten solo `crea
 - **MapLibre Compose + OpenFreeMap** en lugar de Google Maps Compose, para renderizar mapas vectoriales sin depender de una cuenta de facturación en Google Cloud ni claves de API.
 - **Sesión persistente con Firebase Authentication**, que guarda la sesión por sí sola, así que no hace falta guardarla en DataStore. Mientras se comprueba al abrir la app, la **Splash Screen** se mantiene en pantalla para que no se vea el login un instante.
 - **Tema que sigue al dispositivo por defecto.** Mientras el usuario no toque el interruptor de «Modo oscuro» en Ajustes, la app usa el modo del dispositivo. Al usarlo, la elección se guarda en **DataStore** y prevalece sobre el sistema. Es una preferencia del dispositivo, no de cada cuenta, así que no lleva `idUsuario`. La Splash Screen espera también a leer el tema, para que la app no aparezca un instante con el tema equivocado.
+- **Ajustes de notificaciones en DataStore (F6-11).** Cada tipo de aviso (stock, solicitudes y recordatorios de visita) tiene su interruptor en Ajustes, y todos están activados por defecto: mientras no se guarde nada, se leen como activados. Igual que el tema, son preferencias del dispositivo y no de cada cuenta. Los workers consultan la preferencia con `estaAvisoActivado` justo antes de avisar. El de solicitudes sigue guardando los estados aunque el aviso esté desactivado, para no avisar de cambios antiguos al reactivarlo, y el de stock no borra las suscripciones. Si las notificaciones están bloqueadas en el sistema, Ajustes lo indica con un botón que abre los ajustes de notificaciones de la app.
 - **Caché del catálogo en Room y no en la de Firestore.** Firestore tiene su propia caché sin conexión, pero el proyecto pide Room. Por eso los animales y los productos se piden con `Source.SERVER` (solo al servidor): sin conexión, Firestore da error y el repositorio usa la copia de Room. Las protectoras no se guardan en Room y siguen usando la caché de Firestore. Sin conexión, las fotos solo se ven si Coil las tiene en su caché. Limitación conocida: si sin conexión se abre una protectora que nunca se cargó, pero alguno de sus animales se guardó como destacado, solo se ven esos.
 - **`fallbackToDestructiveMigration` en Room mientras estemos en desarrollo.** Al subir la versión de la base de datos, la del móvil se borra y se crea de nuevo, así que no hacen falta migraciones. Solo se pierden los datos locales del móvil de pruebas.
 - **Borrador guardado con retardo y al salir de la pantalla.** Guardar con cada letra escribiría en Room continuamente, así que se espera medio segundo sin cambios (`debounce`). Como al salir puede no haber pasado ese medio segundo, también se guarda en `onCleared`. Si Android cierra la app de golpe, `onCleared` no se ejecuta, pero lo escrito hasta medio segundo antes ya estaba guardado.
 - **Características del producto a partir de sus datos.** El modelo `Producto` no tiene un campo de características, así que la ficha las muestra con los datos que ya existen: categoría, tipo de animal («Todos los animales» si no tiene) y unidades disponibles. Así no hace falta cambiar Firestore, Room ni los datos de ejemplo.
 - **Sin copia de seguridad automática** (`allowBackup="false"`): los datos importantes están en Firestore, y los locales (borradores, fotos del hogar, favoritos) no deben copiarse fuera del móvil (F7-05).
+- **Filtros en el ViewModel, sin nuevas consultas (F3-06 y F6-04).** Adopciones y Tienda cargan su lista una vez y la filtran en memoria: el ViewModel guarda por separado la carga y los filtros y los une con `combine`, así que cambiar un filtro no vuelve a consultar Firestore ni Room, y reintentar la carga no borra los filtros. Como viven en el ViewModel, se conservan al girar la pantalla. Los productos sin tipo de animal sirven para cualquiera, así que aparecen con cualquier filtro de tipo de animal.
 
 ## 📋 Estado del proyecto
 

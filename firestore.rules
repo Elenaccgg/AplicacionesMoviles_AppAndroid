@@ -7,9 +7,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Cada usuario solo puede leer y escribir su propio documento (F2-02)
+    // Cada usuario solo puede leer, crear y actualizar su propio documento (F2-02)
+    // No se usa "write" porque incluye "delete": nadie borra su usuario desde la app (F7-05)
     match /usuarios/{idUsuario} {
-      allow read, write: if request.auth != null
+      allow read, create, update: if request.auth != null
                          && request.auth.uid == idUsuario;
     }
 

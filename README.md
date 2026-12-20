@@ -344,6 +344,36 @@ Solo se borran los documentos de `protectoras`, `animales` y `productos` cuyos i
 - La clave de administrador se salta las reglas de seguridad; por eso los scripts pueden escribir y borrar aunque las reglas solo permitan leer el catálogo.
 - El aviso ``The `credentials` option is deprecated`` que aparece al ejecutarlos viene de una librería interna de Firebase y no afecta al resultado.
 
+### Reglas de seguridad de Firestore (F7-05)
+
+Las reglas están en [`firestore.rules`](firestore.rules) y son una copia exacta de las publicadas en la consola de Firebase (**Firestore Database > Reglas**). Si se cambia una, hay que actualizar la otra.
+
+| Colección | Leer | Crear | Modificar | Borrar |
+|---|---|---|---|---|
+| `usuarios` | Solo el suyo | Solo el suyo | Solo el suyo | Nadie |
+| `protectoras`, `animales`, `productos` | Con sesión iniciada | Nadie | Nadie | Nadie |
+| `solicitudes` | Solo las suyas | A su nombre y `PENDIENTE` | Respuestas o cancelar, mientras esté `PENDIENTE` | Nadie |
+| `visitas` | Solo las suyas | A su nombre y `PROGRAMADA` | Fecha o anular, mientras esté `PROGRAMADA` y no haya pasado | Nadie |
+
+En `usuarios` no se usa `write`, porque incluye `delete`: se permiten solo `create` y `update`. Las reglas no filtran resultados, así que las consultas de «Mis solicitudes» y «Mis visitas» filtran por `idUsuario`; si no, Firestore rechazaría la consulta entera.
+
+**Pruebas con el Área de pruebas de reglas de la consola:**
+
+| # | Operación | Ruta | Usuario | Resultado |
+|---|---|---|---|---|
+| 1 | get | `usuarios/{uid}` | El dueño | ✅ Permitido |
+| 2 | get | `usuarios/{uid}` | Otro usuario | ❌ Denegado |
+| 3 | delete | `usuarios/{uid}` | El dueño | ❌ Denegado |
+| 4 | get | `animales/animal-01` | Sin sesión | ❌ Denegado |
+| 5 | get | `animales/animal-01` | Con sesión | ✅ Permitido |
+| 6 | create | `productos/prueba` | Con sesión | ❌ Denegado |
+| 7 | get | `solicitudes/{id}` | Otro usuario | ❌ Denegado |
+| 8 | delete | `solicitudes/{id}` | El dueño | ❌ Denegado |
+| 9 | get | `visitas/{id}` | Otro usuario | ❌ Denegado |
+| 10 | delete | `visitas/{id}` | El dueño | ❌ Denegado |
+
+**Secretos:** se ha comprobado que `google-services.json`, `clave-servicio.json` y `local.properties` no están en el repositorio ni en su historial (`git ls-files` y `git log --all -- <archivo>`).
+
 ## ⚙️ Decisiones técnicas
 
 - **Notificaciones con WorkManager** en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes. Las notificaciones se envían de forma segura a través de `NotificadorPetWorld` comprobando el permiso `POST_NOTIFICATIONS` en tiempo de uso (Android 13+). `PetWorldApp` implementa `Configuration.Provider` para inyectar dependencias Hilt en los `Worker`s mediante `HiltWorkerFactory`.
@@ -362,6 +392,7 @@ Solo se borran los documentos de `protectoras`, `animales` y `productos` cuyos i
 - **`fallbackToDestructiveMigration` en Room mientras estemos en desarrollo.** Al subir la versión de la base de datos, la del móvil se borra y se crea de nuevo, así que no hacen falta migraciones. Solo se pierden los datos locales del móvil de pruebas.
 - **Borrador guardado con retardo y al salir de la pantalla.** Guardar con cada letra escribiría en Room continuamente, así que se espera medio segundo sin cambios (`debounce`). Como al salir puede no haber pasado ese medio segundo, también se guarda en `onCleared`. Si Android cierra la app de golpe, `onCleared` no se ejecuta, pero lo escrito hasta medio segundo antes ya estaba guardado.
 - **Características del producto a partir de sus datos.** El modelo `Producto` no tiene un campo de características, así que la ficha las muestra con los datos que ya existen: categoría, tipo de animal («Todos los animales» si no tiene) y unidades disponibles. Así no hace falta cambiar Firestore, Room ni los datos de ejemplo.
+- **Sin copia de seguridad automática** (`allowBackup="false"`): los datos importantes están en Firestore, y los locales (borradores, fotos del hogar, favoritos) no deben copiarse fuera del móvil (F7-05).
 - **Filtros en el ViewModel, sin nuevas consultas (F3-06 y F6-04).** Adopciones y Tienda cargan su lista una vez y la filtran en memoria: el ViewModel guarda por separado la carga y los filtros y los une con `combine`, así que cambiar un filtro no vuelve a consultar Firestore ni Room, y reintentar la carga no borra los filtros. Como viven en el ViewModel, se conservan al girar la pantalla. Los productos sin tipo de animal sirven para cualquiera, así que aparecen con cualquier filtro de tipo de animal.
 
 ## 📋 Estado del proyecto

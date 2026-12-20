@@ -45,6 +45,7 @@ import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.BotonPrincipal
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
+import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
 import com.ucam.petworldapplication.ui.solicitudes.CargaAnimal
 import com.ucam.petworldapplication.ui.solicitudes.componentes.CabeceraAnimal
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
@@ -69,6 +70,14 @@ fun PantallaReservarVisita(
         alSeleccionarHora = viewModel::alSeleccionarHora,
         alConfirmar = viewModel::confirmarReserva,
         modifier = modifier
+    )
+
+    // Tras reservar una visita nueva se pide el permiso de notificaciones (F6-10), para
+    // poder enviar el recordatorio del día antes. Si ya se tiene, no se muestra nada,
+    // y si se deniega, la visita queda reservada igual (F7-05)
+    SolicitadorPermisoNotificaciones(
+        solicitar = estado.visitaGuardada && !estado.esEdicion,
+        alResponderPermiso = {}
     )
 
     if (estado.visitaGuardada) {

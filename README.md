@@ -288,9 +288,10 @@ PetWorld registra tres canales de notificación en `NotificadorPetWorld` al arra
 
 **Cómo añadir una nueva notificación local:**
 1. Crear una clase anotada con `@HiltWorker` que extienda de `CoroutineWorker(contexto, workerParams)` en `tareas/`.
-2. Invocar `NotificadorPetWorld.mostrarNotificacion(...)` especificando el canal correspondiente (`CANAL_STOCK`, `CANAL_SOLICITUDES` o `CANAL_VISITAS`).
-3. Solicitar el permiso `POST_NOTIFICATIONS` en tiempo de uso con `SolicitadorPermisoNotificaciones` (API 33+).
-4. Programar la tarea con `WorkManager.getInstance(contexto).enqueue(...)`.
+2. Antes de notificar, comprobar si el usuario tiene activado ese tipo de aviso en Ajustes con `RepositorioPreferencias.estaAvisoActivado(TipoAviso.X)` (F6-11). Si es un tipo nuevo, añadirlo a `TipoAviso` y poner su interruptor en `PantallaAjustes`.
+3. Invocar `NotificadorPetWorld.mostrarNotificacion(...)` especificando el canal correspondiente (`CANAL_STOCK`, `CANAL_SOLICITUDES` o `CANAL_VISITAS`).
+4. Solicitar el permiso `POST_NOTIFICATIONS` en tiempo de uso con `SolicitadorPermisoNotificaciones` (API 33+).
+5. Programar la tarea con `WorkManager.getInstance(contexto).enqueue(...)`.
 
 ### Datos de ejemplo en Firestore
 
@@ -343,6 +344,7 @@ Solo se borran los documentos de `protectoras`, `animales` y `productos` cuyos i
 - **MapLibre Compose + OpenFreeMap** en lugar de Google Maps Compose, para renderizar mapas vectoriales sin depender de una cuenta de facturación en Google Cloud ni claves de API.
 - **Sesión persistente con Firebase Authentication**, que guarda la sesión por sí sola, así que no hace falta guardarla en DataStore. Mientras se comprueba al abrir la app, la **Splash Screen** se mantiene en pantalla para que no se vea el login un instante.
 - **Tema que sigue al dispositivo por defecto.** Mientras el usuario no toque el interruptor de «Modo oscuro» en Ajustes, la app usa el modo del dispositivo. Al usarlo, la elección se guarda en **DataStore** y prevalece sobre el sistema. Es una preferencia del dispositivo, no de cada cuenta, así que no lleva `idUsuario`. La Splash Screen espera también a leer el tema, para que la app no aparezca un instante con el tema equivocado.
+- **Ajustes de notificaciones en DataStore (F6-11).** Cada tipo de aviso (stock, solicitudes y recordatorios de visita) tiene su interruptor en Ajustes, y todos están activados por defecto: mientras no se guarde nada, se leen como activados. Igual que el tema, son preferencias del dispositivo y no de cada cuenta. Los workers consultan la preferencia con `estaAvisoActivado` justo antes de avisar. El de solicitudes sigue guardando los estados aunque el aviso esté desactivado, para no avisar de cambios antiguos al reactivarlo, y el de stock no borra las suscripciones. Si las notificaciones están bloqueadas en el sistema, Ajustes lo indica con un botón que abre los ajustes de notificaciones de la app.
 - **Caché del catálogo en Room y no en la de Firestore.** Firestore tiene su propia caché sin conexión, pero el proyecto pide Room. Por eso los animales y los productos se piden con `Source.SERVER` (solo al servidor): sin conexión, Firestore da error y el repositorio usa la copia de Room. Las protectoras no se guardan en Room y siguen usando la caché de Firestore. Sin conexión, las fotos solo se ven si Coil las tiene en su caché. Limitación conocida: si sin conexión se abre una protectora que nunca se cargó, pero alguno de sus animales se guardó como destacado, solo se ven esos.
 - **`fallbackToDestructiveMigration` en Room mientras estemos en desarrollo.** Al subir la versión de la base de datos, la del móvil se borra y se crea de nuevo, así que no hacen falta migraciones. Solo se pierden los datos locales del móvil de pruebas.
 - **Borrador guardado con retardo y al salir de la pantalla.** Guardar con cada letra escribiría en Room continuamente, así que se espera medio segundo sin cambios (`debounce`). Como al salir puede no haber pasado ese medio segundo, también se guarda en `onCleared`. Si Android cierra la app de golpe, `onCleared` no se ejecuta, pero lo escrito hasta medio segundo antes ya estaba guardado.

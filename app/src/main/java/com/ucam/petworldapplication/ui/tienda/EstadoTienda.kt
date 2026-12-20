@@ -12,7 +12,14 @@ sealed interface EstadoTienda {
 
     /**
      * Los productos ya cargados, también los agotados (stock = 0).
-     * Si la lista está vacía, la pantalla muestra el mensaje de "no hay productos".
+     * - [productos]: los que cumplen los filtros (todos, si no hay ninguno activo).
+     * - [filtros]: los filtros elegidos, para pintar los chips marcados y el número.
+     * - [tiendaSinProductos]: la tienda no tiene ningún producto. Sirve para distinguir
+     *   "no hay productos" de "ninguno cumple los filtros".
      */
-    data class Exito(val productos: List<Producto>) : EstadoTienda
+    data class Exito(
+        val productos: List<Producto>,
+        val filtros: FiltrosTienda = FiltrosTienda(),
+        val tiendaSinProductos: Boolean = productos.isEmpty()
+    ) : EstadoTienda
 }

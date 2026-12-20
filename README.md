@@ -62,7 +62,7 @@ Las adopciones las gestionan siempre las protectoras. Los usuarios no publican a
 
 ### Tienda
 - Catálogo informativo con imagen, nombre, precio, categoría y disponibilidad.
-- Filtros por tipo de animal y categoría (alimentación, juguetes, accesorios, higiene).
+- Filtros combinables por tipo de animal y categoría (alimentación, juguetes, higiene, accesorios y salud), con «Limpiar filtros».
 - Detalle del producto con descripción y características.
 - Productos favoritos.
 - Botón "Avísame cuando haya stock" en los productos agotados.
@@ -282,6 +282,19 @@ Las fotos solo quedan en el móvil: no se suben a Firebase Storage.
 2. En el repositorio del área, inyecta `AlmacenFotos` y usa `crearUriParaCamara()` y `copiarAlAlmacenamientoInterno(uri)`, que devuelve la ruta de la copia.
 3. El ViewModel hace de puente entre los dos, igual que `PerfilViewModel`.
 
+### Panel de filtros
+
+Adopciones (F3-06) y Tienda (F6-04) comparten el panel de `ui/componentes/PanelFiltros.kt`:
+
+- `PanelFiltros`: panel plegable con el chip «Filtros (n)» y «Limpiar filtros». Recibe `numeroActivos`, `alLimpiar` y los grupos de chips como contenido. El plegado se guarda con `rememberSaveable`.
+- `GrupoFiltro`: un título y una fila de `FilterChip`, genérico para cualquier enum (`Especie`, `Tamano`, `CategoriaProducto`...).
+- `SinResultadosFiltros`: mensaje cuando hay datos pero ninguno cumple los filtros, con acceso a limpiarlos.
+
+**Cómo añadir filtros a otra pantalla:**
+1. Crea una data class con un `Set` por grupo y una función `cumple()`, como `FiltrosTienda`.
+2. En el ViewModel, une la carga y los filtros con `combine` y usa `alternar()` para marcar y desmarcar chips.
+3. En el estado, añade un booleano que distinga «no hay datos» de «ninguno cumple los filtros», como `tiendaSinProductos`.
+
 ### Notificaciones locales y WorkManager (F6-07)
 
 PetWorld registra tres canales de notificación en `NotificadorPetWorld` al arrancar en `PetWorldApp`: `canal_stock`, `canal_solicitudes` y `canal_visitas`.
@@ -349,6 +362,7 @@ Solo se borran los documentos de `protectoras`, `animales` y `productos` cuyos i
 - **`fallbackToDestructiveMigration` en Room mientras estemos en desarrollo.** Al subir la versión de la base de datos, la del móvil se borra y se crea de nuevo, así que no hacen falta migraciones. Solo se pierden los datos locales del móvil de pruebas.
 - **Borrador guardado con retardo y al salir de la pantalla.** Guardar con cada letra escribiría en Room continuamente, así que se espera medio segundo sin cambios (`debounce`). Como al salir puede no haber pasado ese medio segundo, también se guarda en `onCleared`. Si Android cierra la app de golpe, `onCleared` no se ejecuta, pero lo escrito hasta medio segundo antes ya estaba guardado.
 - **Características del producto a partir de sus datos.** El modelo `Producto` no tiene un campo de características, así que la ficha las muestra con los datos que ya existen: categoría, tipo de animal («Todos los animales» si no tiene) y unidades disponibles. Así no hace falta cambiar Firestore, Room ni los datos de ejemplo.
+- **Filtros en el ViewModel, sin nuevas consultas (F3-06 y F6-04).** Adopciones y Tienda cargan su lista una vez y la filtran en memoria: el ViewModel guarda por separado la carga y los filtros y los une con `combine`, así que cambiar un filtro no vuelve a consultar Firestore ni Room, y reintentar la carga no borra los filtros. Como viven en el ViewModel, se conservan al girar la pantalla. Los productos sin tipo de animal sirven para cualquiera, así que aparecen con cualquier filtro de tipo de animal.
 
 ## 📋 Estado del proyecto
 

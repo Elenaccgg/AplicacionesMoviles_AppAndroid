@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Scaffold
@@ -20,16 +21,22 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.CategoriaProducto
+import com.ucam.petworldapplication.datos.modelo.Especie
 import com.ucam.petworldapplication.datos.modelo.Producto
 import com.ucam.petworldapplication.ui.componentes.BarraSuperior
+import com.ucam.petworldapplication.ui.componentes.GrupoFiltro
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
 import com.ucam.petworldapplication.ui.componentes.MensajeVacio
+import com.ucam.petworldapplication.ui.componentes.PanelFiltros
+import com.ucam.petworldapplication.ui.componentes.SinResultadosFiltros
+import com.ucam.petworldapplication.ui.componentes.etiqueta
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import com.ucam.petworldapplication.ui.tienda.componentes.TarjetaProducto
 
 /**
- * Pestaña Tienda: cuadrícula con todos los productos, también los agotados.
+ * Pestaña Tienda: cuadrícula con todos los productos, también los agotados,
+ * y filtros por tipo de animal y categoría (F6-04).
  * No conoce la navegación: avisa con alPulsarProducto y NavegacionApp abre el detalle.
  */
 @Composable
@@ -49,10 +56,22 @@ fun PantallaTienda(
         alPulsarProducto = alPulsarProducto,
         alCambiarFavorito = viewModel::marcarFavorito,
         alPulsarReintentar = viewModel::cargarProductos,
+        accionesFiltros = AccionesFiltrosTienda(
+            alPulsarTipoAnimal = viewModel::alternarTipoAnimal,
+            alPulsarCategoria = viewModel::alternarCategoria,
+            alLimpiar = viewModel::limpiarFiltros
+        ),
         idProductoElegido = idProductoElegido,
         listaCompacta = listaCompacta
     )
 }
+
+/** Lo que pasa al pulsar cada chip o "Limpiar filtros", agrupado para no pasar tres funciones sueltas. */
+private class AccionesFiltrosTienda(
+    val alPulsarTipoAnimal: (Especie) -> Unit = {},
+    val alPulsarCategoria: (CategoriaProducto) -> Unit = {},
+    val alLimpiar: () -> Unit = {}
+)
 
 /** Separado de PantallaTienda para poder hacer previews sin ViewModel. */
 @Composable
@@ -62,6 +81,7 @@ private fun ContenidoTienda(
     alPulsarProducto: (String) -> Unit,
     alCambiarFavorito: (idProducto: String, esFavorito: Boolean) -> Unit,
     alPulsarReintentar: () -> Unit,
+    accionesFiltros: AccionesFiltrosTienda,
     idProductoElegido: String? = null,
     listaCompacta: Boolean = false
 ) {
@@ -74,23 +94,27 @@ private fun ContenidoTienda(
             when (estado) {
                 EstadoTienda.Cargando ->
                     MensajeCargando(stringResource(R.string.tienda_cargando))
+
                 EstadoTienda.Error ->
                     MensajeError(
                         mensaje = stringResource(R.string.tienda_error),
                         alPulsarReintentar = alPulsarReintentar
                     )
+
                 is EstadoTienda.Exito ->
-                    if (estado.productos.isEmpty()) {
+                    // Si la tienda no tiene productos, no tiene sentido mostrar los filtros
+                    if (estado.tiendaSinProductos) {
                         MensajeVacio(
                             mensaje = stringResource(R.string.tienda_vacio),
                             icono = R.drawable.ic_tienda
                         )
                     } else {
                         CuadriculaProductos(
-                            productos = estado.productos,
+                            estado = estado,
                             idsFavoritos = idsFavoritos,
                             alPulsarProducto = alPulsarProducto,
                             alCambiarFavorito = alCambiarFavorito,
+                            accionesFiltros = accionesFiltros,
                             idProductoElegido = idProductoElegido,
                             listaCompacta = listaCompacta
                         )
@@ -102,10 +126,11 @@ private fun ContenidoTienda(
 
 @Composable
 private fun CuadriculaProductos(
-    productos: List<Producto>,
+    estado: EstadoTienda.Exito,
     idsFavoritos: Set<String>,
     alPulsarProducto: (String) -> Unit,
     alCambiarFavorito: (idProducto: String, esFavorito: Boolean) -> Unit,
+    accionesFiltros: AccionesFiltrosTienda,
     idProductoElegido: String?,
     listaCompacta: Boolean
 ) {
@@ -119,33 +144,82 @@ private fun CuadriculaProductos(
         verticalArrangement = Arrangement.spacedBy(if (listaCompacta) 8.dp else 16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
-        // key = id: Compose identifica cada tarjeta y no se confunde si la lista cambia
-        items(productos, key = { it.id }) { producto ->
-            TarjetaProducto(
-                producto = producto,
-                // in: ¿está el id de este producto entre los favoritos?
-                esFavorito = producto.id in idsFavoritos,
-                alPulsar = { alPulsarProducto(producto.id) },
-                // La tarjeta solo dice true o false; aquí se añade de qué producto es
-                alCambiarFavorito = { esFavorito -> alCambiarFavorito(producto.id, esFavorito) },
-                seleccionada = producto.id == idProductoElegido,
-                compacta = listaCompacta
-            )
+        // F6-04: los filtros ocupan toda la fila y se desplazan junto con los productos
+        item(span = { GridItemSpan(maxLineSpan) }, key = "filtros") {
+            PanelFiltrosTienda(filtros = estado.filtros, acciones = accionesFiltros)
         }
+
+        if (estado.productos.isEmpty()) {
+            // Hay productos en la tienda, pero ninguno cumple los filtros
+            item(span = { GridItemSpan(maxLineSpan) }, key = "sin_resultados") {
+                SinResultadosFiltros(
+                    mensaje = stringResource(R.string.tienda_sin_resultados),
+                    alLimpiar = accionesFiltros.alLimpiar
+                )
+            }
+        } else {
+            // key = id: Compose identifica cada tarjeta y no se confunde si la lista cambia
+            items(estado.productos, key = { it.id }) { producto ->
+                TarjetaProducto(
+                    producto = producto,
+                    // in: ¿está el id de este producto entre los favoritos?
+                    esFavorito = producto.id in idsFavoritos,
+                    alPulsar = { alPulsarProducto(producto.id) },
+                    // La tarjeta solo dice true o false; aquí se añade de qué producto es
+                    alCambiarFavorito = { esFavorito ->
+                        alCambiarFavorito(
+                            producto.id,
+                            esFavorito
+                        )
+                    },
+                    seleccionada = producto.id == idProductoElegido,
+                    compacta = listaCompacta
+                )
+            }
+        }
+    }
+}
+
+/** Los filtros de la Tienda (tipo de animal y categoría) dentro del panel común. */
+@Composable
+private fun PanelFiltrosTienda(filtros: FiltrosTienda, acciones: AccionesFiltrosTienda) {
+    PanelFiltros(numeroActivos = filtros.numeroActivos, alLimpiar = acciones.alLimpiar) {
+        GrupoFiltro(
+            titulo = R.string.filtros_tipo_animal,
+            opciones = Especie.entries,
+            seleccionadas = filtros.tiposAnimal,
+            etiqueta = { it.etiqueta() },
+            alPulsar = acciones.alPulsarTipoAnimal
+        )
+        GrupoFiltro(
+            titulo = R.string.filtros_categoria,
+            opciones = CategoriaProducto.entries,
+            seleccionadas = filtros.categorias,
+            etiqueta = { it.etiqueta() },
+            alPulsar = acciones.alPulsarCategoria
+        )
     }
 }
 
 // ---------- Previews ----------
 
 private val productosDePrueba = listOf(
-    Producto(id = "1", nombre = "Pienso para perro adulto", precio = 12.5,
-        categoria = CategoriaProducto.ALIMENTACION, stock = 8),
-    Producto(id = "2", nombre = "Pelota mordedor", precio = 4.99,
-        categoria = CategoriaProducto.JUGUETES, stock = 0),
-    Producto(id = "3", nombre = "Champú suave", precio = 7.25,
-        categoria = CategoriaProducto.HIGIENE, stock = 3),
-    Producto(id = "4", nombre = "Correa extensible", precio = 15.0,
-        categoria = CategoriaProducto.ACCESORIOS, stock = 5)
+    Producto(
+        id = "1", nombre = "Pienso para perro adulto", precio = 12.5,
+        categoria = CategoriaProducto.ALIMENTACION, tipoAnimal = Especie.PERRO, stock = 8
+    ),
+    Producto(
+        id = "2", nombre = "Pelota mordedor", precio = 4.99,
+        categoria = CategoriaProducto.JUGUETES, tipoAnimal = Especie.PERRO, stock = 0
+    ),
+    Producto(
+        id = "3", nombre = "Champú suave", precio = 7.25,
+        categoria = CategoriaProducto.HIGIENE, stock = 3
+    ),
+    Producto(
+        id = "4", nombre = "Rascador", precio = 15.0,
+        categoria = CategoriaProducto.ACCESORIOS, tipoAnimal = Especie.GATO, stock = 5
+    )
 )
 
 @Composable
@@ -158,7 +232,8 @@ private fun VistaPrevia(estado: EstadoTienda) {
             alPulsarProducto = {},
             // _ significa «este parámetro no lo uso»: no hace nada con los dos que recibe
             alCambiarFavorito = { _, _ -> },
-            alPulsarReintentar = {}
+            alPulsarReintentar = {},
+            accionesFiltros = AccionesFiltrosTienda()
         )
     }
 }
@@ -169,6 +244,34 @@ private fun VistaPrevia(estado: EstadoTienda) {
 @Composable
 private fun VistaPreviaTienda() {
     VistaPrevia(EstadoTienda.Exito(productosDePrueba))
+}
+
+@Preview(name = "Con filtros", showBackground = true)
+@Composable
+private fun VistaPreviaTiendaConFiltros() {
+    // Filtro "Gato": sale el rascador y también el champú, que sirve para cualquier animal
+    VistaPrevia(
+        EstadoTienda.Exito(
+            productos = productosDePrueba.filter { it.id == "3" || it.id == "4" },
+            filtros = FiltrosTienda(tiposAnimal = setOf(Especie.GATO)),
+            tiendaSinProductos = false
+        )
+    )
+}
+
+@Preview(name = "Sin resultados", showBackground = true)
+@Composable
+private fun VistaPreviaTiendaSinResultados() {
+    VistaPrevia(
+        EstadoTienda.Exito(
+            productos = emptyList(),
+            filtros = FiltrosTienda(
+                tiposAnimal = setOf(Especie.CONEJO),
+                categorias = setOf(CategoriaProducto.SALUD)
+            ),
+            tiendaSinProductos = false
+        )
+    )
 }
 
 @Preview(name = "Cargando", showBackground = true)

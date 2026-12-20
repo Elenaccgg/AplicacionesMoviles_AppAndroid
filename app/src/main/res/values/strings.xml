@@ -233,6 +233,9 @@
     <string name="tienda_foto">Foto de %1$s</string>
     <string name="tienda_disponible">Disponible</string>
     <string name="tienda_agotado">Agotado</string>
+    <string name="filtros_tipo_animal">Tipo de animal</string>
+    <string name="filtros_categoria">Categoría</string>
+    <string name="tienda_sin_resultados">Ningún producto cumple los filtros</string>
 
     <!-- Detalle de producto -->
     <string name="detalle_producto_titulo">Ficha del producto</string>

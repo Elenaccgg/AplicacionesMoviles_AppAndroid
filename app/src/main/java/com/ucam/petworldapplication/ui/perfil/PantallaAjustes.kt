@@ -22,6 +22,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,12 +46,15 @@ import com.ucam.petworldapplication.BuildConfig
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.preferencias.TipoAviso
 import com.ucam.petworldapplication.datos.preferencias.esOscuro
+import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
 @Composable
 fun PantallaAjustes(
+    alVolver: () -> Unit,
     alCerrarSesion: () -> Unit,
+    modifier: Modifier = Modifier,
     viewModel: AjustesViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -73,6 +77,7 @@ fun PantallaAjustes(
     ContenidoAjustes(
         estado = estado,
         sistemaEnModoOscuro = isSystemInDarkTheme(),
+        alVolver = alVolver,
         alCambiarModoOscuro = viewModel::cambiarModoOscuro,
         alCambiarAviso = viewModel::cambiarAviso,
         notificacionesPermitidas = notificacionesPermitidas,
@@ -84,7 +89,8 @@ fun PantallaAjustes(
             contexto.startActivity(intent)
         },
         alProbarNotificacion = viewModel::lanzarNotificacionPrueba,
-        alCerrarSesion = alCerrarSesion
+        alCerrarSesion = alCerrarSesion,
+        modifier = modifier
     )
 }
 
@@ -92,12 +98,14 @@ fun PantallaAjustes(
 private fun ContenidoAjustes(
     estado: EstadoAjustes,
     sistemaEnModoOscuro: Boolean,
+    alVolver: () -> Unit,
     alCambiarModoOscuro: (Boolean) -> Unit,
     alCambiarAviso: (TipoAviso, Boolean) -> Unit,
     notificacionesPermitidas: Boolean,
     alAbrirAjustesNotificaciones: () -> Unit,
     alProbarNotificacion: () -> Unit,
-    alCerrarSesion: () -> Unit
+    alCerrarSesion: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var solicitarPermisoNotificaciones by remember { mutableStateOf(false) }
 
@@ -115,90 +123,94 @@ private fun ContenidoAjustes(
     // Si el usuario nunca ha tocado el interruptor, se muestra el modo del dispositivo
     val modoOscuroActivado = estado.tema.esOscuro(sistemaEnModoOscuro)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        contentAlignment = Alignment.TopCenter
-    ) {
-        Column(
-            // En ventanas anchas el contenido no pasa de 600 dp y queda centrado
+    Scaffold(
+        topBar = {
+            BarraSuperior(
+                titulo = stringResource(R.string.ajustes_titulo),
+                alVolver = alVolver
+            )
+        },
+        modifier = modifier
+    ) { margenes ->
+        Box(
             modifier = Modifier
-                .widthIn(max = 480.dp)
-                .fillMaxWidth()
-                .padding(start = 24.dp, end = 24.dp, top = 140.dp, bottom = 48.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .fillMaxSize()
+                .padding(margenes)
+                .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter
         ) {
-            Text(
-                text = stringResource(R.string.ajustes_titulo),
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 480.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.ajustes_seccion_apariencia),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
 
-            Text(
-                text = stringResource(R.string.ajustes_seccion_apariencia),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            FilaInterruptor(
-                titulo = stringResource(R.string.ajustes_modo_oscuro),
-                descripcion = stringResource(R.string.ajustes_modo_oscuro_descripcion),
-                activado = modoOscuroActivado,
-                alCambiar = alCambiarModoOscuro
-            )
-
-            HorizontalDivider()
-
-            // Botón de prueba de notificaciones locales con WorkManager (solo en modo depuración)
-            if (BuildConfig.DEBUG) {
-                OutlinedButton(
-                    onClick = { solicitarPermisoNotificaciones = true },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.notificacion_prueba_titulo))
-                }
+                FilaInterruptor(
+                    titulo = stringResource(R.string.ajustes_modo_oscuro),
+                    descripcion = stringResource(R.string.ajustes_modo_oscuro_descripcion),
+                    activado = modoOscuroActivado,
+                    alCambiar = alCambiarModoOscuro
+                )
 
                 HorizontalDivider()
-            }
 
-            Text(
-                text = stringResource(R.string.ajustes_seccion_notificaciones),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
+                if (BuildConfig.DEBUG) {
+                    OutlinedButton(
+                        onClick = { solicitarPermisoNotificaciones = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.notificacion_prueba_titulo))
+                    }
 
-            if (!notificacionesPermitidas) {
-                AvisoNotificacionesBloqueadas(alAbrirAjustes = alAbrirAjustesNotificaciones)
-            }
+                    HorizontalDivider()
+                }
 
-            FilaInterruptor(
-                titulo = stringResource(R.string.ajustes_aviso_stock),
-                descripcion = stringResource(R.string.ajustes_aviso_stock_descripcion),
-                activado = estado.avisosStock,
-                alCambiar = { activado -> alCambiarAviso(TipoAviso.STOCK, activado) }
-            )
+                Text(
+                    text = stringResource(R.string.ajustes_seccion_notificaciones),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
 
-            FilaInterruptor(
-                titulo = stringResource(R.string.ajustes_aviso_solicitudes),
-                descripcion = stringResource(R.string.ajustes_aviso_solicitudes_descripcion),
-                activado = estado.avisosSolicitudes,
-                alCambiar = { activado -> alCambiarAviso(TipoAviso.SOLICITUDES, activado) }
-            )
+                if (!notificacionesPermitidas) {
+                    AvisoNotificacionesBloqueadas(alAbrirAjustes = alAbrirAjustesNotificaciones)
+                }
 
-            FilaInterruptor(
-                titulo = stringResource(R.string.ajustes_aviso_visitas),
-                descripcion = stringResource(R.string.ajustes_aviso_visitas_descripcion),
-                activado = estado.recordatoriosVisitas,
-                alCambiar = { activado -> alCambiarAviso(TipoAviso.VISITAS, activado) }
-            )
+                FilaInterruptor(
+                    titulo = stringResource(R.string.ajustes_aviso_stock),
+                    descripcion = stringResource(R.string.ajustes_aviso_stock_descripcion),
+                    activado = estado.avisosStock,
+                    alCambiar = { activado -> alCambiarAviso(TipoAviso.STOCK, activado) }
+                )
 
-            HorizontalDivider()
+                FilaInterruptor(
+                    titulo = stringResource(R.string.ajustes_aviso_solicitudes),
+                    descripcion = stringResource(R.string.ajustes_aviso_solicitudes_descripcion),
+                    activado = estado.avisosSolicitudes,
+                    alCambiar = { activado -> alCambiarAviso(TipoAviso.SOLICITUDES, activado) }
+                )
 
-            Button(
-                onClick = alCerrarSesion,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.ajustes_boton_cerrar_sesion))
+                FilaInterruptor(
+                    titulo = stringResource(R.string.ajustes_aviso_visitas),
+                    descripcion = stringResource(R.string.ajustes_aviso_visitas_descripcion),
+                    activado = estado.recordatoriosVisitas,
+                    alCambiar = { activado -> alCambiarAviso(TipoAviso.VISITAS, activado) }
+                )
+
+                HorizontalDivider()
+
+                Button(
+                    onClick = alCerrarSesion,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.ajustes_boton_cerrar_sesion))
+                }
             }
         }
     }
@@ -278,6 +290,7 @@ private fun VistaPreviaAjustes() {
         ContenidoAjustes(
             estado = EstadoAjustes(),
             sistemaEnModoOscuro = false,
+            alVolver = {},
             alCambiarModoOscuro = {},
             alCambiarAviso = { _, _ -> },
             notificacionesPermitidas = true,

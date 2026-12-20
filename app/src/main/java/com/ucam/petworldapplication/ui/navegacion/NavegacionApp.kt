@@ -277,6 +277,7 @@ fun NavegacionApp(
                 }
                 composable<RutaAjustes> {
                     PantallaAjustes(
+                        alVolver = { navController.popBackStack() },
                         alCerrarSesion = alCerrarSesion
                     )
                 }

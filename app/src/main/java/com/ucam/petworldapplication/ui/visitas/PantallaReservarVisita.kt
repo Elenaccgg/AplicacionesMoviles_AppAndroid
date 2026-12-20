@@ -45,13 +45,14 @@ import com.ucam.petworldapplication.ui.componentes.BarraSuperior
 import com.ucam.petworldapplication.ui.componentes.BotonPrincipal
 import com.ucam.petworldapplication.ui.componentes.MensajeCargando
 import com.ucam.petworldapplication.ui.componentes.MensajeError
+import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
 import com.ucam.petworldapplication.ui.solicitudes.CargaAnimal
 import com.ucam.petworldapplication.ui.solicitudes.componentes.CabeceraAnimal
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Locale
-import com.ucam.petworldapplication.ui.componentes.SolicitadorPermisoNotificaciones
+
 @Composable
 fun PantallaReservarVisita(
     alVolver: () -> Unit,

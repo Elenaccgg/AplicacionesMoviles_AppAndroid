@@ -29,7 +29,7 @@ import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
 /*
- * Piezas del cuestionario de solicitud. Se reutilización al editar una solicitud (F5-06)
+ * Piezas del cuestionario de solicitud. Se reutilizarán al editar una solicitud (F5-06)
  * y al añadir las fotos del hogar (F5-04).
  */
 
@@ -87,13 +87,20 @@ fun SelectorSiNo(
     alElegir: (Boolean) -> Unit,
     pregunta: String = ""
 ) {
+    val textoSi = stringResource(R.string.solicitud_opcion_si)
+    val textoNo = stringResource(R.string.solicitud_opcion_no)
+    val formatoRespuesta = stringResource(R.string.solicitud_opcion_respuesta)
+
     SelectorOpciones(
         opciones = listOf(true, false),
         seleccionada = seleccionada,
         etiqueta = { if (it) R.string.solicitud_opcion_si else R.string.solicitud_opcion_no },
         alElegir = alElegir,
         descripcionOpcion = if (pregunta.isNotBlank()) {
-            { si -> if (si) "Sí, $pregunta" else "No, $pregunta" }
+            { si ->
+                val respuesta = if (si) textoSi else textoNo
+                String.format(formatoRespuesta, pregunta, respuesta)
+            }
         } else null
     )
 }

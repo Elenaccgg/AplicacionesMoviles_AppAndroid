@@ -158,6 +158,7 @@ fun TarjetaProtectoraDetalle(
     modifier: Modifier = Modifier
 ) {
     Card(
+        shape = RoundedCornerShape(16.dp),
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -190,12 +191,14 @@ fun TarjetaProtectoraDetalle(
 
             OutlinedButton(
                 onClick = { alVerProtectora(protectora.id) },
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_mapa),
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
                 )
                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                 Text(stringResource(R.string.detalle_animal_boton_mapa))
@@ -246,7 +249,7 @@ private fun BotonSecundarioTonal(
             Icon(
                 painter = painterResource(icono),
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(ButtonDefaults.IconSize)
             )
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         }

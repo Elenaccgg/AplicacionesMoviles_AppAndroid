@@ -224,6 +224,7 @@
     <string name="solicitud_error_ya_pendiente">Ya tienes una solicitud pendiente para este animal</string>
     <string name="solicitud_error_sin_conexion">No hay conexión. Comprueba tu conexión e inténtalo de nuevo</string>
     <string name="solicitud_error_envio">No se ha podido enviar la solicitud. Inténtalo de nuevo</string>
+    <string name="solicitud_opcion_respuesta">%1$s: %2$s</string>
 
     <!-- Tienda -->
     <string name="tienda_titulo">Tienda</string>

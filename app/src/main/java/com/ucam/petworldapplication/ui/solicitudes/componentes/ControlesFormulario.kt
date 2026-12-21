@@ -17,6 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,7 +46,8 @@ fun Pregunta(
             Text(
                 text = stringResource(error),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
     }
@@ -94,7 +98,14 @@ fun CampoTexto(
         onValueChange = alCambiar,
         label = { Text(stringResource(etiqueta)) },
         isError = error != null,
-        supportingText = error?.let { { Text(stringResource(it)) } },
+        supportingText = error?.let {
+            {
+                Text(
+                    text = stringResource(it),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+        },
         minLines = lineasMinimas,
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,

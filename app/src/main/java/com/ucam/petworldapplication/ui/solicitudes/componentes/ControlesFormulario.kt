@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -28,7 +29,7 @@ import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 
 /*
- * Piezas del cuestionario de solicitud. Se reutilizarán al editar una solicitud (F5-06)
+ * Piezas del cuestionario de solicitud. Se reutilización al editar una solicitud (F5-06)
  * y al añadir las fotos del hogar (F5-04).
  */
 
@@ -59,28 +60,41 @@ fun <T> SelectorOpciones(
     opciones: List<T>,
     seleccionada: T?,
     etiqueta: (T) -> Int,
-    alElegir: (T) -> Unit
+    alElegir: (T) -> Unit,
+    descripcionOpcion: ((T) -> String)? = null
 ) {
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         opciones.forEachIndexed { indice, opcion ->
+            val textoElegido = stringResource(etiqueta(opcion))
+            val hablarTexto = descripcionOpcion?.invoke(opcion) ?: textoElegido
             SegmentedButton(
                 selected = opcion == seleccionada,
                 onClick = { alElegir(opcion) },
-                shape = SegmentedButtonDefaults.itemShape(index = indice, count = opciones.size)
+                shape = SegmentedButtonDefaults.itemShape(index = indice, count = opciones.size),
+                modifier = Modifier.semantics {
+                    contentDescription = hablarTexto
+                }
             ) {
-                Text(stringResource(etiqueta(opcion)))
+                Text(textoElegido)
             }
         }
     }
 }
 
 @Composable
-fun SelectorSiNo(seleccionada: Boolean?, alElegir: (Boolean) -> Unit) {
+fun SelectorSiNo(
+    seleccionada: Boolean?,
+    alElegir: (Boolean) -> Unit,
+    pregunta: String = ""
+) {
     SelectorOpciones(
         opciones = listOf(true, false),
         seleccionada = seleccionada,
         etiqueta = { if (it) R.string.solicitud_opcion_si else R.string.solicitud_opcion_no },
-        alElegir = alElegir
+        alElegir = alElegir,
+        descripcionOpcion = if (pregunta.isNotBlank()) {
+            { si -> if (si) "Sí, $pregunta" else "No, $pregunta" }
+        } else null
     )
 }
 
@@ -127,13 +141,21 @@ private fun VistaPreviaPreguntas() {
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Pregunta(titulo = R.string.solicitud_pregunta_alquiler, error = null) {
-                    SelectorSiNo(seleccionada = true, alElegir = {})
+                    SelectorSiNo(
+                        seleccionada = true,
+                        alElegir = {},
+                        pregunta = stringResource(R.string.solicitud_pregunta_alquiler)
+                    )
                 }
                 Pregunta(
                     titulo = R.string.solicitud_pregunta_jardin,
                     error = R.string.solicitud_error_elige_opcion
                 ) {
-                    SelectorSiNo(seleccionada = null, alElegir = {})
+                    SelectorSiNo(
+                        seleccionada = null,
+                        alElegir = {},
+                        pregunta = stringResource(R.string.solicitud_pregunta_jardin)
+                    )
                 }
                 CampoTexto(
                     valor = "",

@@ -270,6 +270,7 @@
 
     <!-- Mis favoritos (F6-06) -->
     <string name="perfil_boton_mis_favoritos">Mis favoritos</string>
+    <string name="perfil_abrir_opcion">Abrir %1$s</string>
     <string name="mis_favoritos_titulo">Mis favoritos</string>
     <string name="mis_favoritos_cargando">Cargando tus favoritos</string>
     <string name="mis_favoritos_error">No se han podido cargar tus favoritos</string>

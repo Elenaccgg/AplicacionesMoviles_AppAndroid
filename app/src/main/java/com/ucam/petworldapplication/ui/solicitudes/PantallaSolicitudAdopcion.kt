@@ -202,14 +202,22 @@ private fun ContenidoSolicitud(
                             titulo = R.string.solicitud_pregunta_jardin,
                             error = estado.errorJardinOTerraza
                         ) {
-                            SelectorSiNo(seleccionada = estado.tieneJardinOTerraza, alElegir = alCambiarJardinOTerraza)
+                            SelectorSiNo(
+                                seleccionada = estado.tieneJardinOTerraza,
+                                alElegir = alCambiarJardinOTerraza,
+                                pregunta = stringResource(R.string.solicitud_pregunta_jardin)
+                            )
                         }
 
                         Pregunta(
                             titulo = R.string.solicitud_pregunta_alquiler,
                             error = estado.errorAlquiler
                         ) {
-                            SelectorSiNo(seleccionada = estado.esAlquiler, alElegir = alCambiarAlquiler)
+                            SelectorSiNo(
+                                seleccionada = estado.esAlquiler,
+                                alElegir = alCambiarAlquiler,
+                                pregunta = stringResource(R.string.solicitud_pregunta_alquiler)
+                            )
                         }
 
                         CampoTexto(

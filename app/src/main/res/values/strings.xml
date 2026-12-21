@@ -257,8 +257,16 @@
     <!-- Favoritos (F6-06) -->
     <string name="favoritos_anadir">Añadir a favoritos</string>
     <string name="favoritos_quitar">Quitar de favoritos</string>
+    <string name="favoritos_anadir_producto">Añadir %1$s a favoritos</string>
+    <string name="favoritos_quitar_producto">Quitar %1$s de favoritos</string>
     <string name="favoritos_estado_marcado">En tus favoritos</string>
     <string name="favoritos_estado_no_marcado">No está en tus favoritos</string>
+
+    <!-- Pantalla de Inicio - Accesos rápidos -->
+    <string name="inicio_acceso_adoptar_descripcion">Ir al catálogo de adopciones</string>
+    <string name="inicio_acceso_tienda_descripcion">Ir a la tienda de productos</string>
+    <string name="inicio_acceso_solicitudes_descripcion">Ir a mis solicitudes de adopción</string>
+    <string name="inicio_acceso_favoritos_descripcion">Ir a mis productos favoritos</string>
 
     <!-- Mis favoritos (F6-06) -->
     <string name="perfil_boton_mis_favoritos">Mis favoritos</string>

@@ -8,13 +8,13 @@ Práctica final de la asignatura **Aplicaciones para dispositivos móviles** · 
 
 ## 👥 Equipo
 
-| Integrante | GitHub | Responsabilidades principales |
-|---|---|---|
-| Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Cuenta (registro, inicio de sesión, perfil y ajustes) · Firebase y datos · Room · Foto de perfil · Tienda · Revisión de seguridad |
-| Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Mapa · Ficha del animal · Inicio · Reserva de visitas · Notificaciones · CI |
-| María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Diseño · Filtros de adopción · Solicitudes de adopción · Mis visitas · Tablet |
+| Integrante | GitHub | Responsabilidades principales                                                                                                                          |
+|---|---|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Cuenta (registro, inicio de sesión, perfil y ajustes) · Firebase y datos · Room · Foto de perfil · Tienda · Revisión de seguridad · Filtros de adopción|
+| Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Mapa · Ficha del animal · Inicio · QR de visitas · Notificaciones · CI |                                                           
+| María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Diseño · Reserva de visitas · Solicitudes de adopción · Mis visitas · Tablet                         |
 
-Manuel Tijeras ([@mtijeras](https://github.com/mtijeras)) formaba parte del equipo y fue el que hizo los modelos de datos y datos de ejemplo y la primera versión del catálogo de una protectora. Después dejó el grupo y sus tareas se repartieron entre los tres.
+Manuel Tijeras ([@mtijeras](https://github.com/mtijeras)) formaba parte del equipo e hizo los modelos de datos, datos de ejemplo y la primera versión del catálogo de una protectora. Después dejó el grupo y sus tareas se repartieron entre los tres.
 
 ## 🐾 Sobre la app
 
@@ -27,17 +27,37 @@ Las adopciones las gestionan siempre las protectoras. Los usuarios no publican a
 
 ## 📱 Capturas
 
-> Se añadirán cuando las pantallas estén terminadas.
+**En móvil (tema oscuro):**
 
-| Login | Inicio | Detalle de animal | Mapa | Perfil |
+| Login | Inicio (parte de arriba)| Inicio (parte de abajo)| Mapa | Ficha del animal (parte de arriba)| Ficha del animal (parte de abajo)|
+|---|---|---|---|---|---|
+|![LoginMovil.jpeg](docs/capturas/LoginMovil.jpeg)|![InicioMovil.jpeg](docs/capturas/InicioMovil.jpeg)| ![InicioMovilpt2.jpeg](docs/capturas/InicioMovilpt2.jpeg) |![MapaProtectoras.jpeg](docs/capturas/MapaProtectoras.jpeg)|![FichaAnimalMovil.jpeg](docs/capturas/FichaAnimalMovil.jpeg)|![FichaAnimalpt2Movil.jpeg](docs/capturas/FichaAnimalpt2Movil.jpeg)|
+
+|Solicitud de adopción | Tienda | Tienda con filtros| Reservar Visita | Perfil |
 |---|---|---|---|---|
-| ![Login](docs/screenshots/login.png) | ![Inicio](docs/screenshots/inicio.png) | ![Detalle](docs/screenshots/detalle-animal.png) | ![Mapa](docs/screenshots/mapa.png) | ![Perfil](docs/screenshots/perfil.png) |
+|![SolicitudAdopcionMovil.jpeg](docs/capturas/SolicitudAdopcionMovil.jpeg)|![TiendaMovil.jpeg](docs/capturas/TiendaMovil.jpeg)|![TiendaConFiltrosMovil.jpeg](docs/capturas/TiendaConFiltrosMovil.jpeg)|![ReservarVisitaMovil.jpeg](docs/capturas/ReservarVisitaMovil.jpeg)|
+
+**Tablet en horizontal (tema claro):**
+
+| Login | Inicio | Mapa | Ficha del animal|
+|---|---|---|---|
+|![LoginTablet.jpg](docs/capturas/LoginTablet.jpg)|![InicioTablet.jpg](docs/capturas/InicioTablet.jpg)|![MapaProtectorasTablet.jpg](docs/capturas/MapaProtectorasTablet.jpg)|![AnimalesProtectoraTablet.jpg](docs/capturas/AnimalesProtectoraTablet.jpg)|
+
+| Solicitud de adopción (parte de arriba)|Solicitud de adopción (parte de abajo)| Tienda | Reservar Visita|  Perfil |
+|---|---|---|---|---|
+|![SolicitudAdopcionTablet.jpg](docs/capturas/SolicitudAdopcionTablet.jpg)|![SolicitudAdopcionpt2Tablet.jpg](docs/capturas/SolicitudAdopcionpt2Tablet.jpg)|![TiendaTablet.jpg](docs/capturas/TiendaTablet.jpg)|![ReservarVisitaTablet.jpg](docs/capturas/ReservarVisitaTablet.jpg)|![PerfilTablet.jpg](docs/capturas/PerfilTablet.jpg)|
 
 ## ✨ Funcionalidades
 ### Cuenta y perfil
 - Registro e inicio de sesión con correo y contraseña.
-- Perfil con nombre, foto opcional y acceso a mis solicitudes, mis visitas y mis favoritos.
-- Ajustes: activar o desactivar notificaciones, modo oscuro (por defecto sigue al del dispositivo) y cerrar sesión.
+- «¿No recuerdas tu contraseña?»: envía un correo de Firebase para restablecerla, sin revelar si la cuenta existe.
+- Perfil con foto opcional (cámara o galería), contadores de solicitudes, próximas visitas y favoritos, y acceso a cada lista.
+- Ajustes: activar o desactivar cada tipo de aviso (stock, solicitudes y recordatorios de visita), modo oscuro (por defecto sigue al del dispositivo) y cerrar sesión.
+
+### Inicio
+- Saludo con el nombre del usuario y accesos rápidos a Adopciones, Tienda, Mis solicitudes y Mis favoritos.
+- Tarjeta «Tu próxima visita», si hay alguna programada.
+- «Animales que te necesitan» y productos destacados (con stock), en filas que se deslizan en horizontal.
 
 ### Adopciones y protectoras
 - Listado de animales disponibles con foto, nombre, especie, edad aproximada y protectora.
@@ -67,6 +87,16 @@ Las adopciones las gestionan siempre las protectoras. Los usuarios no publican a
 - Productos favoritos.
 - Botón "Avísame cuando haya stock" en los productos agotados.
 
+### Diseño y accesibilidad
+- Identidad visual propia: logotipo, icono adaptativo de la app (también monocromo) y tipografías Nunito y Fredoka.
+- Tema claro y oscuro con los colores de PetWorld (aguamarina y canela).
+- Diseño adaptativo: barra inferior en móvil, `NavigationRail` y vista lista-detalle en tablet.
+- Estados vacíos ilustrados, botones con icono y corazón de favorito animado.
+- Revisión con TalkBack y Accessibility Scanner: descripciones en iconos, zonas táctiles de 48 dp, errores anunciados (`liveRegion`) y títulos de sección como encabezados.
+
+### Funcionalidades recortadas
+Ninguna: se han hecho todas las del alcance, también las marcadas como recortables (filtros de la Tienda y mejora de la vista lista-detalle).
+
 ### Fuera de alcance
 Login con redes sociales, publicación de animales por usuarios, gestión de solicitudes por la protectora dentro de la app, calendario real de disponibilidad de la protectora, carrito, pagos, pedidos e inventario, y gestión veterinaria de mascotas propias.
 
@@ -84,7 +114,8 @@ Los permisos se piden en el momento de uso, y la app sigue funcionando si el usu
 ## 🛠️ Tecnologías
 
 - **Kotlin**
-- **Jetpack Compose** + **Material 3** (tema propio claro y oscuro)
+- **Jetpack Compose** + **Material 3** (tema propio claro y oscuro, tipografías Nunito y Fredoka con licencia OFL en [`licencias/`](licencias/))
+- **Material 3 adaptive** (`NavigableListDetailPaneScaffold`) para la vista lista-detalle
 - **Navigation Compose** con rutas tipadas (`@Serializable`)
 - **ViewModel** + **StateFlow** (arquitectura MVVM)
 - **Hilt** para inyección de dependencias, con **KSP** para generar su código
@@ -98,6 +129,7 @@ Los permisos se piden en el momento de uso, y la app sigue funcionando si el usu
 - **Coil** para cargar imágenes
 - **ZXing** para el código QR
 - **WindowSizeClass** para el diseño adaptativo
+- **Pruebas:** JUnit 4, `kotlinx-coroutines-test`, MockK, Robolectric y Compose UI Test
 
 ## 🏗️ Arquitectura
 
@@ -124,26 +156,29 @@ com.ucam.petworldapplication
 │   │   ├── dao            # DAOs de Room
 │   │   ├── entidades      # Entidades de Room
 │   │   └── basedatos      # Base de datos de Room
-│   ├── remoto             # Acceso a Firestore y Firebase Auth
-│   ├── preferencias       # DataStore
-│   └── repositorio        # Un repositorio por área
+│   ├── remoto             # Acceso a Firestore y Firebase Auth, y lectura con caché
+│   ├── preferencias       # DataStore (tema y avisos activados)
+│   ├── repositorio        # Un repositorio por área
+│   ├── notificaciones     # NotificadorPetWorld: canales y envío de notificaciones
+│   ├── recomendaciones    # RecomendadorAnimales para el Inicio
+│   └── ubicacion          # Ubicación del usuario y cálculo de distancias
 ├── di                     # Módulos de Hilt
-├── tareas                 # Workers de WorkManager (notificaciones)
+├── tareas                 # Workers de WorkManager y sus programadores
 └── ui
     ├── navegacion         # Rutas tipadas, NavHost y armazón de navegación adaptativo
-    ├── componentes        # Composables reutilizables
+    ├── componentes        # Composables reutilizables (tarjetas, filtros, estados, lista-detalle...)
     ├── tema               # Colores, tipografía y tema Material 3
-    ├── acceso             # Login y Registro
+    ├── acceso             # Login, Registro y recuperación de contraseña
     ├── inicio             # Inicio
-    ├── adopciones         # Catálogo y detalle de animal
+    ├── adopciones         # Animales de una protectora y ficha del animal
     ├── protectoras        # Mapa de protectoras
-    ├── solicitudes        # Solicitud de adopción
-    ├── visitas            # Reserva de visitas
-    ├── tienda             # Tienda y detalle de producto
+    ├── solicitudes        # Cuestionario y Mis solicitudes
+    ├── visitas            # Reserva de visitas, Mis visitas y QR
+    ├── tienda             # Tienda, ficha del producto y Mis favoritos
     └── perfil             # Perfil y Ajustes
 ```
 
-Cada área de `ui/` contiene sus pantallas, sus ViewModels y sus estados. Las convenciones de nombres están en [CONTRIBUTING.md](CONTRIBUTING.md).
+Cada área de `ui/` contiene sus pantallas, sus ViewModels y sus estados, y, si los necesita, una carpeta `componentes` con los composables que solo usa ella. Las convenciones de nombres están en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 🧭 Navegación
 
@@ -153,7 +188,7 @@ La app tiene **15 destinos** en Navigation Compose con rutas tipadas, organizado
 |---|---|---|---|
 | Login | `RutaLogin` | Acceder a la cuenta | — |
 | Registro | `RutaRegistro` | Crear una cuenta nueva | — |
-| Inicio | `RutaInicio` | Animales destacados y accesos a adopciones, mapa y tienda | — |
+| Inicio | `RutaInicio` | Saludo, accesos rápidos, próxima visita, animales que te necesitan y productos destacados | — |
 | Animales de la protectora | `RutaAnimalesProtectora` | Animales en adopción de una protectora, con filtros | `idProtectora` |
 | Detalle de animal | `RutaDetalleAnimal` | Ficha del animal y su protectora | `idAnimal` |
 | Mapa de protectoras | `RutaMapaProtectoras` | Pestaña Adopciones: protectoras en el mapa, distancia y contacto | `idProtectora` (opcional) |
@@ -183,11 +218,44 @@ La app tiene **15 destinos** en Navigation Compose con rutas tipadas, organizado
 |---|---|
 | Firebase Authentication | Cuentas de usuario |
 | Cloud Firestore | Protectoras, animales, productos, solicitudes, visitas y usuarios |
-| Room | Favoritos, avisos de stock, borrador de solicitud y caché del catálogo |
-| DataStore Preferences | Notificaciones activadas, tema y ruta de la foto de perfil de cada cuenta |
+| Room | Favoritos, avisos de stock, borrador de solicitud, fotos del hogar de cada solicitud y caché del catálogo |
+| DataStore Preferences | Avisos activados, tema, ruta de la foto de perfil y último estado conocido de las solicitudes de cada cuenta |
 | Almacenamiento interno | Fotos del hogar y foto de perfil |
 
 **Colecciones de Firestore:** `protectoras`, `animales`, `productos`, `solicitudes`, `visitas`, `usuarios`.
+
+**Colección `usuarios`:** un documento por cuenta, con el id de Firebase Authentication. Se crea al registrarse.
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `nombre` | String | Nombre que se escribió en el registro |
+| `correo` | String | Correo de la cuenta |
+
+**Colección `protectoras`:** una por protectora. Se cargan con el script de datos de ejemplo.
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `id` | String | Identificador (`protectora-01`...). Coincide con el id del documento |
+| `nombre`, `direccion` | String | Nombre y dirección |
+| `latitud`, `longitud` | Number | Posición en el mapa |
+| `telefono`, `email` | String | Contacto (botón «Llamar») |
+| `horario` | String | Horario de atención, que se muestra también al reservar una visita |
+
+**Colección `animales`:** uno por animal. Se cargan con el script de datos de ejemplo.
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `id` | String | Identificador (`animal-01`...). Coincide con el id del documento |
+| `nombre`, `raza` | String | Nombre y raza |
+| `especie` | String | `PERRO`, `GATO`, `CONEJO` u `OTRO` |
+| `edadMeses` | Number | Edad aproximada en meses (los filtros la agrupan en cachorro, adulto y sénior) |
+| `tamano` | String | `PEQUENO`, `MEDIANO` o `GRANDE` |
+| `sexo` | String | `MACHO` o `HEMBRA` |
+| `descripcion`, `caracter`, `estadoSalud` | String | Textos de la ficha |
+| `fotos` | Array de String | URLs de las fotos |
+| `idProtectora` | String | Protectora a la que pertenece |
+| `disponible` | Boolean | `false` si ya no está en adopción: no sale en el catálogo |
+| `destacado` | Boolean | Candidato a «Animales que te necesitan» en el Inicio |
 
 **Colección `solicitudes`:** una por solicitud de adopción.
 
@@ -212,6 +280,7 @@ La app tiene **15 destinos** en Navigation Compose con rutas tipadas, organizado
 | `fechaCreacion` | Timestamp | La pone el servidor al crearla |
 
 En los dos modelos, el id del documento se lee con `@DocumentId` y no se guarda como campo.
+
 **Colección `productos`:** uno por producto de la tienda. Se cargan con el script de datos de ejemplo (F3-03).
 
 | Campo | Tipo | Descripción |
@@ -225,7 +294,7 @@ En los dos modelos, el id del documento se lee con `@DocumentId` y no se guarda 
 | `imagen` | String | URL de la foto del producto |
 | `stock` | Number | Unidades disponibles. `0` significa agotado; la app lo guarda tal cual y lo interpreta la pantalla o el aviso de stock |
 
-**Entidades de Room:** `EntidadProductoFavorito`, `EntidadAvisoStock`, `EntidadBorradorSolicitud`, `EntidadCacheAnimal`, `EntidadCacheProducto`. Todas las entidades del usuario llevan `idUsuario`, para que dos cuentas en el mismo móvil no compartan datos.
+**Entidades de Room:** `EntidadProductoFavorito`, `EntidadAvisoStock`, `EntidadBorradorSolicitud`, `EntidadFotosSolicitud`, `EntidadCacheAnimal`, `EntidadCacheProducto`. Todas las entidades del usuario llevan `idUsuario`, para que dos cuentas en el mismo móvil no compartan datos.
 
 ### Base de datos local (Room)
 
@@ -236,6 +305,7 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 | `cache_animales` | `EntidadCacheAnimal` | Copia de los animales descargados de Firestore, para ver el catálogo sin conexión. No lleva `idUsuario` porque el catálogo es igual para todos | F3-09 |
 | `cache_productos` | `EntidadCacheProducto` | Copia de los productos descargados de Firestore, para ver la tienda sin conexión. No lleva `idUsuario` porque la tienda es igual para todos | F6-02 |
 | `borradores_solicitud` | `EntidadBorradorSolicitud` | Respuestas del cuestionario de solicitud a medio rellenar. La clave es `idUsuario` + `idAnimal`: como mucho un borrador por animal y por cuenta | F5-03 |
+| `fotos_solicitud` | `EntidadFotosSolicitud` | Rutas de las fotos del hogar de cada solicitud enviada. Las fotos no se suben a Firestore: solo están en el móvil. La clave es `idUsuario` + `idSolicitud` | F5-04 |
 | `productos_favoritos` | `EntidadProductoFavorito` | Productos que cada usuario ha marcado como favoritos. La clave es `idUsuario` + `idProducto`: cada cuenta tiene los suyos y no se repiten. Solo guarda el id; los datos salen de `cache_productos` | F6-06 |
 | `avisos_stock` | `EntidadAvisoStock` | Suscripciones a reposición de stock de productos agotados. La clave es `idUsuario` + `idProducto` | F6-08 |
 
@@ -247,14 +317,17 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 - `datos/remoto/LecturaConCache`: decide si los datos se leen de Firestore o de la copia de Room. La comparten los repositorios con caché (`RepositorioAnimalesFirestore` y `RepositorioProductosFirestore`).
 
 **Caché del catálogo (F3-09).** `RepositorioAnimalesFirestore` pide los animales a Firestore. Si responde, guarda una copia en Room y devuelve lo descargado; si falla (por ejemplo, sin conexión), devuelve la copia de Room, y si tampoco hay copia, el error de siempre. Las pantallas y los ViewModels no notan la diferencia. Al guardar, se reemplazan los animales de esa protectora (así desaparecen los adoptados) y los destacados.
+
 **Caché de la tienda (F6-02).** `RepositorioProductosFirestore` funciona igual: pide los productos a Firestore, guarda una copia en Room y, si Firestore falla, devuelve esa copia. Al descargar la lista completa se reemplazan todos los productos guardados (así desaparecen los que se quiten de la tienda). Los agotados (`stock = 0`) también se guardan: decidir qué hacer con ellos es cosa de la pantalla o del aviso de stock.
+
 **Borrador de la solicitud (F5-03).** Si el usuario sale del cuestionario a mitad, sus respuestas se guardan en `borradores_solicitud` y aparecen al volver a ese mismo animal. Cada animal tiene su borrador y cada cuenta los suyos.
 - `datos/modelo/BorradorSolicitud`: las respuestas del cuestionario. Las preguntas de opción son `null` mientras no se contestan.
 - `datos/repositorio/RepositorioBorradores` (implementación `RepositorioBorradoresRoom`): guarda, obtiene y borra el borrador de un animal. Añade el `idUsuario` de la sesión y, si Room falla, sigue como si no hubiera borrador, para no bloquear el cuestionario.
 - `SolicitudViewModel` recupera el borrador al abrir el cuestionario, lo guarda medio segundo después de cada cambio y al salir de la pantalla, y lo borra cuando la solicitud se envía con éxito. Si se vacían todas las respuestas, el borrador se borra.
 - Solo se usa al **crear** una solicitud: al editarla (F5-06), las respuestas salen de Firestore.
-- Las fotos del hogar (F5-04) pueden guardarse en `rutasFotosHogar`, que ya existe en el modelo y en la tabla.
-  **Productos favoritos (F6-06).** Los favoritos se guardan solo en Room, con el `idUsuario` de la sesión, así que dos cuentas en el mismo móvil no los comparten. Se exponen como `Flow`: el botón del detalle y la lista de «Mis favoritos» se actualizan solos al marcar o desmarcar, sin recargar.
+- Las fotos del hogar (F5-04) del borrador se guardan en `rutasFotosHogar`. Al enviar la solicitud pasan a `fotos_solicitud`.
+
+**Productos favoritos (F6-06).** Los favoritos se guardan solo en Room, con el `idUsuario` de la sesión, así que dos cuentas en el mismo móvil no los comparten. Se exponen como `Flow`: el botón del detalle y la lista de «Mis favoritos» se actualizan solos al marcar o desmarcar, sin recargar.
 - `datos/local/dao/DaoProductoFavorito`: marca, desmarca y consulta favoritos. La lista junta `productos_favoritos` con `cache_productos` (`JOIN`), así que los datos del producto nunca se quedan desactualizados y, si un producto se quita de la tienda, desaparece también de favoritos.
 - `datos/repositorio/RepositorioProductos`: `observarEsFavorito`, `marcarFavorito` y `observarFavoritos`. Añade el `idUsuario` de la sesión y, al cambiar de cuenta, pasa a mirar los favoritos de la nueva (`flatMapLatest`).
 - `DetalleProductoViewModel` expone `esFavorito` para el botón del detalle, y `MisFavoritosViewModel` escucha la lista: al quitar un favorito, desaparece solo.
@@ -264,6 +337,17 @@ Hay **una sola base de datos para toda la app**, `petworld.db` (`BaseDatosPetWor
 2. Añade la entidad a `entities` en `BaseDatosPetWorld` y su DAO como `abstract fun`, y **sube `version` en 1**.
 3. Si usa un tipo nuevo (por ejemplo `CategoriaProducto`), añade su conversor en `Conversores`.
 4. Añade un `@Provides` para el DAO en `ModuloBaseDatos`.
+
+### Preferencias (DataStore)
+
+Hay un único DataStore para toda la app (`di/ModuloPreferencias`):
+
+| Clave | Tipo | Qué guarda | Por cuenta |
+|---|---|---|---|
+| `tema` | String | Modo claro u oscuro elegido en Ajustes. Si no existe, se sigue al dispositivo | No |
+| `aviso_stock`, `aviso_solicitudes`, `aviso_visitas` | Boolean | Si cada tipo de aviso está activado. Si no existe, se considera activado | No |
+| `foto_perfil_<idUsuario>` | String | Ruta de la foto de perfil | Sí |
+| `estados_solicitudes_<idUsuario>` | Conjunto de String | Último estado conocido de cada solicitud, para avisar solo cuando cambia (F6-09) | Sí |
 
 **Cómo ver los datos:** con la app en marcha, **View > Tool Windows > App Inspection > Database Inspector**. Las bases de datos salen en el panel **Databases**, a la derecha: `petworld.db` es la de Room, y la que empieza por `firestore.` es la caché interna de Firestore.
 
@@ -298,6 +382,15 @@ Adopciones (F3-06) y Tienda (F6-04) comparten el panel de `ui/componentes/PanelF
 ### Notificaciones locales y WorkManager (F6-07)
 
 PetWorld registra tres canales de notificación en `NotificadorPetWorld` al arrancar en `PetWorldApp`: `canal_stock`, `canal_solicitudes` y `canal_visitas`.
+
+| Worker | Cuándo se ejecuta | Qué hace | Al pulsar la notificación |
+|---|---|---|---|
+| `WorkerComprobadorStock` (F6-08) | Cada 15 minutos mientras haya suscripciones | Avisa si un producto agotado vuelve a tener stock y borra esa suscripción | Abre la app |
+| `WorkerAvisosSolicitudes` (F6-09) | Cada 15 minutos con sesión iniciada | Avisa si una solicitud pasa a aceptada o rechazada | Abre «Mis solicitudes» |
+| `WorkerRecordatorioVisita` (F6-10) | Una vez, 24 horas antes de cada visita (al momento si falta menos) | Recuerda la visita con el animal, el día y la hora. Se sustituye al modificarla y se cancela al anularla o al cerrar sesión | Abre «Mis visitas» |
+| `WorkerPruebaNotificacion` (F6-07) | Al pulsar el botón de prueba de Ajustes (solo en depuración) | Comprueba que las notificaciones funcionan | — |
+
+Los programadores (`Programador…` en `tareas/`) se encargan de encolar cada worker con un nombre único, para no duplicarlos.
 
 **Cómo añadir una nueva notificación local:**
 1. Crear una clase anotada con `@HiltWorker` que extienda de `CoroutineWorker(contexto, workerParams)` en `tareas/`.
@@ -374,6 +467,39 @@ En `usuarios` no se usa `write`, porque incluye `delete`: se permiten solo `crea
 
 **Secretos:** se ha comprobado que `google-services.json`, `clave-servicio.json` y `local.properties` no están en el repositorio ni en su historial (`git ls-files` y `git log --all -- <archivo>`).
 
+## 🧪 Pruebas
+
+### Pruebas unitarias (F7-03)
+
+Están en `app/src/test/` y se ejecutan sin móvil, también en el CI:
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+| Área | Clases probadas |
+|---|---|
+| Adopciones | `AnimalesProtectoraViewModel`, `MapaProtectorasViewModel` |
+| Solicitudes | `SolicitudViewModel` (validación, envío, borrador y edición), `MisSolicitudesViewModel` |
+| Visitas | `ReservarVisitaViewModel`, `MisVisitasViewModel` |
+| Tienda | `TiendaViewModel` (carga y filtros), `DetalleProductoViewModel`, `LecturaConCache` (caché de Room) |
+
+- `util/ReglaCorrutinas` cambia `Dispatchers.Main` por un dispatcher de prueba, para que `viewModelScope` funcione sin móvil.
+- Los repositorios se sustituyen por versiones falsas en memoria (`falsos/`). Los programadores de avisos, que necesitan un `Context`, se simulan con MockK.
+- Los ViewModels que leen la ruta con `toRoute()` se prueban con **Robolectric** (`@RunWith(RobolectricTestRunner::class)`), porque `toRoute()` necesita un `Bundle` de Android. Su configuración está en `app/src/test/resources/robolectric.properties`.
+
+### Pruebas de interfaz (F7-04)
+
+Están en `app/src/androidTest/` y necesitan un móvil o un emulador conectado:
+
+```bash
+./gradlew connectedDebugAndroidTest
+```
+
+El informe queda en `app/build/reports/androidTests/connected/debug/index.html`. Prueban las funciones `Contenido…` de Login, Registro, Animales de una protectora (con los filtros) y el cuestionario de solicitud, con estados de ejemplo y sin Firebase. Esas funciones son `internal` (y no `private`) para poder llamarlas desde las pruebas.
+
+El CI no ejecuta estas pruebas, porque necesitan un dispositivo.
+
 ## ⚙️ Decisiones técnicas
 
 - **Notificaciones con WorkManager** en lugar de alarmas exactas, que exigen un permiso especial. Un worker periódico comprueba el stock de los productos suscritos y el estado de las solicitudes. Las notificaciones se envían de forma segura a través de `NotificadorPetWorld` comprobando el permiso `POST_NOTIFICATIONS` en tiempo de uso (Android 13+). `PetWorldApp` implementa `Configuration.Provider` para inyectar dependencias Hilt en los `Worker`s mediante `HiltWorkerFactory`.
@@ -401,9 +527,9 @@ En `usuarios` no se usa `write`, porque incluye `delete`: se permiten solo `crea
 - [x] **Fase 2 · Autenticación:** Firebase Auth, Login, Registro, sesión persistente, cierre de sesión, perfil básico y ajustes con modo oscuro.
 - [x] **Fase 3 · Catálogo de adopción:** datos en Firestore, listado con filtros, detalle de animal y caché en Room.
 - [x] **Fase 4 · Mapa:** protectoras en el mapa, permiso de ubicación, distancia y "Cómo llegar".
-- [ ] **Fase 5 · Solicitudes y visitas:** cuestionario con borrador, fotos del hogar, reserva de visitas y perfil.
-- [ ] **Fase 6 · Tienda y notificaciones:** catálogo, detalle, favoritos, aviso de stock, workers y ajustes.
-- [ ] **Fase 7 · Acabado:** diseño adaptativo en tablet, QR de la visita, pruebas y documentación.
+- [x] **Fase 5 · Solicitudes y visitas:** cuestionario con borrador, fotos del hogar, editar y cancelar solicitudes, reserva, modificación y anulación de visitas, y perfil.
+- [x] **Fase 6 · Tienda y notificaciones:** catálogo con filtros, detalle, favoritos, aviso de stock, aviso de cambio de estado de solicitud, recordatorio de visita y ajustes de notificaciones.
+- [x] **Fase 7 · Acabado:** vista lista-detalle en tablet, QR de la visita, identidad visual y rediseño, accesibilidad, seguridad, pruebas y documentación.
 
 ## ▶️ Cómo ejecutar el proyecto
 
@@ -415,7 +541,10 @@ En `usuarios` no se usa `write`, porque incluye `delete`: se permiten solo `crea
    ```
 2. Ábrelo con Android Studio y espera a que termine la sincronización de Gradle.
 3. Configura las claves privadas (ver siguiente apartado).
-4. Ejecuta la app en un emulador o en un móvil real.
+4. Si el proyecto de Firebase está vacío, carga los datos de ejemplo (ver [Datos de ejemplo en Firestore](#datos-de-ejemplo-en-firestore)) y publica las reglas de [`firestore.rules`](firestore.rules).
+5. Ejecuta la app en un emulador o en un móvil real.
+
+La app es para Android 8.0 o superior (`minSdk 26`) y apunta a la versión 37 (`targetSdk 37`).
 
 ### 🔑 Configuración de claves
 
@@ -436,6 +565,8 @@ El proyecto cuenta con un flujo de integración continua en GitHub Actions (`.gi
 ### ¿Qué comprueba el CI?
 - **Compilación en modo debug (`./gradlew assembleDebug`):** Verifica que todo el código compila correctamente (Hilt, KSP, rutas tipadas de Navigation Compose, etc.).
 - **Pruebas unitarias (`./gradlew testDebugUnitTest`):** Ejecuta la suite de tests unitarios del proyecto.
+
+Las pruebas de interfaz (`connectedDebugAndroidTest`) no se ejecutan en el CI porque necesitan un dispositivo: hay que pasarlas en local antes de abrir la PR.
 
 > [!IMPORTANT]
 > Ningún PR puede unirse a `main` si la compilación falla o si alguna prueba unitaria no pasa.

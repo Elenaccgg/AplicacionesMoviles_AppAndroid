@@ -95,7 +95,11 @@ fun TarjetaProducto(
                     modifier = Modifier.weight(1f)
                 )
                 // Sin el círculo de fondo: aquí no va encima de ninguna foto
-                BotonFavoritoTarjeta(esFavorito = esFavorito, alCambiarFavorito = alCambiarFavorito)
+                BotonFavoritoTarjeta(
+                    esFavorito = esFavorito,
+                    nombreProducto = producto.nombre,
+                    alCambiarFavorito = alCambiarFavorito
+                )
             }
         } else {
             // Box pone sus hijos uno encima de otro: primero la imagen y encima el corazón
@@ -116,9 +120,14 @@ fun TarjetaProducto(
                         .align(Alignment.TopEnd)
                         .padding(4.dp)
                 ) {
-                    BotonFavoritoTarjeta(esFavorito = esFavorito, alCambiarFavorito = alCambiarFavorito)
+                    BotonFavoritoTarjeta(
+                        esFavorito = esFavorito,
+                        nombreProducto = producto.nombre,
+                        alCambiarFavorito = alCambiarFavorito
+                    )
                 }
             }
+            // En la cuadrícula (no compacta) el nombre ocupa siempre 2 líneas (F7-12)
             DatosProducto(
                 producto = producto,
                 agotado = agotado,
@@ -196,7 +205,8 @@ private fun DatosProducto(
 private fun BotonFavoritoTarjeta(
     esFavorito: Boolean,
     alCambiarFavorito: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    nombreProducto: String = ""
 ) {
     val estadoTalkBack = stringResource(
         if (esFavorito) R.string.favoritos_estado_marcado else R.string.favoritos_estado_no_marcado
@@ -210,13 +220,21 @@ private fun BotonFavoritoTarjeta(
         // El corazón «late» al marcarlo (F7-12)
         IconoFavorito(
             esFavorito = esFavorito,
-            contentDescription = stringResource(
-                if (esFavorito) R.string.favoritos_quitar else R.string.favoritos_anadir
-            ),
+            contentDescription = if (nombreProducto.isNotBlank()) {
+                stringResource(
+                    if (esFavorito) R.string.favoritos_quitar_producto else R.string.favoritos_anadir_producto,
+                    nombreProducto
+                )
+            } else {
+                stringResource(
+                    if (esFavorito) R.string.favoritos_quitar else R.string.favoritos_anadir
+                )
+            },
             tint = MaterialTheme.colorScheme.primary
         )
     }
 }
+
 @Preview(name = "Claro", showBackground = true)
 @Preview(name = "Oscuro", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable

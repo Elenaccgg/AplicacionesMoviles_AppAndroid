@@ -17,6 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,7 +47,8 @@ fun Pregunta(
             Text(
                 text = stringResource(error),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
     }
@@ -55,28 +60,48 @@ fun <T> SelectorOpciones(
     opciones: List<T>,
     seleccionada: T?,
     etiqueta: (T) -> Int,
-    alElegir: (T) -> Unit
+    alElegir: (T) -> Unit,
+    descripcionOpcion: ((T) -> String)? = null
 ) {
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         opciones.forEachIndexed { indice, opcion ->
+            val textoElegido = stringResource(etiqueta(opcion))
+            val hablarTexto = descripcionOpcion?.invoke(opcion) ?: textoElegido
             SegmentedButton(
                 selected = opcion == seleccionada,
                 onClick = { alElegir(opcion) },
-                shape = SegmentedButtonDefaults.itemShape(index = indice, count = opciones.size)
+                shape = SegmentedButtonDefaults.itemShape(index = indice, count = opciones.size),
+                modifier = Modifier.semantics {
+                    contentDescription = hablarTexto
+                }
             ) {
-                Text(stringResource(etiqueta(opcion)))
+                Text(textoElegido)
             }
         }
     }
 }
 
 @Composable
-fun SelectorSiNo(seleccionada: Boolean?, alElegir: (Boolean) -> Unit) {
+fun SelectorSiNo(
+    seleccionada: Boolean?,
+    alElegir: (Boolean) -> Unit,
+    pregunta: String = ""
+) {
+    val textoSi = stringResource(R.string.solicitud_opcion_si)
+    val textoNo = stringResource(R.string.solicitud_opcion_no)
+    val formatoRespuesta = stringResource(R.string.solicitud_opcion_respuesta)
+
     SelectorOpciones(
         opciones = listOf(true, false),
         seleccionada = seleccionada,
         etiqueta = { if (it) R.string.solicitud_opcion_si else R.string.solicitud_opcion_no },
-        alElegir = alElegir
+        alElegir = alElegir,
+        descripcionOpcion = if (pregunta.isNotBlank()) {
+            { si ->
+                val respuesta = if (si) textoSi else textoNo
+                String.format(formatoRespuesta, pregunta, respuesta)
+            }
+        } else null
     )
 }
 
@@ -94,7 +119,14 @@ fun CampoTexto(
         onValueChange = alCambiar,
         label = { Text(stringResource(etiqueta)) },
         isError = error != null,
-        supportingText = error?.let { { Text(stringResource(it)) } },
+        supportingText = error?.let {
+            {
+                Text(
+                    text = stringResource(it),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+        },
         minLines = lineasMinimas,
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
@@ -116,13 +148,21 @@ private fun VistaPreviaPreguntas() {
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Pregunta(titulo = R.string.solicitud_pregunta_alquiler, error = null) {
-                    SelectorSiNo(seleccionada = true, alElegir = {})
+                    SelectorSiNo(
+                        seleccionada = true,
+                        alElegir = {},
+                        pregunta = stringResource(R.string.solicitud_pregunta_alquiler)
+                    )
                 }
                 Pregunta(
                     titulo = R.string.solicitud_pregunta_jardin,
                     error = R.string.solicitud_error_elige_opcion
                 ) {
-                    SelectorSiNo(seleccionada = null, alElegir = {})
+                    SelectorSiNo(
+                        seleccionada = null,
+                        alElegir = {},
+                        pregunta = stringResource(R.string.solicitud_pregunta_jardin)
+                    )
                 }
                 CampoTexto(
                     valor = "",

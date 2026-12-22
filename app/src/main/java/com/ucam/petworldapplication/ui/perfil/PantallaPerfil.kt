@@ -409,8 +409,11 @@ private fun OpcionPerfil(
     @StringRes texto: Int,
     alPulsar: () -> Unit
 ) {
+    val textoOpcion = stringResource(texto)
+    val etiquetaClick = stringResource(R.string.perfil_abrir_opcion, textoOpcion)
+
     ListItem(
-        headlineContent = { Text(stringResource(texto)) },
+        headlineContent = { Text(textoOpcion) },
         // Los iconos son decoración: TalkBack ya lee el texto de la opción
         leadingContent = {
             Icon(
@@ -427,7 +430,7 @@ private fun OpcionPerfil(
             )
         },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.clickable(role = Role.Button, onClick = alPulsar)
+        modifier = Modifier.clickable(onClickLabel = etiquetaClick, role = Role.Button, onClick = alPulsar)
     )
 }
 

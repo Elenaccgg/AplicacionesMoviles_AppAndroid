@@ -219,10 +219,10 @@ private fun AccesosRapidos(acciones: AccionesInicio) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        AccesoRapido(R.drawable.ic_adopciones, R.string.inicio_acceso_adoptar, acciones.alAbrirAdopciones, Modifier.weight(1f))
-        AccesoRapido(R.drawable.ic_tienda, R.string.inicio_acceso_tienda, acciones.alAbrirTienda, Modifier.weight(1f))
-        AccesoRapido(R.drawable.ic_solicitudes, R.string.inicio_acceso_solicitudes, acciones.alAbrirMisSolicitudes, Modifier.weight(1f))
-        AccesoRapido(R.drawable.ic_favorito_borde, R.string.inicio_acceso_favoritos, acciones.alAbrirMisFavoritos, Modifier.weight(1f))
+        AccesoRapido(R.drawable.ic_adopciones, R.string.inicio_acceso_adoptar, R.string.inicio_acceso_adoptar_descripcion, acciones.alAbrirAdopciones, Modifier.weight(1f))
+        AccesoRapido(R.drawable.ic_tienda, R.string.inicio_acceso_tienda, R.string.inicio_acceso_tienda_descripcion, acciones.alAbrirTienda, Modifier.weight(1f))
+        AccesoRapido(R.drawable.ic_solicitudes, R.string.inicio_acceso_solicitudes, R.string.inicio_acceso_solicitudes_descripcion, acciones.alAbrirMisSolicitudes, Modifier.weight(1f))
+        AccesoRapido(R.drawable.ic_favorito_borde, R.string.inicio_acceso_favoritos, R.string.inicio_acceso_favoritos_descripcion, acciones.alAbrirMisFavoritos, Modifier.weight(1f))
     }
 }
 
@@ -230,15 +230,17 @@ private fun AccesosRapidos(acciones: AccionesInicio) {
 private fun AccesoRapido(
     @DrawableRes icono: Int,
     @StringRes texto: Int,
+    @StringRes descripcion: Int,
     alPulsar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val etiqueta = stringResource(descripcion)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .clickable(role = Role.Button, onClick = alPulsar)
+            .clickable(onClickLabel = etiqueta, role = Role.Button, onClick = alPulsar)
             .padding(vertical = 4.dp)
     ) {
         // El icono es decoración: TalkBack lee el texto de debajo

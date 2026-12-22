@@ -224,6 +224,7 @@
     <string name="solicitud_error_ya_pendiente">Ya tienes una solicitud pendiente para este animal</string>
     <string name="solicitud_error_sin_conexion">No hay conexión. Comprueba tu conexión e inténtalo de nuevo</string>
     <string name="solicitud_error_envio">No se ha podido enviar la solicitud. Inténtalo de nuevo</string>
+    <string name="solicitud_opcion_respuesta">%1$s: %2$s</string>
 
     <!-- Tienda -->
     <string name="tienda_titulo">Tienda</string>
@@ -257,11 +258,20 @@
     <!-- Favoritos (F6-06) -->
     <string name="favoritos_anadir">Añadir a favoritos</string>
     <string name="favoritos_quitar">Quitar de favoritos</string>
+    <string name="favoritos_anadir_producto">Añadir %1$s a favoritos</string>
+    <string name="favoritos_quitar_producto">Quitar %1$s de favoritos</string>
     <string name="favoritos_estado_marcado">En tus favoritos</string>
     <string name="favoritos_estado_no_marcado">No está en tus favoritos</string>
 
+    <!-- Pantalla de Inicio - Accesos rápidos -->
+    <string name="inicio_acceso_adoptar_descripcion">Ir al catálogo de adopciones</string>
+    <string name="inicio_acceso_tienda_descripcion">Ir a la tienda de productos</string>
+    <string name="inicio_acceso_solicitudes_descripcion">Ir a mis solicitudes de adopción</string>
+    <string name="inicio_acceso_favoritos_descripcion">Ir a mis productos favoritos</string>
+
     <!-- Mis favoritos (F6-06) -->
     <string name="perfil_boton_mis_favoritos">Mis favoritos</string>
+    <string name="perfil_abrir_opcion">Abrir %1$s</string>
     <string name="mis_favoritos_titulo">Mis favoritos</string>
     <string name="mis_favoritos_cargando">Cargando tus favoritos</string>
     <string name="mis_favoritos_error">No se han podido cargar tus favoritos</string>

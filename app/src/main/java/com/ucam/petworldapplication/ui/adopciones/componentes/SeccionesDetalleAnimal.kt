@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.datos.modelo.Animal
@@ -137,7 +139,8 @@ private fun BloqueDetalle(titulo: String, texto: String) {
         Text(
             text = titulo,
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.semantics { heading() }
         )
         Text(
             text = texto,
@@ -155,48 +158,56 @@ fun TarjetaProtectoraDetalle(
     modifier: Modifier = Modifier
 ) {
     Card(
+        shape = RoundedCornerShape(16.dp),
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        shape = RoundedCornerShape(16.dp)
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
                 text = stringResource(R.string.detalle_animal_seccion_protectora),
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { heading() }
             )
-            Text(
-                text = protectora.nombre,
-                style = MaterialTheme.typography.titleMedium
-            )
-            if (protectora.direccion.isNotBlank()) {
+
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = protectora.direccion,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = protectora.nombre,
+                    style = MaterialTheme.typography.titleMedium
                 )
+                if (protectora.direccion.isNotBlank()) {
+                    Text(
+                        text = protectora.direccion,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
+
             OutlinedButton(
                 onClick = { alVerProtectora(protectora.id) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp)
                     .defaultMinSize(minHeight = 48.dp)
             ) {
-                IconoBoton(R.drawable.ic_mapa)
+                Icon(
+                    painter = painterResource(R.drawable.ic_mapa),
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                )
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                 Text(stringResource(R.string.detalle_animal_boton_mapa))
             }
         }
     }
 }
 
-/** Botones de acción principal (Solicitar Adopción y Reservar Visita) si el animal está disponible. */
+/** Acciones principales: "Solicitar adopción" y "Reservar visita". */
 @Composable
 fun AccionesAdopcion(
     animal: Animal,
@@ -204,35 +215,44 @@ fun AccionesAdopcion(
     alReservarVisita: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (animal.disponible) {
-        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (animal.disponible) {
             BotonPrincipal(
                 texto = stringResource(R.string.detalle_animal_boton_solicitar),
                 alPulsar = { alSolicitarAdopcion(animal.id) },
                 icono = R.drawable.ic_solicitudes
             )
-            // Tonal (relleno suave) en lugar de solo borde: es la otra acción importante de la ficha
-            FilledTonalButton(
-                onClick = { alReservarVisita(animal.id) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = 48.dp)
-            ) {
-                IconoBoton(R.drawable.ic_visitas)
-                Text(stringResource(R.string.detalle_animal_boton_visita))
-            }
+
+            BotonSecundarioTonal(
+                texto = stringResource(R.string.detalle_animal_boton_visita),
+                alPulsar = { alReservarVisita(animal.id) },
+                icono = R.drawable.ic_visitas
+            )
         }
     }
 }
 
-// Icono delante del texto de un botón, con la separación de Material 3.
-// Es decoración: el texto del botón ya dice lo que hace
 @Composable
-private fun IconoBoton(@DrawableRes icono: Int) {
-    Icon(
-        painter = painterResource(icono),
-        contentDescription = null,
-        modifier = Modifier.size(ButtonDefaults.IconSize)
-    )
-    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+private fun BotonSecundarioTonal(
+    texto: String,
+    alPulsar: () -> Unit,
+    @DrawableRes icono: Int? = null,
+    modifier: Modifier = Modifier
+) {
+    FilledTonalButton(
+        onClick = alPulsar,
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
+    ) {
+        if (icono != null) {
+            Icon(
+                painter = painterResource(icono),
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize)
+            )
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        }
+        Text(text = texto)
+    }
 }

@@ -29,7 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -166,7 +168,8 @@ private fun ContenidoRegistro(
                     Text(
                         text = stringResource(idError),
                         color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
                 }
 
@@ -206,7 +209,12 @@ private fun ContenidoRegistro(
 // Devuelve el texto de error bajo el campo, o null si no hay error
 private fun mensajeError(@StringRes idError: Int?): (@Composable () -> Unit)? {
     if (idError == null) return null
-    return { Text(stringResource(idError)) }
+    return {
+        Text(
+            text = stringResource(idError),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        )
+    }
 }
 
 @Preview(name = "Claro", showBackground = true)

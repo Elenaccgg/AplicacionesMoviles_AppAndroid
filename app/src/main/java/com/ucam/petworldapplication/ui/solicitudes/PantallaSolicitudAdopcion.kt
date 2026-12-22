@@ -24,6 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -199,14 +202,22 @@ private fun ContenidoSolicitud(
                             titulo = R.string.solicitud_pregunta_jardin,
                             error = estado.errorJardinOTerraza
                         ) {
-                            SelectorSiNo(seleccionada = estado.tieneJardinOTerraza, alElegir = alCambiarJardinOTerraza)
+                            SelectorSiNo(
+                                seleccionada = estado.tieneJardinOTerraza,
+                                alElegir = alCambiarJardinOTerraza,
+                                pregunta = stringResource(R.string.solicitud_pregunta_jardin)
+                            )
                         }
 
                         Pregunta(
                             titulo = R.string.solicitud_pregunta_alquiler,
                             error = estado.errorAlquiler
                         ) {
-                            SelectorSiNo(seleccionada = estado.esAlquiler, alElegir = alCambiarAlquiler)
+                            SelectorSiNo(
+                                seleccionada = estado.esAlquiler,
+                                alElegir = alCambiarAlquiler,
+                                pregunta = stringResource(R.string.solicitud_pregunta_alquiler)
+                            )
                         }
 
                         CampoTexto(
@@ -251,7 +262,8 @@ private fun ContenidoSolicitud(
                             Text(
                                 text = stringResource(estado.errorEnvio),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                             )
                         }
 

@@ -6,7 +6,7 @@
     "precio": 24.9,
     "categoria": "ALIMENTACION",
     "tipoAnimal": "PERRO",
-    "imagen": "https://images.unsplash.com/photo-1591946559594-8c6d3b7391eb?w=800&q=80&auto=format&fit=crop",
+    "imagen": "https://images.unsplash.com/photo-1764249453874-46864677b10e?w=800&q=80&auto=format&fit=crop",
     "stock": 40
   },
   {
@@ -36,7 +36,7 @@
     "precio": 19.9,
     "categoria": "ALIMENTACION",
     "tipoAnimal": "GATO",
-    "imagen": "https://images.unsplash.com/photo-1585837575652-267c041d77d4?w=800&q=80&auto=format&fit=crop",
+    "imagen": "https://images.unsplash.com/photo-1764249453850-faace6e57444?w=800&q=80&auto=format&fit=crop",
     "stock": 32
   },
   {
@@ -46,7 +46,7 @@
     "precio": 6.9,
     "categoria": "ALIMENTACION",
     "tipoAnimal": "CONEJO",
-    "imagen": "https://images.unsplash.com/photo-1591561582301-7ce6588cc286?w=800&q=80&auto=format&fit=crop",
+    "imagen": "https://images.unsplash.com/photo-1753079591975-d37dbd9f0fbc?w=800&q=80&auto=format&fit=crop",
     "stock": 45
   },
   {
@@ -76,7 +76,7 @@
     "precio": 7.9,
     "categoria": "JUGUETES",
     "tipoAnimal": "GATO",
-    "imagen": "https://images.unsplash.com/photo-1545249390-6bdfa286032f?w=800&q=80&auto=format&fit=crop",
+    "imagen": "https://images.unsplash.com/photo-1544708049-111feb82ab26?w=800&q=80&auto=format&fit=crop",
     "stock": 18
   },
   {
@@ -86,7 +86,7 @@
     "precio": 5.5,
     "categoria": "JUGUETES",
     "tipoAnimal": "GATO",
-    "imagen": "https://images.unsplash.com/photo-1638826595775-e2eae86cda8e?w=800&q=80&auto=format&fit=crop",
+    "imagen": "https://images.unsplash.com/photo-1573583183199-5b451615c959?w=800&q=80&auto=format&fit=crop",
     "stock": 60
   },
   {

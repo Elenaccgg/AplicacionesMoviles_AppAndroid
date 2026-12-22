@@ -52,7 +52,7 @@ class ReservarVisitaViewModelTest {
         )
     }
 
-    private fun obtenerMillisManana00(): Long {
+    private fun obtenerMillisPasadoManana00(): Long {
         val utcCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
             add(Calendar.DAY_OF_YEAR, 2)
             set(Calendar.HOUR_OF_DAY, 0)
@@ -70,7 +70,7 @@ class ReservarVisitaViewModelTest {
         val viewModel = crearViewModel(repositorioVisitas = repositorioVisitas)
         advanceUntilIdle()
 
-        viewModel.alSeleccionarFecha(obtenerMillisManana00())
+        viewModel.alSeleccionarFecha(obtenerMillisPasadoManana00())
         viewModel.alSeleccionarHora(11, 30)
 
         // Cuando: se confirma la reserva
@@ -92,12 +92,12 @@ class ReservarVisitaViewModelTest {
 
     @Test
     fun `intentar reservar para una fecha u hora pasada muestra un error`() = runTest {
-        // Dado: fecha de ayer
+        // Dado: fecha de hace dos días
         val viewModel = crearViewModel()
         advanceUntilIdle()
 
-        val ayerMillis = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -2) }.timeInMillis
-        viewModel.alSeleccionarFecha(ayerMillis)
+        val haceDosDiasMillis = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -2) }.timeInMillis
+        viewModel.alSeleccionarFecha(haceDosDiasMillis)
         viewModel.alSeleccionarHora(10, 0)
 
         // Cuando: se intenta confirmar la reserva
@@ -117,7 +117,7 @@ class ReservarVisitaViewModelTest {
         val viewModel = crearViewModel(repositorioVisitas = repositorioFalso)
         advanceUntilIdle()
 
-        viewModel.alSeleccionarFecha(obtenerMillisManana00())
+        viewModel.alSeleccionarFecha(obtenerMillisPasadoManana00())
         viewModel.alSeleccionarHora(12, 0)
 
         // Cuando: se confirma la reserva sin conexión

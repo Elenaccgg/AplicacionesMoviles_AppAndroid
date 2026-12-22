@@ -69,7 +69,7 @@ fun PantallaRegistro(
 }
 
 @Composable
-private fun ContenidoRegistro(
+internal fun ContenidoRegistro(
     estado: EstadoRegistro,
     alCambiarNombre: (String) -> Unit,
     alCambiarCorreo: (String) -> Unit,

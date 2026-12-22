@@ -8,11 +8,11 @@ Práctica final de la asignatura **Aplicaciones para dispositivos móviles** · 
 
 ## 👥 Equipo
 
-| Integrante | GitHub | Responsabilidades principales |
-|---|---|---|
-| Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Cuenta (registro, inicio de sesión, perfil y ajustes) · Firebase y datos · Room · Foto de perfil · Tienda · Revisión de seguridad |
-| Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Mapa · Ficha del animal · Inicio · Reserva de visitas · Notificaciones · CI |
-| María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Diseño · Filtros de adopción · Solicitudes de adopción · Mis visitas · Tablet |
+| Integrante | GitHub | Responsabilidades principales                                                                                                                          |
+|---|---|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Jose María Alcolea Soriano | [@jmalcoleas](https://github.com/jmalcoleas) | Cuenta (registro, inicio de sesión, perfil y ajustes) · Firebase y datos · Room · Foto de perfil · Tienda · Revisión de seguridad · Filtros de adopción|
+| Andrés Felipe Cardozo Martínez | [@Andrew7480](https://github.com/Andrew7480) | Revisión de código · Mapa · Ficha del animal · Inicio · QR de visitas · Notificaciones · CI |                                                           
+| María Elena Campuzano García | [@Elenaccgg](https://github.com/Elenaccgg) | Revisión de código · Base del proyecto (fase 1) · Diseño · Reserva de visitas · Solicitudes de adopción · Mis visitas · Tablet                         |
 
 Manuel Tijeras ([@mtijeras](https://github.com/mtijeras)) formaba parte del equipo e hizo los modelos de datos, datos de ejemplo y la primera versión del catálogo de una protectora. Después dejó el grupo y sus tareas se repartieron entre los tres.
 
@@ -29,22 +29,23 @@ Las adopciones las gestionan siempre las protectoras. Los usuarios no publican a
 
 **En móvil (tema oscuro):**
 
-| Login | Inicio | Mapa | Ficha del animal (parte de arriba)| Ficha del animal (parte de abajo)|
-|---|---|---|---|---|
-|![LoginMovil.jpeg](../../OneDrive/Escritorio/Aplicaciones%20para%20dispositivos%20m%C3%B3viles/Android/Im%C3%A1genes/LoginMovil.jpeg)|![PantallaInicioMóvil.jpeg](../../OneDrive/Escritorio/Aplicaciones%20para%20dispositivos%20m%C3%B3viles/Android/Im%C3%A1genes/PantallaInicioM%C3%B3vil.jpeg)|![MapaAdopcionesMovil.jpeg](../../OneDrive/Escritorio/Aplicaciones%20para%20dispositivos%20m%C3%B3viles/Android/Im%C3%A1genes/MapaAdopcionesMovil.jpeg)|![FichaAnimalMovil.jpeg](../../OneDrive/Escritorio/Aplicaciones%20para%20dispositivos%20m%C3%B3viles/Android/Im%C3%A1genes/FichaAnimalMovil.jpeg)|![FichaAnimalpt2Movil.jpeg](../../OneDrive/Escritorio/Aplicaciones%20para%20dispositivos%20m%C3%B3viles/Android/Im%C3%A1genes/FichaAnimalpt2Movil.jpeg)|
+| Login | Inicio (parte de arriba)| Inicio (parte de abajo)| Mapa | Ficha del animal (parte de arriba)| Ficha del animal (parte de abajo)|
+|---|---|---|---|---|---|
+|![LoginMovil.jpeg](docs/capturas/LoginMovil.jpeg)|![InicioMovil.jpeg](docs/capturas/InicioMovil.jpeg)| ![InicioMovilpt2.jpeg](docs/capturas/InicioMovilpt2.jpeg) |![MapaProtectoras.jpeg](docs/capturas/MapaProtectoras.jpeg)|![FichaAnimalMovil.jpeg](docs/capturas/FichaAnimalMovil.jpeg)|![FichaAnimalpt2Movil.jpeg](docs/capturas/FichaAnimalpt2Movil.jpeg)|
 
-|Solicitud de adopción | Tienda | Perfil |
-|---|---|---|
-|![FormularioAdopcionMovil.jpeg](../../OneDrive/Escritorio/Aplicaciones%20para%20dispositivos%20m%C3%B3viles/Android/Im%C3%A1genes/FormularioAdopcionMovil.jpeg)|![TiendaMovil.jpeg](../../OneDrive/Escritorio/Aplicaciones%20para%20dispositivos%20m%C3%B3viles/Android/Im%C3%A1genes/TiendaMovil.jpeg)|![PerfilMovil.jpeg](../../OneDrive/Escritorio/Aplicaciones%20para%20dispositivos%20m%C3%B3viles/Android/Im%C3%A1genes/PerfilMovil.jpeg)|
+|Solicitud de adopción | Tienda | Tienda con filtros| Reservar Visita | Perfil |
+|---|---|---|---|---|
+|![SolicitudAdopcionMovil.jpeg](docs/capturas/SolicitudAdopcionMovil.jpeg)|![TiendaMovil.jpeg](docs/capturas/TiendaMovil.jpeg)|![TiendaConFiltrosMovil.jpeg](docs/capturas/TiendaConFiltrosMovil.jpeg)|![ReservarVisitaMovil.jpeg](docs/capturas/ReservarVisitaMovil.jpeg)|
 
 **Tablet en horizontal (tema claro):**
 
-| Login | Inicio | Mapa | Ficha del animal (parte de arriba)| Ficha del animal (parte de abajo)|
+| Login | Inicio | Mapa | Ficha del animal|
+|---|---|---|---|
+|![LoginTablet.jpg](docs/capturas/LoginTablet.jpg)|![InicioTablet.jpg](docs/capturas/InicioTablet.jpg)|![MapaProtectorasTablet.jpg](docs/capturas/MapaProtectorasTablet.jpg)|![AnimalesProtectoraTablet.jpg](docs/capturas/AnimalesProtectoraTablet.jpg)|
+
+| Solicitud de adopción (parte de arriba)|Solicitud de adopción (parte de abajo)| Tienda | Reservar Visita|  Perfil |
 |---|---|---|---|---|
-
-|Solicitud de adopción | Tienda | Perfil |
-|---|---|---|
-
+|![SolicitudAdopcionTablet.jpg](docs/capturas/SolicitudAdopcionTablet.jpg)|![SolicitudAdopcionpt2Tablet.jpg](docs/capturas/SolicitudAdopcionpt2Tablet.jpg)|![TiendaTablet.jpg](docs/capturas/TiendaTablet.jpg)|![ReservarVisitaTablet.jpg](docs/capturas/ReservarVisitaTablet.jpg)|![PerfilTablet.jpg](docs/capturas/PerfilTablet.jpg)|
 
 ## ✨ Funcionalidades
 ### Cuenta y perfil
@@ -56,7 +57,7 @@ Las adopciones las gestionan siempre las protectoras. Los usuarios no publican a
 ### Inicio
 - Saludo con el nombre del usuario y accesos rápidos a Adopciones, Tienda, Mis solicitudes y Mis favoritos.
 - Tarjeta «Tu próxima visita», si hay alguna programada.
-- Animales recomendados y productos destacados (con stock), en filas que se deslizan en horizontal.
+- «Animales que te necesitan» y productos destacados (con stock), en filas que se deslizan en horizontal.
 
 ### Adopciones y protectoras
 - Listado de animales disponibles con foto, nombre, especie, edad aproximada y protectora.
@@ -187,7 +188,7 @@ La app tiene **15 destinos** en Navigation Compose con rutas tipadas, organizado
 |---|---|---|---|
 | Login | `RutaLogin` | Acceder a la cuenta | — |
 | Registro | `RutaRegistro` | Crear una cuenta nueva | — |
-| Inicio | `RutaInicio` | Saludo, accesos rápidos, próxima visita, animales recomendados y productos destacados | — |
+| Inicio | `RutaInicio` | Saludo, accesos rápidos, próxima visita, animales que te necesitan y productos destacados | — |
 | Animales de la protectora | `RutaAnimalesProtectora` | Animales en adopción de una protectora, con filtros | `idProtectora` |
 | Detalle de animal | `RutaDetalleAnimal` | Ficha del animal y su protectora | `idAnimal` |
 | Mapa de protectoras | `RutaMapaProtectoras` | Pestaña Adopciones: protectoras en el mapa, distancia y contacto | `idProtectora` (opcional) |
@@ -254,7 +255,7 @@ La app tiene **15 destinos** en Navigation Compose con rutas tipadas, organizado
 | `fotos` | Array de String | URLs de las fotos |
 | `idProtectora` | String | Protectora a la que pertenece |
 | `disponible` | Boolean | `false` si ya no está en adopción: no sale en el catálogo |
-| `destacado` | Boolean | Candidato a «Animales recomendados» en el Inicio |
+| `destacado` | Boolean | Candidato a «Animales que te necesitan» en el Inicio |
 
 **Colección `solicitudes`:** una por solicitud de adopción.
 

@@ -30,10 +30,18 @@ work = "2.10.0"
 zxing = "3.5.3"
 # Vista lista-detalle en pantallas anchas (F7-01)
 adaptive = "1.2.0"
+# Pruebas unitarias: simular clases que necesitan Android, como los programadores de avisos (F7-03)
+mockk = "1.14.12"
+# Pruebas unitarias que necesitan clases de Android de verdad, como leer la ruta con toRoute() (F7-03)
+robolectric = "4.16"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+# Pruebas unitarias de corrutinas y ViewModels (F7-03). Misma versión que el resto de corrutinas
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }

@@ -78,7 +78,7 @@ fun PantallaLogin(
 }
 
 @Composable
-private fun ContenidoLogin(
+internal fun ContenidoLogin(
     estado: EstadoLogin,
     alCambiarCorreo: (String) -> Unit,
     alCambiarContrasena: (String) -> Unit,

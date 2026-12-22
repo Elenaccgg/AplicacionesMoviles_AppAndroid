@@ -39,6 +39,11 @@ android {
         compose = true
         buildConfig = true
     }
+    // Pruebas unitarias (F7-03): si una prueba llega a una clase de Android (Log, por ejemplo),
+    // devuelve un valor vacío en lugar de fallar. Las pruebas no deben depender de esas clases
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
@@ -69,6 +74,11 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     testImplementation(libs.junit)
+    // Pruebas unitarias de ViewModels con corrutinas y simulaciones (F7-03)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
+    // Para los ViewModels que leen la ruta con toRoute(): necesita un Bundle de Android real
+    testImplementation(libs.robolectric)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

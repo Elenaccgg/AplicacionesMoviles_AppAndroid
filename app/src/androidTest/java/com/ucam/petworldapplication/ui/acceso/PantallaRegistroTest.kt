@@ -3,6 +3,8 @@ package com.ucam.petworldapplication.ui.acceso
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyChild
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -11,6 +13,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import org.junit.Assert.assertEquals
@@ -63,8 +67,8 @@ class PantallaRegistroTest {
         regla.onNodeWithText(texto(R.string.registro_campo_nombre)).assertIsDisplayed()
         regla.onNodeWithText(texto(R.string.registro_campo_correo)).assertIsDisplayed()
         regla.onNodeWithText(texto(R.string.registro_campo_contrasena)).assertIsDisplayed()
-        regla.onNode(hasText(texto(R.string.registro_boton_crear)) and hasClickAction()).assertIsDisplayed()
-        regla.onNodeWithText(texto(R.string.registro_ir_a_login)).assertIsDisplayed()
+        regla.onNode(hasText(texto(R.string.registro_boton_crear)) and hasClickAction()).performScrollTo().assertIsDisplayed()
+        regla.onNodeWithText(texto(R.string.registro_ir_a_login)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -81,7 +85,7 @@ class PantallaRegistroTest {
         // Entonces: se muestran los mensajes de error bajo los campos
         regla.onNodeWithText(texto(R.string.registro_error_nombre_vacio)).assertIsDisplayed()
         regla.onNodeWithText(texto(R.string.registro_error_correo_no_valido)).assertIsDisplayed()
-        regla.onNodeWithText(texto(R.string.registro_error_contrasena_corta)).assertIsDisplayed()
+        regla.onNodeWithText(texto(R.string.registro_error_contrasena_corta)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -89,9 +93,11 @@ class PantallaRegistroTest {
         // Dado: el registro en progreso
         mostrar(EstadoRegistro(cargando = true))
 
-        // Cuando: se busca el elemento que indica la carga
-        val elementoCarga = regla.onNode(hasContentDescription(texto(R.string.registro_cargando)))
-        elementoCarga.assertIsDisplayed()
+        // Cuando: se busca el botón en carga y se intenta pulsar
+        val boton = regla.onNode(hasAnyChild(hasContentDescription(texto(R.string.registro_cargando))))
+        boton.performScrollTo()
+        boton.assertIsNotEnabled()
+        boton.performClick()
 
         // Entonces: no se llama a la acción de registrar
         assertEquals(0, vecesCrear)
@@ -103,9 +109,21 @@ class PantallaRegistroTest {
         mostrar(EstadoRegistro(nombre = "Elena", correo = "elena@correo.com", contrasena = "123456"))
 
         // Cuando: se pulsa el botón «Crear cuenta»
-        regla.onNode(hasText(texto(R.string.registro_boton_crear)) and hasClickAction()).performClick()
+        regla.onNode(hasText(texto(R.string.registro_boton_crear)) and hasClickAction()).performScrollTo().performClick()
 
         // Entonces: se pide registrar una vez
         assertEquals(1, vecesCrear)
+    }
+
+    @Test
+    fun escribirEnUnCampoLlamaASuAccion() {
+        // Dado: el formulario recién abierto
+        mostrar(EstadoRegistro())
+
+        // Cuando: se escribe en el campo de nombre
+        regla.onNodeWithText(texto(R.string.registro_campo_nombre)).performTextInput("Elena")
+
+        // Entonces: la pantalla pasa el texto escrito
+        assertEquals("Elena", nombreCambiado)
     }
 }

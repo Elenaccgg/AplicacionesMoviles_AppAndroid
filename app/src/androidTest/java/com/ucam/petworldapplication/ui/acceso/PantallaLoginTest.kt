@@ -3,11 +3,14 @@ package com.ucam.petworldapplication.ui.acceso
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyChild
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import com.ucam.petworldapplication.R
 import com.ucam.petworldapplication.ui.tema.PetWorldApplicationTheme
 import org.junit.Assert.assertEquals
@@ -88,9 +91,11 @@ class PantallaLoginTest {
         // Dado: el inicio de sesión en progreso
         mostrar(EstadoLogin(cargando = true))
 
-        // Cuando: se busca el elemento que indica la carga
-        val elementoCarga = regla.onNode(hasContentDescription(texto(R.string.login_cargando)))
-        elementoCarga.assertIsDisplayed()
+        // Cuando: se busca el botón contenedor que tiene el indicador de carga dentro
+        val boton = regla.onNode(hasAnyChild(hasContentDescription(texto(R.string.login_cargando))))
+        boton.performScrollTo()
+        boton.assertIsNotEnabled()
+        boton.performClick()
 
         // Entonces: no se llama a la acción de entrar
         assertEquals(0, vecesEntrar)
@@ -118,5 +123,17 @@ class PantallaLoginTest {
 
         // Entonces: se llama a la acción para abrir el diálogo de recuperación
         assertEquals(1, vecesAbrirRecuperacion)
+    }
+
+    @Test
+    fun escribirEnUnCampoLlamaASuAccion() {
+        // Dado: el formulario recién abierto
+        mostrar(EstadoLogin())
+
+        // Cuando: se escribe en el campo de correo
+        regla.onNodeWithText(texto(R.string.login_campo_correo)).performTextInput("pepe@correo.com")
+
+        // Entonces: la pantalla pasa el texto escrito
+        assertEquals("pepe@correo.com", correoCambiado)
     }
 }

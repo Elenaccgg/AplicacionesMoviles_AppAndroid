@@ -62,7 +62,7 @@ fun PantallaAnimalesProtectora(
 }
 
 /** Lo que pasa al pulsar cada chip o "Limpiar filtros", agrupado para no pasar cuatro funciones sueltas. */
-private class AccionesFiltros(
+internal class AccionesFiltros(
     val alPulsarEspecie: (Especie) -> Unit = {},
     val alPulsarTamano: (Tamano) -> Unit = {},
     val alPulsarEdad: (RangoEdad) -> Unit = {},
@@ -70,7 +70,7 @@ private class AccionesFiltros(
 )
 
 @Composable
-private fun ContenidoAnimalesProtectora(
+internal fun ContenidoAnimalesProtectora(
     estado: EstadoAnimalesProtectora,
     alPulsarAnimal: (String) -> Unit,
     alPulsarReintentar: () -> Unit,

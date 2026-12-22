@@ -124,8 +124,8 @@ fun PantallaSolicitudAdopcion(
     }
 }
 
-@Composable
-private fun ContenidoSolicitud(
+@Composable // internal (no private) para poder probarla en las pruebas de interfaz (F7-04)
+internal fun ContenidoSolicitud(
     estado: EstadoFormularioSolicitud,
     alVolver: () -> Unit,
     alReintentarAnimal: () -> Unit,
